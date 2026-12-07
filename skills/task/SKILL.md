@@ -1,0 +1,106 @@
+---
+name: task
+description: Take a task into work or resume one, from a tracker link or number, a GitLab issue, or plain requirements text.
+---
+
+Needs `../../projects/*.sh`, `../../services/`, `../pretest/`, `../ship-task/`, `../issue/`, `../review-frontend/`, `../review-backend/`; paths are relative to this skill's folder.
+
+Carry the task from the link to the end; a link, a number or an issue is enough, no command words. After step 8 go straight on to `../ship-task/SKILL.md`, which ends at the open MR: the merge waits for the user's word or the reviewer. Stop after step 8 only when the user asked just to take or look at the task. Only what step 5 allows stops you.
+
+At each stage the user gets one line: what is done and what comes next (taken, branch X from Y; built, checking; MR !N open; merged). A subagent working in the background: one line when it starts, what it does and what it brings back.
+
+Text for people (questions, comments, MR descriptions) is in the card's language; without a card, in the user's.
+
+## 1. Project
+
+Run `../../projects/find-card.sh` from the project folder. It prints a card path: read the card and the `../../services/` files it names. It prints `no card: <key>`: work without one. Read trackers and hosts freely, send nothing; ids and people come only from the user's words.
+
+The task belongs to another project than the folder: say where to do it and stop.
+
+## 2. Task
+
+- Link or number: per the tracker file. Two ids in the link (`tasks/A?modal=Task-B…`): the task is B.
+- Issue: per the host file. The card has an "Issues" section: `../issue/SKILL.md` confirms and sorts the points first, and our part comes back here.
+- Text, no tracker in the card: the text is the task, id is a short kebab-case English slug.
+- Text without a link, tracker in the card: take the id from `Task-<id>` in `git log` of the files being changed. It is a guess: ask the user to confirm the task before any comment, column or time entry goes to it.
+- A piece shipped in its own MR gets its own tracker task, linked to the umbrella task, not a subtask.
+
+The task file is `~/.workflow/tasks/<project>/<id>.md`; `<project>` is the card's folder name, without a card the last part of `<key>`. It exists: read it, check it against new comments, resume from the recorded stage. It does not: create it.
+
+```markdown
+# <id> <title>
+Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in progress | shown | shipped | merged · Checked: <sha or no>
+
+## Requirements
+<item> — <source> — done | out of this task | question
+
+## Decisions
+<what I decided> — <why; no source>
+
+## Questions
+<question> — <to whom, where asked> — <answer>
+
+## Not verified
+```
+
+Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design". Done when each item of the description, comments and spec and each frame has a line in Requirements. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
+
+## 3. Target
+
+In order: the user's words → the task's description and comments ("Feature branch: …", «Ветка фичи: …») → the preceding or parent task → the card → the remote's default branch. Verify per the host file that the branch is alive; merged or deleted: take the next source in the order and say so.
+
+Sources disagree, or the server has an unmerged `feature/<id of the preceding task>_*` the task never mentions: ask. No card, and the order reaches a remote default `master` while a `develop` exists: ask for the target. Done when the target is in the task file.
+
+No remote: stay on the current branch unless the user names another. The target is then the sha you started from; it replaces `origin/<target>` here, in `pretest` and in `ship-task`. Skip step 4; leave other people's changes in the folder untouched and uncommitted.
+
+## 4. Folder and branch
+
+Start with the host file's sweep, `--apply`, and tell the user in one line what went and what stayed for a reason other than an open MR. A task file in stage "shipped" whose MR turned out merged: finish it per step 8 of `../ship-task/SKILL.md`. Then look: `git fetch origin --prune`, `git status --porcelain`, `git branch --show-current`, `git worktree list`, and `../../projects/sessions-here.sh`, which prints other sessions started in this folder, idle ones included. Foreign means uncommitted or untracked files that are not this task's; the permanent local files the card's "Worktree" lists are not foreign. The first matching row decides:
+
+| State | Work in |
+|---|---|
+| the user named the place | that place |
+| this task's branch is checked out where another session works | ask |
+| a worktree with this task's branch exists | that worktree |
+| the folder is on this task's branch, with nothing foreign in it and no other session | this folder |
+| the folder is clean, on the target or the default branch, with no other session, and the card's "Worktree" does not keep it on the default branch | this folder, new branch |
+| the task changes backend code and the card's "Local backend" runs the main folder's code | the main folder; something foreign in it or another session: ask |
+| anything else | a new worktree |
+
+Branch: one with the task id exists, locally or on the server, and its MR is not merged into any branch: use it, pull once it is checked out. Otherwise a new one from the fetched `origin/<target>`, named per the card, slug in kebab-case English. The previous branch's MR is merged: also a new one, since after a squash the same changes come back as conflicts; name taken by the old local branch: append `-2`.
+
+Worktree: `git worktree add <repository>/.claude/worktrees/<id>_<slug> -b <branch> origin/<target>`; for an existing branch without `-b`. Type the command yourself: a built-in worktree tool picks the base and the branch name on its own. If git does not ignore `.claude/worktrees/`, add it to `.git/info/exclude`. Local uncommitted settings do not come along; another place for worktrees, dependencies, settings and the dev server's port are in the card's "Worktree". Leave other worktrees alone.
+
+Done when `git -C <folder> branch --show-current` is the branch, a new branch starts at `origin/<target>`, folder, branch and target are in the task file, and the user got one line: folder, branch, from what. From here every git command is `git -C <folder>`.
+
+## 5. Questions
+
+Ask the user only what only a person has: a preference or a business decision no source settles, an access, an action by hand, or the word for a step that goes outside and cannot be taken back (a merge, a deletion, a publication) unless the user already gave it. Everything else you find out yourself: the task with its history and comments, the design, the spec, the code, the stand, a local run, logs. Before a question or a "not verified" item reaches the user, name for it the sources you opened; one whose answer lies in a source you have not opened is not a question yet: open it. Questions to the user: up to five a round, numbered; the first sentence says what the user or QA will see, then a recommendation answerable with "yes" and what another answer changes; details on request.
+
+Questions to others go per the card's "Questions", after the same sources. A question to the manager in the tracker: only when none of them settles it. A comment to the designer: only when the design stays unclear after reading all of it. No questions to backend developers: read and run the backend code, and make the backend change the task needs. Nothing is sent to team chats. Anything else that needs another person: tell the user what must be decided; the user picks whom to ask. A question to others does not stop the work: carry on per your recommendation, say in the question what you did for now, and treat the answer as a rework when it comes. Status comments at shipping are not questions (`../ship-task/SKILL.md`, step 5).
+
+A question about the look, to the user or to someone else, carries its picture: `../pretest/SKILL.md`, step 3, "Picture".
+
+A refactoring task whose premise does not hold after analysis: recommend closing it with the findings instead of a trimmed refactor.
+
+A page or several blocks: before code, a short plan as a stage line (blocks, what goes beyond the description, your own decisions), then carry on.
+
+## 6. Code
+
+By the project's rules. Every decision has a source: spec item, description, design layer, dated words. No source: decide yourself and write a line in Decisions at once.
+
+Before every commit `git -C <folder> branch --show-current` is the task file's branch; another one: stop and sort it out. Commit locally on your own, `git add` by path, one commit per finished change. Reworked something not yet pushed: `--amend` or `fixup`. Pushing belongs to shipping.
+
+A task of several items: each finished item gets the card's "Checks" (none: the project's linters and type check on the changed files), then its commit. An item that touches money, permissions, sign-in, personal data, data writes or a migration also gets a targeted review at once: `../review-frontend/SKILL.md` or `../review-backend/SKILL.md` with that item's paths as the argument, findings fixed before the next item. The full review of the branch stays in step 7: it sees how the items fit together and checks the task as a whole.
+
+## 7. Check
+
+`../pretest/SKILL.md`, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file.
+
+## 8. Showing
+
+A stage line: what is done and where to look, the decisions you made yourself (a look decision with its picture's path, `../pretest/SKILL.md`, step 3), Not verified, target. Martian Explainer (`/mex`) available: run it so the user reviews those decisions in its page; otherwise list them as text. Stage in the file: "shown". Then `../ship-task/SKILL.md`.
+
+## Missing tool
+
+A step needs a tool that is not there: a CLI (`ffmpeg`, `cwebp`, `svgo`, `glab`), an app (BrowserStack Local), an MCP server, a sign-in. First check `~/.workflow/tools.md`: a tool listed there is not offered again. Otherwise tell the user in the next message: what the tool is for in this step, how to get it (its services file, else `brew install` or the tool's site), what you use instead; ask whether to install it or go on without it. A fallback exists: go on with it while the answer comes. None: only the work that needs the tool waits. Yes: install it (a command), or walk the user through what needs their hands (an app, a sign-in). Without it: one line in `~/.workflow/tools.md` (tool, date, fallback). What the tool would have checked goes to Not verified either way.

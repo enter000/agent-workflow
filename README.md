@@ -1,0 +1,89 @@
+# agent-workflow
+
+Skills that carry a frontend or full-stack development task from a tracker link to a merged merge request: read the task and the mockup, write the code, check the result against the design before QA, push, open the MR, comment in the tracker, and merge only on the developer's word.
+
+The skills hold the flow that is the same in every project. What differs between projects (tracker ids, branch names, reviewers, stands (the test servers QA checks on), test accounts, who merges) lives in a local **project card** that the skills read. A task link is enough to start: the chain runs by itself up to the open MR and asks the developer only what no source settles.
+
+Built for one setup and tested on it: GitLab, ActiveCollab, Figma and Chrome on macOS. The review skills (`review-frontend`, `review-backend`) work on their own in any git repository. GitHub is not supported yet: shipping, `issue`, `evidence` and the branch sweep need GitLab.
+
+## Skills
+
+| Skill | What it does |
+|---|---|
+| `task` | Takes a task into work or resumes one, from a tracker link or number, a GitLab issue, or plain requirements text: project card, task file, target branch, worktree, questions, code, check, showing. |
+| `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. |
+| `ship-task` | Ships a finished task: push, MR, tracker comment, column, and the merge on the developer's word. Runs after `task` by itself. |
+| `review-frontend` | Frontend review of a branch before an MR: task, markup, components, styles, logic, the frontend ↔ backend contract; stack mechanics in `stacks/` (React, Svelte, plain TypeScript with templates, Sass). A project's own copy of the skill is read for that project's rules; the general rules come from this one. |
+| `review-backend` | Backend review of a branch before an MR: data, database, access, structure, the backend ↔ frontend contract, tests; stack mechanics in `stacks/` (Laravel, Node.js). |
+| `issue` | Works through GitLab issues filed by QA or another team: confirms each point on the stand, decides whose fix it is, labels and replies, fixes ours. |
+| `evidence` | Collects evidence before telling another team that a problem is on their side. |
+| `finding` | Files a bug or an improvement noticed outside the current task as a tracker task for approval. |
+
+Trigger phrases are in English and Russian, the author's working language; a request in another language is matched by meaning.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add enter000/agent-workflow
+/plugin install workflow@agent-workflow
+```
+
+The skills then appear as `workflow:task`, `workflow:pretest` and so on. Paste a task link and the agent picks up `task`.
+
+Only the two review skills, without the rest of the chain: `/plugin install review@agent-workflow` after the same `marketplace add`. Install one of the two plugins: `workflow` already contains the reviews.
+
+## Quick start: reviews with no setup
+
+The two review skills need no card and no services. In any git repository, on a branch with changes, ask "review my branch": `review-frontend` or `review-backend` (picked by the diff) reviews it against the branch it will merge into and reports findings by severity, each with who is affected and the fix (the backend review also rates how likely it is). Without a task id or tracker access the check against the task is skipped; the backend review may add a temporary test to call an endpoint once and removes it afterwards. The full chain, from a task link to the MR, needs a project card and the tools below.
+
+## What the chain needs
+
+| Tool | What for | Used by |
+|---|---|---|
+| [ActiveCollab MCP server](https://activecollab.com/help/books/ai), built into ActiveCollab | tasks, comments, columns | `task`, `ship-task`, `finding`, the task check of both reviews |
+| [`glab`](https://gitlab.com/gitlab-org/cli) | MRs, issues, pipelines, the branch sweep | `task`, `ship-task`, `issue`, `evidence` |
+| [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest` |
+| [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) | the browser check of a local build | `pretest`, `issue` |
+| [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, BrowserStack Live | `pretest`, questions to the designer |
+| [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
+| Xcode with an iOS simulator | Mobile Safari checks | optional, `pretest` |
+| [BrowserStack Live](https://www.browserstack.com/live) | real phones | optional, `pretest` |
+
+## Project cards
+
+A card is a Markdown file at `~/.workflow/projects/<any name>/card.md`, outside the repository and outside git. Start from [`projects/_template/card.md`](projects/_template/card.md); [`projects/_example/card.md`](projects/_example/card.md) is a filled one for a made-up project. The skills find the card of the current folder with [`projects/find-card.sh`](projects/find-card.sh), which matches the card's `Remote` line against `git remote get-url origin`. An empty field or "no" skips its step. A folder without a card still works: the agent asks for the few facts it cannot read from the repository and stops before anything that goes outside.
+
+Task files (stage, decisions, questions, what was not verified) are kept in `~/.workflow/tasks/<project>/<id>.md`, so a new session or a context compaction continues where the last one stopped.
+
+## Services
+
+How each external tool is used, in [`services/`](services): ActiveCollab (tracker), GitLab (MRs, issues, pipelines, and `gitlab-sweep.py`, which removes merged worktrees and branches), Figma, Chrome DevTools, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
+
+Another tracker or code host: fork the repository, add `services/<name>.md` modelled on `activecollab.md` or `gitlab.md`, list it in the card's **Services**, change the skills where they name ActiveCollab or GitLab directly (task ids in commits, branch names), and install the plugin from your fork. The `issue` skill and `gitlab-sweep.py` work with GitLab only.
+
+## Optional tools
+
+- [humanizer](https://github.com/blader/humanizer): tracker comments in the developer's name go through it when installed.
+- [Martian Explainer](https://github.com/evilmartians/martian-explainer) (`/mex`): when installed, the decisions the agent made without a source are shown there for review; otherwise as a text list.
+- `ffmpeg`: builds the captioned "mockup / before / now" picture that goes with each visual question or decision; without it the shots go separately.
+
+A tool a step needs is missing: the agent says so once, with what it uses instead, and asks whether to install it. "Without it" is kept in `~/.workflow/tools.md`, and the agent does not ask again.
+
+## What the agent does without asking
+
+- With a project card, at shipping: pushes the branch, opens the MR, posts the tracker comment and moves the task's column. In `issue`: sets labels and replies in each GitLab issue. A comment to the designer in Figma, when the mockup stays unclear after reading it all, goes through the internal API of the developer's signed-in browser tab. Without a card, shipping stops before the push and `issue` asks the developer for the board and labels first.
+- At every task start, `gitlab-sweep.py --apply` deletes local worktrees and branches whose commits are all in a merged MR or already in the main branch (`develop` when it exists), including ones the plugin did not create; a local branch that is only behind `develop` goes too, its commits stay. Uncommitted files and folders another session works in are kept, and so is anything it cannot confirm with GitLab.
+- A full review runs a subagent per slice (up to seven) and a confirmation pass on a second model (Opus or Fable; the same model when the other is unavailable); on a large diff that is the most expensive step.
+- The merge waits for the developer's word.
+
+## Limits
+
+- Tested on Claude Code (Sonnet, Opus). Other agents are not tested.
+- `projects/sessions-here.sh` and the worktree sweep read Claude Code's session files in `~/.claude/sessions` to avoid touching a folder another session is working in.
+- The merge is never automatic: the agent merges only when the developer says so.
+
+## License
+
+[MIT](LICENSE)

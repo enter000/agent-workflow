@@ -1,0 +1,71 @@
+# Acme Shop
+
+<!-- A filled card for a made-up project. Copy the template, not this file: every value here is invented. -->
+
+- **Remote:** `acme/shop`
+- **Services:** activecollab, gitlab, figma, chrome-devtools, browserstack
+- **Language:** English for people (task comments, MR descriptions, questions); commits in English
+
+## Tracker
+
+ActiveCollab project 42, task link `https://app.activecollab.com/12345/projects/42/tasks/<id>`. Branch `feature/<id>_<short-name>` from the target; commit prefix `Task-<id>: `.
+
+## Design
+
+Main file: `https://www.figma.com/design/AbC123/Acme-Shop`, read with Figma MCP; link the frame's node in questions. The UI kit is the "Kit" page of the same file.
+
+## Checks
+
+`npm run lint`, `npm run typecheck`, `npm test` from `web/`; the build is `npm run build`.
+
+## Browsers
+
+Last two versions of Chrome, Safari, Firefox; iOS Safari 16+, Android Chrome (the client's analytics, 2025). Real phones in step 3 of pretest: iPhone 13 (iOS 16) and Galaxy S22.
+
+## Worktree
+
+`npm ci` in `web/`; copy `web/.env.local` from the main folder; dev server on port 5173. Worktrees in `../shop-worktrees/<id>`. The main folder stays on `develop`.
+
+## Local backend
+
+`docker compose up -d` in the root, then `make seed` for test data; the backend runs from the folder it was started in.
+
+## MR
+
+Target `develop`; assignee: the developer; reviewer `@lead-dev`. The description is read by the reviewer and QA: what changed, how to check it, screenshots for visual changes.
+
+## Comment
+
+Mention the manager `@pm-anna` (ActiveCollab user 7): what is done, the MR link, questions as a numbered list.
+
+## Questions
+
+Questions on the task go in the task's comments to `@pm-anna`; questions on the mockup go as Figma comments to `@designer-li`, pinned to the element.
+
+## Columns
+
+Ready for test: column 3, after the merge to `develop` is deployed to the dev stand. Returned by QA: column 2.
+
+## Issues
+
+no
+
+## Merge
+
+The developer merges on their word, after the reviewer's approval. Afterwards: check the page on the dev stand.
+
+## Stands
+
+`https://dev.shop.example.com` from `develop`, rebuilt on every merge. Test accounts: `qa-buyer@example.com` and `qa-admin@example.com`, passwords in the team password manager under "Acme dev".
+
+## Extra steps
+
+no
+
+## Findings
+
+ActiveCollab project 42, list 5 "Backlog". Bug: title prefix `[Bug]`, label "bug"; improvement: `[Idea]`, label "improvement". No assignee or due date: `@pm-anna` approves.
+
+## Gotchas
+
+- The product images come from a CDN that blocks `localhost`: use the dev stand's image URLs in the local `.env.local`.
