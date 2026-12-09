@@ -17,7 +17,7 @@ Text for people is in the card's language.
 
 ## 1. Readiness
 
-Target: from the task file `~/.workflow/tasks/<project>/<id>.md`, `issue-<N>` for an issue. No file: the id comes from the branch name per the card's "Tracker" (`feature/<id>_*`); create the file per step 2 of `../task/SKILL.md`, target per its "Target". The current commit is not checked (Checked is missing, commits after it touch more than `*.md`, or the working tree has changes): `../pretest/SKILL.md`, steps 1–4. The card's "Checks" and "Extra steps" run every time.
+Target: from the task file `~/.workflow/tasks/<project>/<id>.md`, `issue-<N>` for an issue. No file: the id comes from the branch name per the card's "Tracker" (`feature/<id>_*`, `feature/<Key>-<n>_*`); create the file per step 2 of `../task/SKILL.md`, target per its "Target". The current commit is not checked (Checked is missing, commits after it touch more than `*.md`, or the working tree has changes): `../pretest/SKILL.md`, steps 1–4. The card's "Checks" and "Extra steps" run every time.
 
 A lint or check error counts only if the branch introduced it: compare with the target's version of the file.
 

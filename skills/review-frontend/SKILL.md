@@ -48,7 +48,7 @@ Done when every changed file is in its slices and every deleted one is checked f
 
 ## 2. Task
 
-The task id: from the argument, the commit prefix or the branch name in the format of the card's "Tracker" (`feature/<id>_…`, `Task-<id>-<project>`). Several: take all. None: ask the user; no task or no tracker access: skip the task check and say so in the report.
+The task id: from the argument, the commit prefix or the branch name in the format of the card's "Tracker" (`feature/<id>_…`, `Task-<id>-<project>`, a task key `<Key>-<n>`). Several: take all. None: ask the user; no task or no tracker access: skip the task check and say so in the report.
 
 ## 3. Checks
 
@@ -72,7 +72,7 @@ Done when each check has run or the reason it did not is written down.
 
 **Small diff** (1–2 files) or no subagents: you review yourself, slice by slice and by `task.md`; confirmation per step 5.
 
-**Otherwise** parallel `general-purpose` subagents without the `model` parameter, all in one message: one per non-empty slice and one for the task. The task subagent gets the task ids, the card path, the skill folder, the file list and the diff command, and works by `<skill dir>/task.md`. The slice subagent's prompt, in English:
+**Otherwise** parallel `general-purpose` subagents on the strongest model available (name it in the `model` parameter; leave the parameter out when the session already runs on it), all in one message: one per slice big enough to repay a subagent's start-up reading (the project rules, its checklist and stack section), and one for the task; the small slices you review yourself. The task subagent gets the task ids, the card path, the skill folder, the file list and the diff command, and works by `<skill dir>/task.md`. The slice subagent's prompt, in English:
 - read `<skill dir>/<slice>.md`, the section for this slice in each applying `<skill dir>/stacks/<stack>.md`, the sections "In all slices" and "Finding" of `<skill dir>/SKILL.md`, and the project rules;
 - the files, the base and the diff command;
 - read the changed files in full; the surroundings the checklist names surgically: an outline first (LSP `documentSymbol`), then the needed part by lines; parent selectors up the inheritance chain are always read, also in unchanged files;
@@ -80,11 +80,11 @@ Done when each check has run or the reason it did not is written down.
 - read-only: no edits, checkout or commits, no dev server that writes data; do not spawn subagents or forks;
 - return findings in the "Finding" format, in English; quote code and strings as they are.
 
-Done when every subagent has returned findings or said there are none.
+Done when every non-empty slice and the task have findings or a "none", from a subagent or from you.
 
 ## 5. Confirmation
 
-All findings as one list to one subagent with the same restrictions, on a **different** model from the one that searched: their blind spots do not overlap. Session on Opus: `model: fable`; on Fable: `model: opus`; on another: one of these two. The call fails for lack of access: repeat it without `model` and write in the report that the same model confirmed. A small diff goes to it too when subagents are available; without them you confirm in a second pass.
+Each review's findings go to a verifier the moment that review returns, while the others still run: one subagent per returned review, with the same restrictions, on a **different** model from the one that searched, the strongest of the rest: their blind spots do not overlap. Findings of the slices you reviewed yourself ride with the next batch you send. No other model is available, or the call fails for lack of access: repeat it on the searching model and write in the report that the same model confirmed. A small diff goes to a verifier too when subagents are available; without them you confirm in a second pass. One problem found by two reviews is one line in the report.
 
 Per finding the verifier rereads the code around it and gives **confirmed**, **rejected** (why) or **rephrase** (how). Confirmed only if the scenario is real: a user reaches this code with such data, the fix keeps the look and the neighbours, and the named variable, mixin, component, helper or file exists. Rejected ones stay out of the report.
 

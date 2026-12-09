@@ -67,8 +67,8 @@ Done when there is a list of files and the project rules have been read.
 
 ## 2. Task
 
-The task number — from the argument, from `Task-<id>-<project>` in the commit messages of the scope, or from `<id>` in the branch
-name (`feature/<id>-…`, `feature/<id>_…`). Several numbers — take all of them. No number — ask
+The task number — from the argument, from the prefix of the commit messages of the scope (`Task-<id>-<project>:` or a
+task key `<Key>-<n>:`), or from the branch name (`feature/<id>-…`, `feature/<id>_…`, `feature/<Key>-<n>_…`). Several numbers — take all of them. No number — ask
 the user; if there is no task or no access to the tracker, skip the task check and say so
 in the report.
 
@@ -94,9 +94,11 @@ Done when each check has been run or the reason it was not is written down.
 **Small diff** (up to 3 files) or no subagents: you review yourself, slice by slice and by `task.md`;
 confirmation — per step 5.
 
-**Everything else** — parallel `general-purpose` subagents without the `model` parameter (they take the session's model),
-all in one message: one per slice and one for the task. The task subagent gets the task numbers, the file list and the diff command and
-works by `task.md`. The slice subagent prompt is in English:
+**Everything else** — parallel `general-purpose` subagents on the strongest model available (name it in the `model` parameter; leave the
+parameter out when the session already runs on it),
+all in one message: one per slice with enough of the diff to repay a subagent's start-up reading (the project rules, its
+checklist and stack section), and one for the task; the other slices you review yourself. The task subagent gets the task
+numbers, the file list and the diff command and works by `task.md`. The slice subagent prompt is in English:
 
 - read `<this skill's folder>/<slice>.md`, the section of `<this skill's folder>/stacks/<stack>.md` for
   this slice (if the stack file exists), and the sections "In all slices" and "Finding" of
@@ -125,9 +127,8 @@ tests map, and no temporary tests are left in the working tree (`git status`).
 ## 5. Confirmation
 
 Give all findings as one list to one subagent with the same restrictions on a **different** model, not the one
-that searched: their blind spots do not overlap. Session on Opus — `model: fable`, on Fable — `model: opus`,
-on another — one of these two. The call with a different model failed (no access) — repeat it without `model` and
-write in the report that the same model did the confirmation. This applies to a small diff too, if subagents are
+that searched, the strongest of the rest: their blind spots do not overlap. No other model is available, or the call
+with a different model failed (no access) — repeat it on the searching model and write in the report that the same model did the confirmation. This applies to a small diff too, if subagents are
 available; without them, check yourself in a second pass.
 
 For each finding: reread the code around it, walk the call chain and give a verdict — **confirmed**, **rejected** (why) or **rephrase** (how). Confirmed — only if the

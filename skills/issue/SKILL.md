@@ -7,7 +7,7 @@ Needs `../../projects/find-card.sh`, `../../services/gitlab.md`, `../../services
 
 Run `../../projects/find-card.sh` from the project folder and read the card: "Issues" (board, labels, columns, what follows the merge, the files next to the card it names), "Stands", "Tracker", "Design". No "Issues" section: work by `../../services/gitlab.md`, "Issue", and ask the user for the board and the side labels.
 
-An issue is a channel shared with the other side and the tester. Its reader does not look at our code: an issue says what is wrong and what to do; technical details of the fix go to the MR. Text for people is in the card's language; replies and new issues go out without asking, after humanizer where the user's own rules ask for it. Time tracking for issues, if the card's "Extra steps" has it, goes to the task named there.
+An issue is a channel shared with the other side and the tester. Its reader does not look at our code: an issue says what is wrong and what to do; technical details of the fix go to the MR. Text for people is in the card's language; up to three writes at a time (each label, reply and new issue is one) go out without asking, more go out after the user's word on their list; all of them after humanizer where the user's own rules ask for it. Time tracking for issues, if the card's "Extra steps" has it, goes to the task named there.
 
 ## 1. New issues
 
@@ -28,7 +28,7 @@ Done when every point has a screenshot from the stand, a side, a cause, a fix, a
 
 ## 3. Labels and replies
 
-Show the analysis as a stage line (per point: screenshot, side, cause, fix) and go on: set the side labels and reply in each issue without waiting. Reply formulas, the request list and the templates: the files next to the card. A guess about the cause goes on its own last line, marked as a guess.
+Show the analysis as a stage line (per point: screenshot, side, cause, fix) and go on: set the side labels and reply in each issue without waiting; more than three writes in all: the stage line lists each issue's label and reply and waits for the user's word. Reply formulas, the request list and the templates: the files next to the card. A guess about the cause goes on its own last line, marked as a guess.
 
 A CSS rule proposed to someone else is probed on the stand before sending, at every breakpoint the card's "Issues" lists, without and with it: clipped rows and sliders, the content edge against the header logo, no horizontal scroll, click-opened states, every page the selector matches. The reply names the widths and shows "now" and "with the rule".
 

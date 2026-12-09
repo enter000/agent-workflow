@@ -13,7 +13,7 @@ Text for people (questions, comments, MR descriptions) is in the card's language
 
 ## 1. Project
 
-Run `../../projects/find-card.sh` from the project folder. It prints a card path: read the card and the `../../services/` files it names. It prints `no card: <key>`: work without one. Read trackers and hosts freely, send nothing; ids and people come only from the user's words.
+Run `../../projects/find-card.sh` from the project folder. It prints a card path: read the card and the services files it names: in `../../services/`, or at the path the card gives. It prints `no card: <key>`: work without one. Read trackers and hosts freely, send nothing; ids and people come only from the user's words.
 
 The task belongs to another project than the folder: say where to do it and stop.
 
@@ -22,7 +22,7 @@ The task belongs to another project than the folder: say where to do it and stop
 - Link or number: per the tracker file. Two ids in the link (`tasks/A?modal=Task-B…`): the task is B.
 - Issue: per the host file. The card has an "Issues" section: `../issue/SKILL.md` confirms and sorts the points first, and our part comes back here.
 - Text, no tracker in the card: the text is the task, id is a short kebab-case English slug.
-- Text without a link, tracker in the card: take the id from `Task-<id>` in `git log` of the files being changed. It is a guess: ask the user to confirm the task before any comment, column or time entry goes to it.
+- Text without a link, tracker in the card: take the id from the commit prefix in `git log` of the files being changed: `Task-<id>-<project>` or a task key `<Key>-<n>`. It is a guess: ask the user to confirm the task before any comment, column or time entry goes to it.
 - A piece shipped in its own MR gets its own tracker task, linked to the umbrella task, not a subtask.
 
 The task file is `~/.workflow/tasks/<project>/<id>.md`; `<project>` is the card's folder name, without a card the last part of `<key>`. It exists: read it, check it against new comments, resume from the recorded stage. It does not: create it.

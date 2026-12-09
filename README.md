@@ -75,7 +75,7 @@ A tool a step needs is missing: the agent says so once, with what it uses instea
 
 - With a project card, at shipping: pushes the branch, opens the MR, posts the tracker comment and moves the task's column. In `issue`: sets labels and replies in each GitLab issue. A comment to the designer in Figma, when the mockup stays unclear after reading it all, goes through the internal API of the developer's signed-in browser tab. Without a card, shipping stops before the push and `issue` asks the developer for the board and labels first.
 - At every task start, `gitlab-sweep.py --apply` deletes local worktrees and branches whose commits are all in a merged MR or already in the main branch (`develop` when it exists), including ones the plugin did not create; a local branch that is only behind `develop` goes too, its commits stay. Uncommitted files and folders another session works in are kept, and so is anything it cannot confirm with GitLab.
-- A full review runs a subagent per slice (up to seven) and a confirmation pass on a second model (Opus or Fable; the same model when the other is unavailable); on a large diff that is the most expensive step.
+- A full review runs, on the strongest model available, a subagent per slice big enough to repay its start-up reading (up to seven; the reviewing agent reads small slices itself) and a confirmation pass on a second model (the strongest of the rest; the same model when no other is available); on a large diff that is the most expensive step.
 - The merge waits for the developer's word.
 
 ## Limits
