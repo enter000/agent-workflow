@@ -1,5 +1,7 @@
 # ActiveCollab (MCP `activecollab`)
 
+A write is done when a read-back shows it: after a comment, a new task, a move, an estimate or time, `get_details_by_id` on the task, and the comment with its pictures in place, the column, the estimate or the time are there as intended. Only then it is reported.
+
 The task id is the number after `/tasks/` in the link or `<id>` in `?modal=Task-<id>-<project>`; the tools take the same id. A short `#4` is a number inside the project: find it with `filter_tasks` in the card's project.
 
 ## Read a task

@@ -85,6 +85,8 @@ A refactoring task whose premise does not hold after analysis: recommend closing
 
 A page or several blocks: before code, a short plan as a stage line (blocks, what goes beyond the description, your own decisions), then carry on.
 
+An animation or effect the design does not draw frame by frame (static frames, a word like «живее», a reference video): before building it, two or three rough variants on the page, each recorded as a video of a few seconds beside the task file (`<id>-anim-<n>.mp4`, a Chrome DevTools screencast or `ffmpeg`). The user picks one; the pick goes to Decisions, and only the picked one is built and checked.
+
 ## 6. Code
 
 By the project's rules. Every decision has a source: spec item, description, design layer, dated words. No source: decide yourself and write a line in Decisions at once.
