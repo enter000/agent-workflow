@@ -60,7 +60,7 @@ Auto-merge is on by default: with a running pipeline the MR merges after it. Git
 
 ## Sweep
 
-`python3 gitlab-sweep.py` (next to this file), run inside the repository, lists every worktree under it and every local branch with the reason to remove or keep it; `--apply` removes the removable. A branch is over when its MR is merged and the MR holds all its commits, whatever the task's column: a return from QA starts a new branch. Kept with a reason: open MR, commits outside the MR, a worktree no merged MR covers, uncommitted or hand-written ignored files, a live session or process in the folder.
+`python3 sweep.py` (next to this file), run inside the repository, lists every worktree under it and every local branch with the reason to remove or keep it; `--apply` removes the removable. A branch is over when its MR is merged and the MR holds all its commits, whatever the task's column: a return from QA starts a new branch. Kept with a reason: open MR, commits outside the MR, a worktree no merged MR covers, uncommitted or hand-written ignored files, a live session or process in the folder.
 
 ## Pipeline
 

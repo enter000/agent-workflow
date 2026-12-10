@@ -50,6 +50,7 @@ The two review skills need no card and no services. In any git repository, on a 
 |---|---|---|
 | [ActiveCollab MCP server](https://activecollab.com/help/books/ai), built into ActiveCollab | tasks, comments, columns | `task`, `ship-task`, `finding`, the task check of both reviews |
 | [`glab`](https://gitlab.com/gitlab-org/cli) | MRs, issues, pipelines, the branch sweep | `task`, `ship-task`, `issue`, `evidence` |
+| [`gh`](https://cli.github.com) | the same on GitHub: PRs, issues, checks, the branch sweep | `task`, `ship-task`, `issue`, `evidence` |
 | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest` |
 | [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) | the browser check of a local build | `pretest`, `issue` |
 | [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, BrowserStack Live | `pretest`, questions to the designer |
@@ -66,9 +67,9 @@ Task files (stage, decisions, questions, what was not verified) are kept in `~/.
 
 ## Services
 
-How each external tool is used, in [`services/`](services): ActiveCollab (tracker), GitLab (MRs, issues, pipelines, and `gitlab-sweep.py`, which removes merged worktrees and branches), Figma, Chrome DevTools, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
+How each external tool is used, in [`services/`](services): ActiveCollab (tracker), GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
 
-Another tracker or code host: fork the repository, add `services/<name>.md` modelled on `activecollab.md` or `gitlab.md`, list it in the card's **Services**, change the skills where they name ActiveCollab or GitLab directly (task ids in commits, branch names), and install the plugin from your fork. The `issue` skill and `gitlab-sweep.py` work with GitLab only.
+Another tracker or code host: fork the repository, add `services/<name>.md` modelled on `activecollab.md`, `gitlab.md` or `github.md`, list it in the card's **Services**, change the skills where they name ActiveCollab or GitLab directly (task ids in commits, branch names), and install the plugin from your fork. The `issue` skill has been run on GitLab only.
 
 ## Optional tools
 
@@ -81,7 +82,7 @@ A tool a step needs is missing: the agent says so once, with what it uses instea
 ## What the agent does without asking
 
 - With a project card, at shipping: pushes the branch, opens the MR, posts the tracker comment and moves the task's column. In `issue`: sets labels and replies in each GitLab issue. A comment to the designer in Figma, when the mockup stays unclear after reading it all, goes through the internal API of the developer's signed-in browser tab. Without a card, shipping stops before the push and `issue` asks the developer for the board and labels first.
-- At every task start, `gitlab-sweep.py --apply` deletes local worktrees and branches whose commits are all in a merged MR or already in the main branch (`develop` when it exists), including ones the plugin did not create; a local branch that is only behind `develop` goes too, its commits stay. Uncommitted files and folders another session works in are kept, and so is anything it cannot confirm with GitLab.
+- At every task start, `sweep.py --apply` deletes local worktrees and branches whose commits are all in a merged MR (a PR on GitHub) or already in the main branch (`develop` when it exists), including ones the plugin did not create; a local branch that is only behind `develop` goes too, its commits stay. Uncommitted files and folders another session works in are kept, and so is anything it cannot confirm with GitLab or GitHub.
 - A full review runs, on the strongest model available, a subagent per slice big enough to repay its start-up reading (up to seven; the reviewing agent reads small slices itself) and a confirmation pass on a second model (the strongest of the rest; the same model when no other is available); on a large diff that is the most expensive step.
 - The merge waits for the developer's word.
 

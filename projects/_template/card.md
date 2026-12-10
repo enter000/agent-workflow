@@ -3,7 +3,7 @@
 <!-- An empty field or "no" skips its step. The card's folder name is up to you: the project is found by Remote, which must stay in backticks. -->
 
 - **Remote:** `<group/project from git remote get-url origin without .git; no remote: full path to the repository folder>`
-- **Services:** <files from services/: activecollab, gitlab, figma…>
+- **Services:** <files from services/: activecollab, gitlab or github, figma…>
 - **Language:** <language of comments, MR descriptions and questions>
 
 ## Tracker
@@ -52,7 +52,7 @@
 
 ## Issues
 
-<GitLab issues from QA or another team: board link; side labels (ours, theirs, both) and other labels; columns; what happens after our MR merges; files next to this card with the other side's repository, people, reply formulas and templates>
+<GitLab or GitHub issues from QA or another team: board link; side labels (ours, theirs, both) and other labels; columns; what happens after our MR merges; files next to this card with the other side's repository, people, reply formulas and templates>
 
 ## Merge
 

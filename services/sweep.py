@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Worktrees and local branches of the current repository that their merge request made useless.
+"""Worktrees and local branches of the current repository that their merge request (GitLab) or pull request (GitHub) made useless.
 
 Lists every one with the reason to remove or keep it; --apply removes the removable.
 Removable: a branch whose commits are all in a merged MR or in the default branch; a worktree only when a merged MR
-covers it; and nothing in the folder would be lost.
+covers it; and nothing in the folder would be lost. The host is GitHub when origin is on github.com, GitLab otherwise.
 """
 import glob
 import json
@@ -39,32 +39,60 @@ def worktrees():
     return out
 
 
+def on_github():
+    return re.search(r"(^|[@/])github\.com[:/]", git("remote", "get-url", "origin")) is not None
+
+
+GITHUB = False
+MR = "MR"
+
+
+def requests(branch):
+    """The branch's merge or pull requests as {label, state: opened|merged|closed, sha, target, ref}; None: no answer."""
+    if GITHUB:
+        code, text = run("gh", "pr", "list", "--head", branch, "--state", "all", "--limit", "20", "--json", "number,state,headRefOid,baseRefName")
+        if code:
+            return None
+        return [
+            {"label": f"#{p['number']}", "state": {"OPEN": "opened", "MERGED": "merged"}.get(p["state"], "closed"),
+             "sha": p["headRefOid"], "target": p["baseRefName"], "ref": f"refs/pull/{p['number']}/head"}
+            for p in json.loads(text)
+        ]
+    code, text = run("glab", "api", f"projects/:id/merge_requests?source_branch={branch}&per_page=20")
+    if code:
+        return None
+    return [
+        {"label": f"!{m['iid']}", "state": m["state"], "sha": m["sha"], "target": m["target_branch"],
+         "ref": f"refs/merge-requests/{m['iid']}/head"}
+        for m in json.loads(text)
+    ]
+
+
 def merged(branch, sha, default, worktree=False):
     """(removable, reason)"""
     mrs = []
     if branch:
-        code, text = run("glab", "api", f"projects/:id/merge_requests?source_branch={branch}&per_page=20")
-        if code:
-            return False, "GitLab did not answer"
-        mrs = json.loads(text)
+        mrs = requests(branch)
+        if mrs is None:
+            return False, ("GitHub" if GITHUB else "GitLab") + " did not answer"
     for m in mrs:
         if m["state"] == "opened":
-            return False, f"!{m['iid']} is open"
+            return False, f"{m['label']} is open"
     for m in mrs:
         if m["state"] == "merged":
             if m["sha"] == sha:
-                return True, f"!{m['iid']} merged into {m['target_branch']}"
-            if ok("fetch", "-q", "origin", f"refs/merge-requests/{m['iid']}/head") and ok("merge-base", "--is-ancestor", sha, "FETCH_HEAD"):
-                return True, f"!{m['iid']} merged into {m['target_branch']}, the branch is behind it"
+                return True, f"{m['label']} merged into {m['target']}"
+            if ok("fetch", "-q", "origin", m["ref"]) and ok("merge-base", "--is-ancestor", sha, "FETCH_HEAD"):
+                return True, f"{m['label']} merged into {m['target']}, the branch is behind it"
     if ok("merge-base", "--is-ancestor", sha, default):
         if not worktree:
             return True, f"all in {default}"
         if not any(m["state"] == "merged" for m in mrs):
-            return False, "no merged MR"
+            return False, f"no merged {MR}"
     ahead = git("rev-list", "--count", f"{default}..{sha}")
     if any(m["state"] == "merged" for m in mrs):
-        return False, "has commits its merged MR does not"
-    return False, f"{ahead} commits not in {default}, " + ("MR closed" if mrs else "no MR")
+        return False, f"has commits its merged {MR} does not"
+    return False, f"{ahead} commits not in {default}, " + (f"{MR} closed" if mrs else f"no {MR}")
 
 
 def in_folder(path):
@@ -94,10 +122,13 @@ def in_folder(path):
 
 
 def main():
+    global GITHUB, MR
     apply = "--apply" in sys.argv
     trees = worktrees()
     if not trees:
         sys.exit("not a git repository")
+    GITHUB = on_github()
+    MR = "PR" if GITHUB else "MR"
     git("fetch", "origin", "--prune", "-q")
     head = git("symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD")
     default = "origin/develop" if ok("rev-parse", "-q", "--verify", "origin/develop") else head

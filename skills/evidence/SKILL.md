@@ -3,7 +3,7 @@ name: evidence
 description: "Evidence before telling another team that a point is theirs: whether our part reached their build, where the element is on their side, who made it and in which MR, what we asked for, whether it was done differently on purpose; regressions. Triggers: «чья это ошибка», «это у них?», «проверь по их коду», an issue that says «снова» or «опять»."
 ---
 
-Needs `../../projects/find-card.sh`, `../../services/gitlab.md`, `../issue/`; paths are relative to this skill's folder.
+Needs `../../projects/find-card.sh`, the host file (`../../services/gitlab.md` or `github.md`, as the card's "Services" names), `../issue/`; paths are relative to this skill's folder.
 
 A point is theirs only with evidence: their line at a fixed SHA, the commit and MR that made it, a quote of what we asked. Without it, it is a hypothesis, and the blame falls on a developer who did as told or as their acceptance reviewer required. Their review may be silent: check every «у вас не так» against the history, not a single snapshot of the file. Their repository, people and the commands for each step: the files next to the card, named in the card's "Issues".
 

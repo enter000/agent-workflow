@@ -35,7 +35,7 @@ The task's files are the diff against `origin/<target>` plus the working tree. U
 
 ## 4. MR
 
-Per the host file; squash and branch removal are set on the MR itself. Title, description, assignee and reviewer: the card's "MR". Without a template the description is the task link, what is done, what to check. Done when the MR's people and flags are verified by a request and the description's links open; stage in the task file: "shipped".
+Per the host file, with squash and branch removal set as it says. Title, description, assignee and reviewer: the card's "MR". Without a template the description is the task link, what is done, what to check. Done when the MR's people and flags are verified by a request and the description's links open; stage in the task file: "shipped".
 
 ## 5. Comment
 
