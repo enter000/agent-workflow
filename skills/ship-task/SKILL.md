@@ -49,7 +49,7 @@ Per the card's "Columns".
 
 ## 7. Answer
 
-Links to the MR and the comment, target, column, or that the comment and the column wait for the merge; the decisions you made yourself, shown as in `../task/SKILL.md`, step 8; "Review: ran" or "Review: skipped — <reason>"; check results; Not verified.
+Links to the MR and the comment, target, column, or that the comment and the column wait for the merge; the decisions you made yourself, shown as in `../task/SKILL.md`, step 8; "Review: ran" or "Review: skipped — <reason>"; check results; Not verified; the areas of the card's "Risks" the branch touches, each with its changed files, for the user to read before the merge, or "Risks: none touched".
 
 ## 8. Merge
 

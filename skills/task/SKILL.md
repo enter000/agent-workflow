@@ -95,7 +95,7 @@ A visible result goes to the user, or is called done or matching, once `../prete
 
 Before every commit `git -C <folder> branch --show-current` is the task file's branch; another one: stop and sort it out. Commit locally on your own, `git add` by path, one commit per finished change. Reworked something not yet pushed: `--amend` or `fixup`. Pushing belongs to shipping.
 
-A task of several items: each finished item gets the card's "Checks" (none: the project's linters and type check on the changed files), then its commit. An item that touches money, permissions, sign-in, personal data, data writes or a migration also gets a targeted review at once: `../review-frontend/SKILL.md` or `../review-backend/SKILL.md` with that item's paths as the argument, findings fixed before the next item. The full review of the branch stays in step 7: it sees how the items fit together and checks the task as a whole.
+A task of several items: each finished item gets the card's "Checks" (none: the project's linters and type check on the changed files), then its commit. An item that touches money, permissions, sign-in, personal data, data writes, a migration or an area of the card's "Risks" also gets a targeted review at once: `../review-frontend/SKILL.md` or `../review-backend/SKILL.md` with that item's paths as the argument, findings fixed before the next item. The full review of the branch stays in step 7: it sees how the items fit together and checks the task as a whole.
 
 ## 7. Check
 

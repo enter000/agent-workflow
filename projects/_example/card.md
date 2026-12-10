@@ -14,6 +14,12 @@ ActiveCollab project 42, task link `https://app.activecollab.com/12345/projects/
 
 Main file: `https://www.figma.com/design/AbC123/Acme-Shop`, read with Figma MCP; link the frame's node in questions. The UI kit is the "Kit" page of the same file.
 
+## Risks
+
+- Checkout and payment: `web/src/checkout/`, `/api/orders`: a mistake loses orders or charges twice.
+- Sign-in and the account: `web/src/auth/`: a mistake locks users out or shows someone else's data.
+- Analytics events: `web/src/analytics/`: a lost event breaks the client's ad reports, and nobody notices for weeks.
+
 ## Checks
 
 `npm run lint`, `npm run typecheck`, `npm test` from `web/`; the build is `npm run build`.

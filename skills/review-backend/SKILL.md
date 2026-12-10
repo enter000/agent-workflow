@@ -42,7 +42,11 @@ along the way and are not in the principles, you collect in the report section "
 
 ## 1. Scope
 
-Git commands — from the repository root. If the argument has a path, a branch or commits — take them. Otherwise all
+Git commands — from the repository root. If the argument has a path, a branch or commits — take them. A repeat review: the task
+file (`~/.workflow/tasks/<project>/<id>.md`) has `Reviewed: <sha>` and `git merge-base --is-ancestor <sha> HEAD` succeeds. Then
+the files are those of `git diff --name-only <sha>..HEAD` and the working tree; a finding the task file lists as left with a
+reason is not raised again, and an earlier finding returns only where these commits touched its lines. `<sha>` gone from the
+branch (a rebase): a full review. Otherwise all
 changed files of the backend directory (from the stack file) in the branch against the base. The base is the branch the MR goes to: the user's word; else the card's MR target; else the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`).
 
 - committed: `git diff --name-only --diff-filter=d <base>...HEAD -- <dir>`;
@@ -158,7 +162,8 @@ Done when every finding has a verdict.
 ```
 
 In plain words, without jargon: "two buyers buy the same lot at the same moment", not "TOCTOU".
-A term you cannot do without, you explain in the same line.
+A term you cannot do without, you explain in the same line. One defect in several places is one finding: its line lists
+every `file:line`, or the pattern and the count when there are more than five.
 
 - 🔴 — loss or corruption of data, access to someone else's data, leak of secrets and personal data, a 500 or a process
   crash on normal input, an analyzer error, a failed test;
@@ -189,8 +194,9 @@ lists, batch boundaries, races — are what the slices look for; the fix of ever
 
 ## Report
 
-Findings go by descending severity, within one severity "likely" first. Small diff — the list of
-findings and a summary in 1–2 lines. Full review:
+Findings go by descending severity, within one severity "likely" first. With a task file, the review of a branch writes
+`Reviewed: <HEAD sha>` there and, once the user or the fix round has settled them, the findings left with a reason. Small
+diff — the list of findings and a summary in 1–2 lines. Full review:
 
 ```
 # Backend review

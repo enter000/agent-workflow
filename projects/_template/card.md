@@ -14,6 +14,10 @@
 
 <files: the main one, the one for MCP; what to read it with; which to link to>
 
+## Risks
+
+<where a mistake costs most or is expensive to fix: each area (lead forms, payments, sign-in, personal data, analytics events, imports, SEO) with its files or routes and what a mistake there does; "none" for a project with no such area>
+
 ## Checks
 
 <commands, or the section of AGENTS.md / CLAUDE.md>

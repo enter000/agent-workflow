@@ -34,7 +34,7 @@ Done when the card, the project rules and the stack files are read.
 
 `git fetch origin` first; git commands from the repository root. The base is the branch the MR goes to: the user's word; else the task's feature branch, if this branch was forked from it; else the card's MR target; else the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). Unsure between two: ask, the whole file list depends on it. A branch stacked on another open branch: the base is where its MR goes; write it in the report.
 
-With a path, a branch or commits in the argument, take them. Otherwise the changed files of the frontend folder:
+With a path, a branch or commits in the argument, take them. A repeat review: the task file (`~/.workflow/tasks/<project>/<id>.md`) has `Reviewed: <sha>` and `git merge-base --is-ancestor <sha> HEAD` succeeds. Then the files are those of `git diff --name-only <sha>..HEAD` and the working tree; a finding the task file lists as left with a reason is not raised again, and an earlier finding returns only where these commits touched its lines. `<sha>` gone from the branch (a rebase): a full review. Otherwise the changed files of the frontend folder:
 - committed: `git diff --name-only --diff-filter=d <base>...HEAD -- <dir>`;
 - working tree: `git diff --name-only --diff-filter=d HEAD -- <dir>`;
 - new: `git ls-files --others --exclude-standard <dir>`: new components and styles matter most;
@@ -108,7 +108,7 @@ Done when every finding has a verdict.
 <severity> <file:line> — what breaks (who, by what action, what they see or lose). Fix: what to do.
 ```
 
-In plain words: «after leaving the page, scrolling on other pages jerks», not «ScrollTrigger not killed». A term you cannot do without is explained in the same line. A fix that needs the backend names the backend change.
+In plain words: «after leaving the page, scrolling on other pages jerks», not «ScrollTrigger not killed». A term you cannot do without is explained in the same line. A fix that needs the backend names the backend change. One defect in several places is one finding: its line lists every `file:line`, or the pattern and the count when there are more than five.
 
 - 🔴 — a failed check, a bug, a race, a leak of a listener, timer or animation, a broken render or layout, a dangling reference, wrong data or figures on screen, a file that will not reach the site, data or code a role must not see, a script injection, an unmet requirement of the task;
 - 🟡 — a difference from the project rules, the checklists and the neighbours;
@@ -116,7 +116,7 @@ In plain words: «after leaving the page, scrolling on other pages jerks», not 
 
 ## Report
 
-In the card's "Language", else the user's. Findings by descending severity. A small diff or a slice from the argument: the scope, the findings and a summary in 1–2 lines. A full review:
+In the card's "Language", else the user's. Findings by descending severity. With a task file, the review of a branch writes `Reviewed: <HEAD sha>` there and, once the user or the fix round has settled them, the findings left with a reason. A small diff or a slice from the argument: the scope, the findings and a summary in 1–2 lines. A full review:
 
 ```
 # Frontend review
