@@ -1,14 +1,18 @@
 {
   "name": "agent-workflow",
   "description": "Skills that carry a development task from a tracker link to a merged MR, with project specifics in local cards; the two review skills also come as a plugin of their own.",
-  "owner": { "name": "enter000" },
+  "owner": {
+    "name": "enter000"
+  },
   "plugins": [
     {
       "name": "workflow",
       "source": "./",
       "version": "0.1.0",
       "description": "Task workflow: take a task, review, check against the mockup, deliver. Project specifics live in local project cards.",
-      "author": { "name": "enter000" },
+      "author": {
+        "name": "enter000"
+      },
       "license": "MIT",
       "repository": "https://github.com/enter000/agent-workflow",
       "hooks": {
@@ -23,6 +27,18 @@
               }
             ]
           }
+        ],
+        "PostToolUse": [
+          {
+            "matcher": "Write|Edit|MultiEdit",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/block-code-comments.py\"",
+                "timeout": 10
+              }
+            ]
+          }
         ]
       }
     },
@@ -31,10 +47,15 @@
       "source": "./",
       "version": "0.1.0",
       "description": "Frontend and backend review of a branch before an MR: findings by severity, each with who is affected and the fix. No setup needed.",
-      "author": { "name": "enter000" },
+      "author": {
+        "name": "enter000"
+      },
       "license": "MIT",
       "repository": "https://github.com/enter000/agent-workflow",
-      "skills": ["./skills/review-frontend", "./skills/review-backend"]
+      "skills": [
+        "./skills/review-frontend",
+        "./skills/review-backend"
+      ]
     }
   ]
 }

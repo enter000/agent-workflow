@@ -21,6 +21,11 @@ Built for one setup and tested on it: GitLab, ActiveCollab, Figma and Chrome on 
 
 Trigger phrases are in English and Russian, the author's working language; a request in another language is matched by meaning.
 
+Two hooks come with the `workflow` plugin (they need `python3`):
+
+- `hooks/block-code-comments.py`: after each file the agent writes or edits, a new code comment stops the agent until it rewrites the code instead (a clearer name, a function, a constant) and puts the reason in the commit message. Comments a tool reads (linter and type-checker directives and the like) pass, and so does a reason next to a skipped or masked check in a test file. A team that writes comments disables the plugin's hooks or forks without this one.
+- `hooks/after-compact.py`: right after a context compaction, it has the agent reread the task file.
+
 ## Install
 
 In Claude Code:
@@ -47,7 +52,7 @@ The two review skills need no card and no services. In any git repository, on a 
 | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest` |
 | [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) | the browser check of a local build | `pretest`, `issue` |
 | [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, BrowserStack Live | `pretest`, questions to the designer |
-| `python3` | the hook that, right after a context compaction, has the agent reread the task file | `hooks/after-compact.py` |
+| `python3` | the plugin's two hooks: no new code comments, the task file reread after a compaction | `hooks/` |
 | [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
 | Xcode with an iOS simulator | Mobile Safari checks | optional, `pretest` |
 | [BrowserStack Live](https://www.browserstack.com/live) | real phones | optional, `pretest` |
