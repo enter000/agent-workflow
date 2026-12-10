@@ -11,7 +11,20 @@
       "author": { "name": "enter000" },
       "license": "MIT",
       "repository": "https://github.com/enter000/agent-workflow",
-      "hooks": ["./hooks/compact.json"]
+      "hooks": {
+        "SessionStart": [
+          {
+            "matcher": "compact",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/after-compact.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "review",
