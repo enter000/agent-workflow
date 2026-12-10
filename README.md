@@ -1,6 +1,6 @@
 # agent-workflow
 
-Skills that carry a frontend or full-stack development task from a tracker link to a merged merge request: read the task and the mockup, write the code, check the result against the design before QA, push, open the MR, comment in the tracker, and merge only on the developer's word.
+Skills that carry a frontend or full-stack development task from a tracker link to a merged merge request: read the task and the mockup, write the code, check the result against the design before QA, push, open the MR, merge only on the developer's word, and comment in the tracker once the merge is on the stand.
 
 The skills hold the flow that is the same in every project. What differs between projects (tracker ids, branch names, reviewers, stands (the test servers QA checks on), test accounts, who merges) lives in a local **project card** that the skills read. A task link is enough to start: the chain runs by itself up to the open MR and asks the developer only what no source settles.
 
@@ -12,7 +12,7 @@ Built for one setup and tested on it: GitLab, ActiveCollab, Figma and Chrome on 
 |---|---|
 | `task` | Takes a task into work or resumes one, from a tracker link or number, a GitLab issue, or plain requirements text: project card, task file, target branch, worktree, questions, code, check, showing. |
 | `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. |
-| `ship-task` | Ships a finished task: push, MR, tracker comment, column, and the merge on the developer's word. Runs after `task` by itself. |
+| `ship-task` | Ships a finished task: push, MR, the merge on the developer's word, then the tracker comment and the To test column once the merge is on the stand QA tests on. Runs after `task` by itself. |
 | `review-frontend` | Frontend review of a branch before an MR: task, markup, components, styles, logic, the frontend ↔ backend contract; stack mechanics in `stacks/` (React, Svelte, plain TypeScript with templates, Sass). A project's own copy of the skill is read for that project's rules; the general rules come from this one. |
 | `review-backend` | Backend review of a branch before an MR: data, database, access, structure, the backend ↔ frontend contract, tests; stack mechanics in `stacks/` (Laravel, Node.js). |
 | `issue` | Works through GitLab issues filed by QA or another team: confirms each point on the stand, decides whose fix it is, labels and replies, fixes ours. |

@@ -48,7 +48,7 @@
 
 ## Columns
 
-<column ids and when each applies>
+<column ids and when each applies; Hold, if the board has one: where a merged task waits for the deploy>
 
 ## Issues
 
@@ -60,7 +60,7 @@
 
 ## Stands
 
-<addresses, branch behind each; the agent logs in to test accounts itself: where the credentials are>
+<addresses, branch behind each, how a merge reaches each and how to tell it is there (a CI job, the served bundle, the commit on the server); the agent logs in to test accounts itself: where the credentials are>
 
 ## Extra steps
 

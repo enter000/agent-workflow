@@ -66,6 +66,15 @@ Auto-merge is on by default: with a running pipeline the MR merges after it. Git
 
 MR: `glab api "projects/:id/merge_requests/<iid>/pipelines"`, the first is the latest. Commit: `glab api "projects/:id/pipelines?sha=<sha>"`. Then `…/pipelines/<pid>/jobs`, log `…/jobs/<jid>/trace`, artifact `…/jobs/<jid>/artifacts`. Download artifacts in the background; a 404 means expired or never uploaded, `artifacts_expire_at` tells which.
 
+## Deployed
+
+Whether a merge reached the stand through a CI deploy job (checked on GitLab 15.8, 10.12.2026):
+
+1. The merge commit: the MR's `merge_commit_sha`, or `squash_commit_sha` when the first is null.
+2. Deploy jobs: `glab api "projects/:id/jobs?scope[]=success&scope[]=failed&per_page=100"`, kept with `ref` equal to the target and the card's deploy job `name` (`deploy develop` when the card names none); add `&page=2…` until a page reaches jobs finished before the MR's `merged_at`.
+3. The latest successful one by `finished_at`: `glab api "projects/:id/repository/merge_base?refs[]=<merge commit>&refs[]=<its commit.id>"` returns the merge commit: deployed, and that job's `web_url` is the deploy link.
+4. Failed ones finished after `merged_at` are the failed deploys since the merge.
+
 ## Issue
 
 - Find: `glab issue list --per-page 100`, by words `glab issue list --all --search '<text>'`. Read: `glab issue view <N> --comments`.

@@ -29,7 +29,7 @@ The task file is `~/.workflow/tasks/<project>/<id>.md`; `<project>` is the card'
 
 ```markdown
 # <id> <title>
-Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in progress | shown | shipped | merged · Checked: <sha or no>
+Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in progress | shown | shipped | deploying | merged · Checked: <sha or no>
 
 ## Requirements
 <item> — <source> — done | out of this task | question
@@ -55,7 +55,7 @@ No remote: stay on the current branch unless the user names another. The target 
 
 ## 4. Folder and branch
 
-Start with the host file's sweep, `--apply`, and tell the user in one line what went and what stayed for a reason other than an open MR. A task file in stage "shipped" whose MR turned out merged: finish it per step 8 of `../ship-task/SKILL.md`. Then look: `git fetch origin --prune`, `git status --porcelain`, `git branch --show-current`, `git worktree list`, and `../../projects/sessions-here.sh`, which prints other sessions started in this folder, idle ones included. Foreign means uncommitted or untracked files that are not this task's; the permanent local files the card's "Worktree" lists are not foreign. The first matching row decides:
+Start with the host file's sweep, `--apply`, and tell the user in one line what went and what stayed for a reason other than an open MR. A task file in stage "shipped" whose MR turned out merged: finish it per step 8 of `../ship-task/SKILL.md`; in stage "deploying": per its step 9. Then look: `git fetch origin --prune`, `git status --porcelain`, `git branch --show-current`, `git worktree list`, and `../../projects/sessions-here.sh`, which prints other sessions started in this folder, idle ones included. Foreign means uncommitted or untracked files that are not this task's; the permanent local files the card's "Worktree" lists are not foreign. The first matching row decides:
 
 | State | Work in |
 |---|---|

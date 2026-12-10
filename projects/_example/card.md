@@ -50,7 +50,7 @@ Questions on the task go in the task's comments to `@pm-anna`; questions on the 
 
 ## Columns
 
-Ready for test: column 3, after the merge to `develop` is deployed to the dev stand. Returned by QA: column 2.
+Ready for test: column 3, after the merge to `develop` is deployed to the dev stand. Waiting for that deploy: column 5 (Hold). Returned by QA: column 2.
 
 ## Issues
 
@@ -62,7 +62,7 @@ The developer merges on their word, after the reviewer's approval. Afterwards: c
 
 ## Stands
 
-`https://dev.shop.example.com` from `develop`, rebuilt on every merge. Test accounts: `qa-buyer@example.com` and `qa-admin@example.com`, passwords in the team password manager under "Acme dev".
+`https://dev.shop.example.com` from `develop`, rebuilt on every merge by the `deploy develop` CI job. Test accounts: `qa-buyer@example.com` and `qa-admin@example.com`, passwords in the team password manager under "Acme dev".
 
 ## Extra steps
 
