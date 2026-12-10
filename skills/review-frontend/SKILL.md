@@ -94,7 +94,9 @@ Done when every finding has a verdict.
 
 - The reference is a neighbour of the same type: a page against a page, a block against a block, a style module against a module. A difference without a reason is a 🟡.
 - A finding is what the branch added or made worse. Old code in untouched files goes to "Outside the diff", only 🔴.
-- A decision explained in the project rules, a README or a comment beside it is the norm. A comment that retells the code, a stub (`TODO`, `placeholder`) and commented-out code are findings; a comment giving a non-obvious reason (a workaround, a hidden limit) is the norm unless the project rules ban comments.
+- A decision explained in the project rules, a README, a commit body of the branch (`git log --format=%B <base>..HEAD`) or the task file's Decisions is the norm. A workaround, a constant or an unusual order with its reason in none of them is a 🟢 "reason missing": it goes into the commit body.
+- A new comment in the diff is a finding: the reason belongs in the commit body, the explanation in names, functions and constants. A comment a tool reads (linter and type-checker directives, apidoc), a reason next to a skipped or masked check in a test file and the kinds the project rules ask for pass. A stub (`TODO`, `placeholder`) and commented-out code are findings.
+- The branch rewrites or deletes old lines the task does not explain: their reason first, looked up as `../task/SKILL.md` step 6 says (commit, MR, task). A removed workaround whose reason still holds is rated by what comes back.
 - Dead code the branch left: files, classes, tokens, props, imports, icons, store keys, mock fields; a modifier in markup without styles and a selector without markup (grep both ways).
 - Reuse: an existing helper, component, mixin or library function (`gsap.utils.clamp`, not a hand-written clamp) beats a new one; a repeated magic number becomes a named constant where the project keeps them.
 - With path aliases in the project, a relative import climbing more than one level (`../../`) is a finding; inside one component folder relative paths are the norm.

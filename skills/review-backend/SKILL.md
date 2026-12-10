@@ -154,6 +154,9 @@ Done when every finding has a verdict.
   into a separate section "Outside the diff" and only 🔴 (leak, data loss, access to someone else's data).
 - You compare with a neighbour of the same type: a new handler — with a neighbouring handler, a test — with a neighbouring test.
   A difference from the neighbours without a reason is a 🟡 finding.
+- A decision explained in the project rules, a README, a commit body of the branch (`git log --format=%B <base>..HEAD`) or the task file's Decisions is the norm. A workaround, a constant or an unusual order with its reason in none of them is a 🟢 "reason missing": it goes into the commit body.
+- A new comment in the diff is a finding: the reason belongs in the commit body, the explanation in names, functions and constants. A comment a tool reads (linter and type-checker directives, apidoc), a reason next to a skipped or masked check in a test file and the kinds the project rules ask for pass. A stub (`TODO`, `placeholder`) and commented-out code are findings.
+- The branch rewrites or deletes old lines the task does not explain: their reason first, looked up as `../task/SKILL.md` step 6 says (commit, MR, task). A removed workaround whose reason still holds is rated by what comes back.
 
 ## Finding
 

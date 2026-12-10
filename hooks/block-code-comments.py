@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import Counter
 
@@ -98,22 +99,27 @@ def comments(text, kinds, allowed_next_to=None):
     return [body for body in bodies if body and not READ_BY_TOOL.search(body)]
 
 
-def main():
+def added_comments(path, before, after):
+    kinds = kinds_for(path)
+    if not kinds:
+        return []
+    allowed_next_to = TEST_MARKERS_WITH_REASON if TEST_FILE.search(path) else None
+    found_after = Counter(comments(after, kinds, allowed_next_to))
+    return list((found_after - Counter(comments(before, kinds, allowed_next_to))).elements())
+
+
+def check_edit():
     event = json.load(sys.stdin) or {}
     response = event.get("tool_response")
     path = (event.get("tool_input") or {}).get("file_path") or ""
-    kinds = kinds_for(path)
-    if not kinds or not isinstance(response, dict) or "originalFile" not in response:
+    if not kinds_for(path) or not isinstance(response, dict) or "originalFile" not in response:
         return
     try:
         with open(path, encoding="utf-8", errors="replace") as file:
             after = file.read()
     except OSError:
         return
-    before = response["originalFile"] or ""
-    allowed_next_to = TEST_MARKERS_WITH_REASON if TEST_FILE.search(path) else None
-    found_after = Counter(comments(after, kinds, allowed_next_to))
-    added = list((found_after - Counter(comments(before, kinds, allowed_next_to))).elements())
+    added = added_comments(path, response["originalFile"] or "", after)
     if not added:
         return
     shown = ", ".join(f'"{body[:60]}"' for body in added[:3])
@@ -128,4 +134,34 @@ def main():
     }, ensure_ascii=False))
 
 
-main()
+def git(root, *args):
+    return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, errors="replace", check=True).stdout
+
+
+def check_branch(base):
+    root = git(".", "rev-parse", "--show-toplevel").strip()
+    fork = git(root, "merge-base", base, "HEAD").strip()
+    changes = [line.split("\t") for line in git(root, "diff", "--name-status", "-M", "--diff-filter=AMR", fork).splitlines()]
+    changes += [["A", path] for path in git(root, "ls-files", "--others", "--exclude-standard").splitlines()]
+    found = []
+    for status, *paths in changes:
+        old, new = paths[0], paths[-1]
+        if not kinds_for(new):
+            continue
+        try:
+            with open(os.path.join(root, new), encoding="utf-8", errors="replace") as file:
+                after = file.read()
+        except OSError:
+            continue
+        before = "" if status == "A" else git(root, "show", f"{fork}:{old}")
+        found += [f"{new}: {body[:100]}" for body in added_comments("/" + new, before, after)]
+    print("\n".join(found) or f"No new comments against {fork[:10]}.")
+    return 1 if found else 0
+
+
+if sys.argv[1:2] == ["--branch"] and len(sys.argv) == 3:
+    try:
+        sys.exit(check_branch(sys.argv[2]))
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"git {' '.join(error.cmd[3:])}: {error.stderr.strip()}")
+check_edit()

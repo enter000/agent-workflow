@@ -24,6 +24,7 @@ Trigger phrases are in English and Russian, the author's working language; a req
 Two hooks come with the `workflow` plugin (they need `python3`):
 
 - `hooks/block-code-comments.py`: after each file the agent writes or edits, a new code comment stops the agent until it rewrites the code instead (a clearer name, a function, a constant) and puts the reason in the commit message. Comments a tool reads (linter and type-checker directives and the like) pass, and so does a reason next to a skipped or masked check in a test file. A team that writes comments disables the plugin's hooks or forks without this one.
+  `pretest` runs the same check over a whole branch (`python3 hooks/block-code-comments.py --branch <target>`) for edits made outside the agent.
 - `hooks/after-compact.py`: right after a context compaction, it has the agent reread the task file.
 
 ## Install

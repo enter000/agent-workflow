@@ -29,6 +29,10 @@ Links in the description:
 
 A commit hash in any text for people (issue, MR, comment) is a link with the repository named; it opens the MR that brought it: `<repo>/-/merge_requests/<iid>/diffs?commit_id=<full sha>`, the MR from `glab api "projects/:id/repository/commits/<sha>/merge_requests"`.
 
+## The MR behind a commit
+
+`glab api "projects/:id/repository/commits/<sha>/merge_requests"`: the MR whose `squash_commit_sha` or `merge_commit_sha` is `<sha>`; release MRs that only carried it come too. A squash leaves only the MR title on the target branch: the branch's commit bodies are in `…/merge_requests/<iid>/commits`, threads in `…/discussions`.
+
 ## Check the target
 
 - `git ls-remote --heads origin <branch>` is empty: no branch, take the next source.

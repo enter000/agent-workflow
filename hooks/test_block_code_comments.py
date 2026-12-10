@@ -118,5 +118,50 @@ class BlockCodeComments(unittest.TestCase):
         self.assertIsNone(check("check.py", HOOK.read_text()))
 
 
+def run_git(folder, *args):
+    subprocess.run(["git", "-C", folder, "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True, capture_output=True)
+
+
+def branch_check(files_on_main, change):
+    with tempfile.TemporaryDirectory() as folder:
+        run_git(folder, "init", "-q", "-b", "main")
+        for name, text in files_on_main.items():
+            path = Path(folder) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        run_git(folder, "add", ".")
+        run_git(folder, "commit", "-q", "-m", "base")
+        run_git(folder, "checkout", "-q", "-b", "feature")
+        change(Path(folder))
+        done = subprocess.run([str(HOOK), "--branch", "main"], cwd=folder, text=True, capture_output=True)
+        return done.returncode, done.stdout.strip().splitlines()
+
+
+class BranchTest(unittest.TestCase):
+    def test_new_comments_of_the_branch_are_listed(self):
+        def change(root):
+            (root / "a.ts").write_text("// eslint-disable-next-line\nconst a = 1; // why\n")
+            (root / "c.py").write_text("# note\nx = 1\n")
+            run_git(str(root), "add", "a.ts")
+            run_git(str(root), "commit", "-q", "-m", "change")
+
+        code, lines = branch_check({"a.ts": "const a = 1;\n"}, change)
+        self.assertEqual((code, sorted(lines)), (1, ["a.ts: why", "c.py: note"]))
+
+    def test_renamed_file_keeps_its_old_comments(self):
+        def change(root):
+            run_git(str(root), "mv", "old.js", "new.js")
+
+        code, lines = branch_check({"old.js": "// old\nconst o = 1;\n"}, change)
+        self.assertEqual(code, 0)
+
+    def test_reason_next_to_a_skipped_check_in_a_repository_test_folder_passes(self):
+        def change(root):
+            (root / "tests" / "b.spec.ts").write_text("test.skip(isMobile); // desktop only\n")
+
+        code, lines = branch_check({"tests/b.spec.ts": "test('x', run)\n"}, change)
+        self.assertEqual(code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
