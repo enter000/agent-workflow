@@ -10,7 +10,8 @@
       "description": "Task workflow: take a task, review, check against the mockup, deliver. Project specifics live in local project cards.",
       "author": { "name": "enter000" },
       "license": "MIT",
-      "repository": "https://github.com/enter000/agent-workflow"
+      "repository": "https://github.com/enter000/agent-workflow",
+      "hooks": ["./hooks/compact.json"]
     },
     {
       "name": "review",

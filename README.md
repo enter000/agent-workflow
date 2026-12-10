@@ -47,6 +47,7 @@ The two review skills need no card and no services. In any git repository, on a 
 | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest` |
 | [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) | the browser check of a local build | `pretest`, `issue` |
 | [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, BrowserStack Live | `pretest`, questions to the designer |
+| `python3` | the hook that, right after a context compaction, has the agent reread the task file | `hooks/after-compact.py` |
 | [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
 | Xcode with an iOS simulator | Mobile Safari checks | optional, `pretest` |
 | [BrowserStack Live](https://www.browserstack.com/live) | real phones | optional, `pretest` |
@@ -55,7 +56,7 @@ The two review skills need no card and no services. In any git repository, on a 
 
 A card is a Markdown file at `~/.workflow/projects/<any name>/card.md`, outside the repository and outside git. Start from [`projects/_template/card.md`](projects/_template/card.md); [`projects/_example/card.md`](projects/_example/card.md) is a filled one for a made-up project. The skills find the card of the current folder with [`projects/find-card.sh`](projects/find-card.sh), which matches the card's `Remote` line against `git remote get-url origin`. An empty field or "no" skips its step. A folder without a card still works: the agent asks for the few facts it cannot read from the repository and stops before anything that goes outside.
 
-Task files (stage, decisions, questions, what was not verified) are kept in `~/.workflow/tasks/<project>/<id>.md`, so a new session or a context compaction continues where the last one stopped.
+Task files (stage, decisions, questions, what was not verified) are kept in `~/.workflow/tasks/<project>/<id>.md`, so a new session or a context compaction continues where the last one stopped. Right after a compaction the plugin's hook [`hooks/after-compact.py`](hooks/after-compact.py) has the agent reread the task file named last in the session; a file containing the words "after any compaction" (a long work's state file) wins over it.
 
 ## Services
 
