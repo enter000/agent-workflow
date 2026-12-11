@@ -52,4 +52,4 @@ The list goes into the report together with notes for QA: how to reach each anim
 
 ## 5. Stand
 
-After the merge: the commit is on the stand; the task's pages open at desktop and mobile width; everything the comment promises is in the commit. Log in yourself with the credentials the card names. The stand refuses entry and you could not log in: one visible window, say what is needed in it, and stop; leave the window open.
+After the merge: the commit is on the stand; the task's pages open at desktop and mobile width; everything the comment promises is in the commit. A branch whose build output is byte-identical to the target's for every changed file (a types-only change) has its whole stand check in the deploy proof: its pages behave as before the merge. Log in yourself with the credentials the card names. The stand refuses entry and you could not log in: one visible window, say what is needed in it, and stop; leave the window open.
