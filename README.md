@@ -53,6 +53,8 @@ The skills then appear as `workflow:task`, `workflow:pretest` and so on. Paste a
 
 Only the two review skills, without the rest of the chain: `/plugin install review@agent-workflow` after the same `marketplace add`. Install one of the two plugins: `workflow` already contains the reviews.
 
+The self-check comes as a plugin of its own and is not part of `workflow`: `/plugin install self-check@agent-workflow`. Before a reply with questions to the user or "not checked" items ends the turn, it has the agent check them itself once; a log and a weekly review show what that changed. How it works and the review are in [`self-check/README.md`](self-check/README.md).
+
 ## Quick start: reviews with no setup
 
 The two review skills need no card and no services. In any git repository, on a branch with changes, ask "review my branch": `review-frontend` or `review-backend` (picked by the diff) reviews it against the branch it will merge into and reports findings by severity, each with who is affected and the fix (the backend review also rates how likely it is). Without a task id or tracker access the check against the task is skipped; the backend review may add a temporary test to call an endpoint once and removes it afterwards. The full chain, from a task link to the MR, needs a project card and the tools below.

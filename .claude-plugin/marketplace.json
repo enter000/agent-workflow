@@ -1,6 +1,6 @@
 {
   "name": "agent-workflow",
-  "description": "Skills that carry a development task from a tracker link to a merged MR, with project specifics in local cards; the two review skills also come as a plugin of their own.",
+  "description": "Skills that carry a development task from a tracker link to a merged MR, with project specifics in local cards; the two review skills also come as a plugin of their own, and so does the self-check before questions to the user.",
   "owner": {
     "name": "enter000"
   },
@@ -56,6 +56,17 @@
         "./skills/review-frontend",
         "./skills/review-backend"
       ]
+    },
+    {
+      "name": "self-check",
+      "source": "./self-check",
+      "version": "0.1.0",
+      "description": "Before a reply with questions to the user or \"not checked\" items ends the turn, the agent checks every source that could settle them itself, once; a log and a review script show what each self-check changed.",
+      "author": {
+        "name": "enter000"
+      },
+      "license": "MIT",
+      "repository": "https://github.com/enter000/agent-workflow"
     }
   ]
 }

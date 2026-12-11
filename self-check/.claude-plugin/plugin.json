@@ -1,0 +1,23 @@
+{
+  "name": "self-check",
+  "version": "0.1.0",
+  "description": "Before a reply with questions to the user or \"not checked\" items ends the turn, the agent checks every source that could settle them itself, once; a log and a review script show what each self-check changed.",
+  "author": {
+    "name": "enter000"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/enter000/agent-workflow",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/check-before-asking.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
