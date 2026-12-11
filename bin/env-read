@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""usage: env-read [FILE...]   (default: .env)
+
+Prints .env files with secret values hidden as <hidden, N chars>; settings (hosts, ports, URLs, flags) print as
+they are. Hidden: values under a secret's name (KEY, TOKEN, SECRET, PASSWORD...), known key formats, long random
+strings, and in a URL its password, key-like query values and random path parts. A value equal to the sibling
+.env.example's prints, since that file is in git. Reads only files named .env* or *.env.
+Test: python3 test_env_read.py.
+"""
+import math
+import os
+import re
+import sys
+from collections import Counter
+
+ENV_FILE = re.compile(r"^\.env(\..+)?$|^.+\.env$")
+EXAMPLE_FILES = (".env.example", ".env.sample", ".env.dist")
+SECRET_WORDS = {"KEY", "KEYS", "SECRET", "SECRETS", "TOKEN", "PASSWORD", "PASSWD", "PASS", "PWD",
+                "PRIVATE", "CREDENTIAL", "CREDENTIALS", "DSN", "SALT", "SID", "SIGNATURE"}
+SECRET_ENDINGS = ("APIKEY", "ACCESSKEY", "SECRETKEY", "TOKEN", "SECRET", "PASSWORD")
+ADDRESS_ENDINGS = {"URL", "URI", "REDIRECT", "ENDPOINT"}
+ID_ENDINGS = {"ID", "IDS", "UUID"}
+KEY_FORMAT = re.compile(r"sk-|sk_(?:live|test)_|rk_live_|pk_live_|AKIA|ASIA|glpat-|ghp_|gho_|ghs_|github_pat_"
+                        r"|xox[abprs]-|AIza|ya29\.|eyJ[\w-]{8,}\.|-----BEGIN")
+PLACEHOLDER = re.compile(r"^(null|none|true|false|secret|password|root|admin|example|changeme|change_me|test|testing"
+                         r"|local|localhost|sail|homestead|laravel|postgres|mysql|user|guest|\*+|x+|<[^>]*>"
+                         r"|your[-_ ].*|\$\{[^}]*\})$", re.I)
+ASSIGNMENT = re.compile(r"^(\s*#?\s*)(export\s+)?([A-Za-z_][A-Za-z0-9_]*)(\s*=\s*)(.*)$")
+URL = re.compile(r"^([a-z][a-z0-9+.-]*://)([^@/\s]*@)?([^/?#\s]*)([^?#\s]*)(\?[^#\s]*)?(#\S*)?$", re.I)
+TOKEN = re.compile(r"[^\s'\"`,;]+")
+
+
+def hide(value):
+    return f"<hidden, {len(value)} chars>"
+
+
+def entropy(text):
+    counts = Counter(text)
+    return -sum(n / len(text) * math.log2(n / len(text)) for n in counts.values())
+
+
+def looks_random(text):
+    return (len(text) >= 20 and not text.startswith(("/", ".")) and "://" not in text
+            and max(len(part) for part in re.split(r"[-_.:]", text)) >= 16
+            and re.search(r"\d", text) is not None and re.search(r"[A-Za-z]", text) is not None
+            and entropy(text) >= 3.6)
+
+
+def name_words(name):
+    return re.split(r"[_.-]", name.upper())
+
+
+def secret_name(name):
+    return any(word in SECRET_WORDS or word.endswith(SECRET_ENDINGS) for word in name_words(name))
+
+
+def mask_text(text):
+    return TOKEN.sub(lambda m: hide(m.group(0)) if KEY_FORMAT.match(m.group(0)) or looks_random(m.group(0))
+                     else m.group(0), text)
+
+
+def mask_url(value):
+    m = URL.match(value)
+    if not m:
+        return None
+    scheme, userinfo, host, path, query, fragment = (part or "" for part in m.groups())
+    if userinfo:
+        user, has_password, password = userinfo[:-1].partition(":")
+        if has_password and password and not PLACEHOLDER.match(password):
+            password = hide(password)
+        if not has_password and (len(user) >= 16 or looks_random(user)):
+            user = hide(user)
+        userinfo = user + (":" + password if has_password else "") + "@"
+    path = "/".join(hide(part) if KEY_FORMAT.match(part) or looks_random(part) else part for part in path.split("/"))
+    if query:
+        params = []
+        for param in query[1:].split("&"):
+            name, has_value, value_part = param.partition("=")
+            if value_part and (secret_name(name) or KEY_FORMAT.match(value_part) or looks_random(value_part)):
+                value_part = hide(value_part)
+            params.append(name + has_value + value_part)
+        query = "?" + "&".join(params)
+    return scheme + userinfo + host + path + query + mask_text(fragment)
+
+
+def unquote(value):
+    return value[1:-1] if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"" else value
+
+
+def shown_value(name, raw, example):
+    value = unquote(raw.strip())
+    if not value or (name in example and example[name] == value):
+        return raw
+    if secret_name(name):
+        if PLACEHOLDER.match(value):
+            return raw
+        masked_url = mask_url(value) if name_words(name)[-1] in ADDRESS_ENDINGS else None
+        return raw.replace(value, masked_url) if masked_url is not None else hide(value)
+    if name_words(name)[-1] in ID_ENDINGS:
+        return raw
+    if KEY_FORMAT.match(value):
+        return hide(value)
+    masked_url = mask_url(value)
+    if masked_url is not None:
+        return raw.replace(value, masked_url)
+    return mask_text(raw)
+
+
+def logical_lines(lines):
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = ASSIGNMENT.match(line)
+        rest = m.group(5).lstrip() if m else ""
+        if rest[:1] in ("'", '"') and rest.count(rest[0]) == 1:
+            j = i + 1
+            while j < len(lines) and rest[0] not in lines[j]:
+                j += 1
+            yield "\n".join(lines[i:j + 1])
+            i = j + 1
+        else:
+            yield line
+            i += 1
+
+
+def parse(path):
+    values = {}
+    try:
+        lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
+    except OSError:
+        return values
+    for line in logical_lines(lines):
+        m = ASSIGNMENT.match(line.split("\n", 1)[0])
+        if m and not m.group(1).strip():
+            values[m.group(3)] = unquote(line[m.end(4):].strip())
+    return values
+
+
+def render(path):
+    folder = os.path.dirname(path)
+    example = {}
+    for name in EXAMPLE_FILES:
+        example.update(parse(os.path.join(folder, name)))
+    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
+    out = []
+    for line in logical_lines(lines):
+        m = ASSIGNMENT.match(line.split("\n", 1)[0])
+        if m:
+            out.append(line[:m.end(4)] + shown_value(m.group(3), line[m.end(4):], example))
+        else:
+            out.append(mask_text(line))
+    return "\n".join(out)
+
+
+def main(paths):
+    if any(arg in ("-h", "--help") for arg in paths):
+        print(__doc__.strip())
+        return 0
+    paths = paths or [".env"]
+    failed = False
+    for path in paths:
+        if not (ENV_FILE.match(os.path.basename(path)) and ENV_FILE.match(os.path.basename(os.path.realpath(path)))):
+            print(f"env-read: {path} is not an env file (.env* or *.env)", file=sys.stderr)
+            failed = True
+            continue
+        if not os.path.isfile(path):
+            print(f"env-read: {path}: no such file", file=sys.stderr)
+            failed = True
+            continue
+        if len(paths) > 1:
+            print(f"== {path}")
+        print(render(path))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -27,6 +27,19 @@ Two hooks come with the `workflow` plugin (they need `python3`):
   `pretest` runs the same check over a whole branch (`python3 hooks/block-code-comments.py --branch <target>`) for edits made outside the agent.
 - `hooks/after-compact.py`: right after a context compaction, it has the agent reread the task file.
 
+One command comes with it too, on the agent's PATH while the plugin is enabled (it needs `python3`):
+
+- `bin/env-read`: `env-read [file…]` prints `.env` files with secret values shown as `<hidden, N chars>`, so the agent reads hosts, ports, URLs and flags without seeing the keys. Hidden: values under a secret's name (`KEY`, `TOKEN`, `SECRET`, `PASSWORD`…), known key formats, long random strings, and inside a URL its password and key-like parts. Local placeholders (`secret`, `root`, `null`) and values equal to `.env.example` print as they are. It reads only files named `.env*` or `*.env`. A plugin cannot grant permissions or add standing instructions, so two lines are yours to add. In `~/.claude/settings.json`, the command without a prompt and plain reads of env files denied:
+
+  ```json
+  "permissions": {
+    "allow": ["Bash(env-read)", "Bash(env-read *)"],
+    "deny": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.*.local)"]
+  }
+  ```
+
+  In `~/.claude/CLAUDE.md`: «Read a `.env` file with `env-read <file>…`, piped to `grep` for one variable. A hidden value the work needs is a question to me.» The deny rules stop `cat` and `grep` on a named env file; a recursive search over a folder or a script that opens the file still reads it.
+
 ## Install
 
 In Claude Code:
@@ -54,7 +67,7 @@ The two review skills need no card and no services. In any git repository, on a 
 | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest` |
 | [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) | the browser check of a local build | `pretest`, `issue` |
 | [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, BrowserStack Live | `pretest`, questions to the designer |
-| `python3` | the plugin's two hooks: no new code comments, the task file reread after a compaction | `hooks/` |
+| `python3` | the plugin's two hooks (no new code comments, the task file reread after a compaction) and `env-read` | `hooks/`, `bin/` |
 | [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
 | Xcode with an iOS simulator | Mobile Safari checks | optional, `pretest` |
 | [BrowserStack Live](https://www.browserstack.com/live) | real phones | optional, `pretest` |
