@@ -108,16 +108,16 @@ numbers, the file list and the diff command and works by `task.md`. The slice su
   this slice (if the stack file exists), and the sections "In all slices" and "Finding" of
   `<this skill's folder>/SKILL.md`;
 - the files and the diff command;
-- each message carries every call whose input you already know: the first one reads the checklist files
-  and all the files under review at once, one call per file; a call waits for the next message only when
-  it needs a result you do not have yet;
+- each message carries every call whose input you already know: the first one loads LSP (ToolSearch
+  `select:LSP`) and reads the checklist files and all the files under review at once, one call per file;
+  a call waits for the next message only when it needs a result you do not have yet;
 - read the files under review in full; read the surroundings its checklist names surgically: an
   outline first (LSP `documentSymbol`), then only the needed method by line range (`grep -n`, then Read
   with offset/limit), never `cat` a whole neighbour file;
 - take maps from the framework, not from reading files: routes with middleware, model fields and
   relations, table indexes and foreign keys — commands in the stack file's "Maps" section;
-- find callers with LSP first (`findReferences`, `incomingCalls`; load the tool via ToolSearch
-  `select:LSP`), grep only if LSP returns just the declaration;
+- find callers with LSP first (`findReferences`, `incomingCalls`), grep only if LSP returns just the
+  declaration;
 - read-only: no edits, no checkout, no commits; do not spawn subagents or forks;
 - no stack file: also list traps specific to this stack that the checklist does not cover;
 - return findings in the "Finding" format, in English; quote code and strings as they are.

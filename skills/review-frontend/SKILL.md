@@ -75,9 +75,9 @@ Done when each check has run or the reason it did not is written down.
 **Otherwise** parallel `general-purpose` subagents on the strongest model available (name it in the `model` parameter; leave the parameter out when the session already runs on it), all in one message: one per slice big enough to repay a subagent's start-up reading (the project rules, its checklist and stack section), and one for the task; the small slices you review yourself. The task subagent gets the task ids, the card path, the skill folder, the file list and the diff command, and works by `<skill dir>/task.md`. The slice subagent's prompt, in English:
 - read `<skill dir>/<slice>.md`, the section for this slice in each applying `<skill dir>/stacks/<stack>.md`, the sections "In all slices" and "Finding" of `<skill dir>/SKILL.md`, and the project rules;
 - the files, the base and the diff command;
-- each message carries every call whose input you already know: the first one reads the checklist files and all the changed files of the slice at once, one call per file; a call waits for the next message only when it needs a result you do not have yet;
+- each message carries every call whose input you already know: the first one loads LSP (ToolSearch `select:LSP`) and reads the checklist files and all the changed files of the slice at once, one call per file; a call waits for the next message only when it needs a result you do not have yet;
 - read the changed files in full; the surroundings the checklist names surgically: an outline first (LSP `documentSymbol`), then the needed part by lines; parent selectors up the inheritance chain are always read, also in unchanged files;
-- who uses a component, prop, hook or store: LSP `findReferences` (load via ToolSearch `select:LSP`); grep for classes in styles and templates, and when LSP returns only the declaration or has no server for the language;
+- who uses a component, prop, hook or store: LSP `findReferences`; grep for classes in styles and templates, and when LSP returns only the declaration or has no server for the language;
 - read-only: no edits, checkout or commits, no dev server that writes data; do not spawn subagents or forks;
 - return findings in the "Finding" format, in English; quote code and strings as they are.
 
