@@ -108,6 +108,9 @@ numbers, the file list and the diff command and works by `task.md`. The slice su
   this slice (if the stack file exists), and the sections "In all slices" and "Finding" of
   `<this skill's folder>/SKILL.md`;
 - the files and the diff command;
+- each message carries every call whose input you already know: the first one reads the checklist files
+  and all the files under review at once, one call per file; a call waits for the next message only when
+  it needs a result you do not have yet;
 - read the files under review in full; read the surroundings its checklist names surgically: an
   outline first (LSP `documentSymbol`), then only the needed method by line range (`grep -n`, then Read
   with offset/limit), never `cat` a whole neighbour file;
