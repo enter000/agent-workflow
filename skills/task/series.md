@@ -1,0 +1,36 @@
+# Series
+
+A series is a task whose items ship one by one, each on its own branch and MR: the pages of a refactor, the blocks of a redesign, the stages of a feature. The session that runs it is the hub: it keeps the plan and the reports, and a fresh subagent does each item. What links the items (where shared code goes, naming, what an item leaves alone) lives in the task file, so every fresh subagent reads it and no compaction loses it.
+
+## 1. Plan
+
+The task file (step 2 of `SKILL.md`) gets two sections:
+
+- `## Series`: one line per item: its name, its pages or paths, its status (`todo`, `in work`, `MR !N`, `merged`, `blocked: <question>`, `skipped`);
+- `## Rules`: what every item follows: where shared code goes, names, what is out of scope, how far an item goes.
+
+The items come from the user's list, the task, or a report the task produced (a duplicate finder's output, an audit). Done when every item has a line, Rules holds every convention known so far, and the user got the list as one stage line; then go on to step 2 without waiting.
+
+## 2. Item
+
+One `general-purpose` subagent per item, on the session's model, in the background; the next item starts only after this one's report. Its brief, in English:
+
+- the task file's path, the item's line and the whole Rules section;
+- work by `SKILL.md`, steps 3–8, and `../ship-task/SKILL.md` for this item alone: its own branch from `origin/<target>`, its own MR; ship-task steps 5–6 (tracker comment, column) only when the item is its own tracker task;
+- a question only the user can answer: stop before the step that needs it, finish what does not, and return the question;
+- run the review and browser-check subagents the steps call for;
+- return at most 12 lines: MR link and whether it is merged, what was done in three lines, new conventions for later items, questions, Not verified.
+
+While it runs, the hub answers the user. Done when the report is back.
+
+## 3. Report
+
+The hub writes the report into the task file: the item's status, new conventions into Rules, questions into Questions. One line to the user: item, MR, merged or waiting, the question if any. A word from the user ("стоп", "пропусти", "выноси иначе") goes into the item lines or Rules before the next item starts. Done when the task file matches the report and the user's last word.
+
+## 4. Next
+
+The next `todo` item starts from a fresh `origin/<target>` once the previous MR is merged, so it sees the code earlier items moved. An MR still waiting for the user or a `blocked` item: the next item starts only when it touches none of their files; otherwise the series pauses with one line saying what it waits for. Go back to step 2.
+
+## 5. End
+
+Every item is `merged`, `blocked` or `skipped`. A final stage line lists the items with their MRs and open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
