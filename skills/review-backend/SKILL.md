@@ -98,8 +98,7 @@ Done when each check has been run or the reason it was not is written down.
 **Small diff** (up to 3 files) or no subagents: you review yourself, slice by slice and by `task.md`;
 confirmation — per step 5.
 
-**Everything else** — parallel `general-purpose` subagents on the strongest model available (name it in the `model` parameter; leave the
-parameter out when the session already runs on it),
+**Everything else** — parallel `general-purpose` subagents on Fable when the change is big or risky (more than about 200 changed lines of code, or it touches how data is counted or stored, security, masking or privacy, access and roles, money, migrations, or code installed on people's computers) and on the session's model otherwise (name the model in the `model` parameter; leave the parameter out when the session already runs on it),
 all in one message: one per slice with enough of the diff to repay a subagent's start-up reading (the project rules, its
 checklist and stack section), and one for the task; the other slices you review yourself. The task subagent gets the task
 numbers, the file list and the diff command and works by `task.md`. The slice subagent prompt is in English:
@@ -119,6 +118,7 @@ numbers, the file list and the diff command and works by `task.md`. The slice su
 - find callers with LSP first (`findReferences`, `incomingCalls`), grep only if LSP returns just the
   declaration;
 - read-only: no edits, no checkout, no commits; do not spawn subagents or forks;
+- when the subagent runs on Fable: `Do not call the advisor tool.`;
 - no stack file: also list traps specific to this stack that the checklist does not cover;
 - return findings in the "Finding" format, in English; quote code and strings as they are.
 
@@ -134,7 +134,7 @@ tests map, and no temporary tests are left in the working tree (`git status`).
 ## 5. Confirmation
 
 Give all findings as one list to one subagent with the same restrictions on a **different** model, not the one
-that searched, the strongest of the rest: their blind spots do not overlap. No other model is available, or the call
+that searched, the strongest of the rest except Fable: their blind spots do not overlap. No other model is available, or the call
 with a different model failed (no access) — repeat it on the searching model and write in the report that the same model did the confirmation. This applies to a small diff too, if subagents are
 available; without them, check yourself in a second pass.
 
