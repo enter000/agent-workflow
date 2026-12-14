@@ -101,7 +101,7 @@ A task of several items: each finished item gets the card's "Checks" (none: the 
 
 ## 7. Check
 
-`../pretest/SKILL.md`, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file.
+`../pretest/SKILL.md`, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file, and the task file has a BrowserStack line (device, iOS, what was seen) for every animated block, or the sign-in failure seen in this session.
 
 ## 8. Showing
 
