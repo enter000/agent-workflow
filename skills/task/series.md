@@ -9,7 +9,7 @@ The task file (step 2 of `SKILL.md`) gets two sections:
 - `## Series`: one line per item: its name, its pages or paths, its status (`todo`, `in work`, `MR !N`, `merged`, `blocked: <question>`, `skipped`);
 - `## Rules`: what every item follows: where shared code goes, names, what is out of scope, how far an item goes.
 
-The items come from the user's list, the task, or a report the task produced (a duplicate finder's output, an audit). Done when every item has a line, Rules holds every convention known so far, and the user got the list as one stage line; then go on to step 2 without waiting.
+The items come from the user's list, the task, or a report the task produced (a duplicate finder's output, an audit). The hub reads only what names the items: the list, page paths, routes, sizes. An item's code, tests and mockup are read by that item's subagent, so the hub's context lasts the whole series. Done when every item has a line, Rules holds every convention known so far, and the user got the list as one stage line; then go on to step 2 without waiting.
 
 ## 2. Item
 

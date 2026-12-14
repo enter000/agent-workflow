@@ -99,6 +99,8 @@ Rewriting or deleting existing lines the task does not explain (a workaround, a 
 
 A task of several items: each finished item gets the card's "Checks" (none: the project's linters and type check on the changed files), then its commit. An item that touches money, permissions, sign-in, personal data, data writes, a migration or an area of the card's "Risks" also gets a targeted review at once: `../review-frontend/SKILL.md` or `../review-backend/SKILL.md` with that item's paths as the argument, findings fixed before the next item. The full review of the branch stays in step 7: it sees how the items fit together and checks the task as a whole.
 
+Slow runs (a test recording, a full suite, a build, a mutation check) go in this order: the code is written; its review starts at once, side by side with the first slow run; the review's fixes; then the runs only the final code needs (the mutation check, the last replay), once. A review started after them sends every finding back through them (Rabo-4118: recording, mutation check, review, recording again, about 10 minutes lost).
+
 ## 7. Check
 
 `../pretest/SKILL.md`, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file, and the task file has a BrowserStack line (device, iOS, what was seen) for every animated block, or the sign-in failure seen in this session.
