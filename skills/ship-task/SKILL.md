@@ -49,7 +49,7 @@ Per the card's "Columns".
 
 ## 7. Answer
 
-Links to the MR and the comment, target, column, or that the comment and the column wait for the deploy; the decisions you made yourself, shown as in `../task/SKILL.md`, step 8; "Review: ran" or "Review: skipped — <reason>"; check results; Not verified; the areas of the card's "Risks" the branch touches, each with its changed files, for the user to read before the merge, or "Risks: none touched".
+Links to the MR and the comment, target, column, or that the comment and the column wait for the deploy; the decisions you made yourself, shown as in `../task/SKILL.md`, step 8; "Review: ran" or "Review: skipped — <reason>"; check results; Not verified; the areas of the card's "Risks" the branch touches, each with its changed files, for the user to read before the merge, or "Risks: none touched". Then the merge call: «влил бы» or «не влил бы — <reason>», and the same as a line `Merge call: would merge | would not merge — <reason>` in the task file. "Would merge" only when the checks are green, review findings are fixed, no question to anyone is open, Not verified is empty, no area of the card's "Risks" is touched and QA has not returned the task twice. The call changes nothing in step 8: the merge still waits for the user's word; the calls are later compared with the user's merges and with QA returns.
 
 ## 8. Merge
 
