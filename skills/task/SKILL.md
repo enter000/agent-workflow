@@ -5,7 +5,7 @@ description: Take a task into work or resume one, from a tracker link or number,
 
 Needs `../../projects/*.sh`, `../../services/`, `../pretest/`, `../ship-task/`, `../issue/`, `../review-frontend/`, `../review-backend/`; paths are relative to this skill's folder.
 
-Carry the task from the link to the end; a link, a number or an issue is enough, no command words. After step 8 go straight on to `../ship-task/SKILL.md`, which ends at the open MR: the merge waits for the user's word or the reviewer. Stop after step 8 only when the user asked just to take or look at the task. Only what step 5 allows stops you.
+Carry the task from the link to the end; a link, a number or an issue is enough, no command words. After step 8 go straight on to `../ship-task/SKILL.md`, which ends at the open MR: the merge goes by the card's "Merge": by the agent after a "would merge" call where the card allows it, else on the user's word or by the reviewer. Stop after step 8 only when the user asked just to take or look at the task. Only what step 5 allows stops you.
 
 At each stage the user gets one line: what is done and what comes next (taken, branch X from Y; built, checking; MR !N open; merged). A subagent working in the background: one line when it starts, what it does and what it brings back.
 

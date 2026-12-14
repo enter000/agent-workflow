@@ -1,6 +1,6 @@
 # agent-workflow
 
-Skills that carry a frontend or full-stack development task from a tracker link to a merged merge request: read the task and the mockup, write the code, check the result against the design before QA, push, open the MR, merge only on the developer's word, and comment in the tracker once the merge is on the stand.
+Skills that carry a frontend or full-stack development task from a tracker link to a merged merge request: read the task and the mockup, write the code, check the result against the design before QA, push, open the MR, merge after the checks where the project card allows it, otherwise only on the developer's word, and comment in the tracker once the merge is on the stand.
 
 The skills hold the flow that is the same in every project. What differs between projects (tracker ids, branch names, reviewers, stands (the test servers QA checks on), test accounts, who merges) lives in a local **project card** that the skills read. A task link is enough to start: the chain runs by itself up to the open MR and asks the developer only what no source settles.
 
@@ -12,7 +12,7 @@ Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with th
 |---|---|
 | `task` | Takes a task into work or resumes one, from a tracker link or number, a GitLab issue, or plain requirements text: project card, task file, target branch, worktree, questions, code, check, showing. |
 | `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. |
-| `ship-task` | Ships a finished task: push, MR, the merge on the developer's word, then the tracker comment and the To test column once the merge is on the stand QA tests on. Runs after `task` by itself. |
+| `ship-task` | Ships a finished task: push, MR, the merge (by the agent after a "would merge" call where the card allows it, else on the developer's word), then the tracker comment and the To test column once the merge is on the stand QA tests on. Runs after `task` by itself. |
 | `review-frontend` | Frontend review of a branch before an MR: task, markup, components, styles, logic, the frontend ↔ backend contract; stack mechanics in `stacks/` (React, Svelte, plain TypeScript with templates, Sass). A project's own copy of the skill is read for that project's rules; the general rules come from this one. |
 | `review-backend` | Backend review of a branch before an MR: data, database, access, structure, the backend ↔ frontend contract, tests; stack mechanics in `stacks/` (Laravel, Node.js). |
 | `issue` | Works through GitLab issues filed by QA or another team: confirms each point on the stand, decides whose fix it is, labels and replies, fixes ours. |
@@ -101,7 +101,7 @@ A tool a step needs is missing: the agent says so once, with what it uses instea
 - With a project card, at shipping: pushes the branch, opens the MR, posts the tracker comment and moves the task's column. In `issue`: sets labels and replies in each GitLab issue. A comment to the designer in Figma, when the mockup stays unclear after reading it all, goes through the internal API of the developer's signed-in browser tab. Without a card, shipping stops before the push and `issue` asks the developer for the board and labels first.
 - At every task start, `sweep.py --apply` deletes local worktrees and branches whose commits are all in a merged MR (a PR on GitHub) or already in the main branch (`develop` when it exists), including ones the plugin did not create; a local branch that is only behind `develop` goes too, its commits stay. Uncommitted files and folders another session works in are kept, and so is anything it cannot confirm with GitLab or GitHub.
 - A full review runs, on Fable when the change is big or risky (more than about 200 changed lines of code, or it touches how data is counted or stored, security, masking or privacy, access and roles, money, migrations, or code installed on people's computers) and on the session's model otherwise, a subagent per slice big enough to repay its start-up reading (up to seven; the reviewing agent reads small slices itself) and a confirmation pass on a second model (the strongest of the rest except Fable; the same model when no other is available); on a large diff that is the most expensive step.
-- The merge waits for the developer's word.
+- The merge waits for the developer's word, unless the project card lets the agent merge alone: then it merges into `develop` or a feature branch, never `main` or `master`, an MR without a reviewer, after a "would merge" call (checks green, review findings fixed, no open question, Not verified empty, no risk area touched, fewer than two QA returns).
 
 ## Limits
 
