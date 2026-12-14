@@ -6,7 +6,7 @@ only the task knows that, so this is where errors that are not visible from the 
 
 ## 1. Read the task
 
-- How to read it: the card's "Tracker" and the tracker's file in `../../services/` (ActiveCollab: `get_details_by_id`, every page of `list_comments`).
+- How to read it: the card's "Tracker" and the tracker's file in `../../services/`.
 - The description and all comments, page by page until the pages run out. Comments go from newest to
   oldest. Edits, answers to questions and test-review items change the description: a later decision outweighs an
   earlier one, an answer from the lead or manager ("we are not doing it") removes a requirement.

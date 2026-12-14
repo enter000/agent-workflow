@@ -48,7 +48,7 @@ Done when every changed file is in its slices and every deleted one is checked f
 
 ## 2. Task
 
-The task id: from the argument, the commit prefix or the branch name in the format of the card's "Tracker" (`feature/<id>_…`, `Task-<id>-<project>`, a task key `<Key>-<n>`). Several: take all. None: ask the user; no task or no tracker access: skip the task check and say so in the report.
+The task id: from the argument, the commit prefix or the branch name in the format of the card's "Tracker" (a task key `<Key>-<n>`, `feature/<Key>-<n>_…`). Several: take all. None: ask the user; no task or no tracker access: skip the task check and say so in the report.
 
 ## 3. Checks
 

@@ -3,12 +3,12 @@
 <!-- A filled card for a made-up project. Copy the template, not this file: every value here is invented. -->
 
 - **Remote:** `acme/shop`
-- **Services:** activecollab, gitlab, figma, chrome-devtools, browserstack
+- **Services:** gitlab, figma, chrome-devtools, browserstack; tracker: `~/.workflow/services/tracker.md`
 - **Language:** English for people (task comments, MR descriptions, questions); commits in English
 
 ## Tracker
 
-ActiveCollab project 42, task link `https://app.activecollab.com/12345/projects/42/tasks/<id>`. Branch `feature/<id>_<short-name>` from the target; commit prefix `Task-<id>: `.
+Tracker project `SHOP`, task link `https://tracker.example.com/projects/SHOP/tasks/SHOP-<n>`. Branch `feature/SHOP-<n>_<short-name>` from the target; commit prefix `SHOP-<n>: `.
 
 ## Design
 
@@ -42,7 +42,7 @@ Target `develop`; assignee: the developer; reviewer `@lead-dev`. The description
 
 ## Comment
 
-Mention the manager `@pm-anna` (ActiveCollab user 7): what is done, the MR link, questions as a numbered list.
+Mention the manager `@pm-anna` (tracker user 7): what is done, the MR link, questions as a numbered list.
 
 ## Questions
 
@@ -70,7 +70,7 @@ no
 
 ## Findings
 
-ActiveCollab project 42, list 5 "Backlog". Bug: title prefix `[Bug]`, label "bug"; improvement: `[Idea]`, label "improvement". No assignee or due date: `@pm-anna` approves.
+Tracker project `SHOP`, column "Backlog". Bug: title prefix `[Bug]`, label "bug"; improvement: `[Idea]`, label "improvement". No assignee or due date: `@pm-anna` approves.
 
 ## Gotchas
 

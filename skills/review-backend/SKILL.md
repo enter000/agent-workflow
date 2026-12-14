@@ -71,8 +71,8 @@ Done when there is a list of files and the project rules have been read.
 
 ## 2. Task
 
-The task number — from the argument, from the prefix of the commit messages of the scope (`Task-<id>-<project>:` or a
-task key `<Key>-<n>:`), or from the branch name (`feature/<id>-…`, `feature/<id>_…`, `feature/<Key>-<n>_…`). Several numbers — take all of them. No number — ask
+The task number — from the argument, from the prefix of the commit messages of the scope (a task key `<Key>-<n>:`
+or the card's format), or from the branch name (`feature/<Key>-<n>_…`). Several numbers — take all of them. No number — ask
 the user; if there is no task or no access to the tracker, skip the task check and say so
 in the report.
 

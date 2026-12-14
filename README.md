@@ -4,7 +4,7 @@ Skills that carry a frontend or full-stack development task from a tracker link 
 
 The skills hold the flow that is the same in every project. What differs between projects (tracker ids, branch names, reviewers, stands (the test servers QA checks on), test accounts, who merges) lives in a local **project card** that the skills read. A task link is enough to start: the chain runs by itself up to the open MR and asks the developer only what no source settles.
 
-Built for one setup and tested on it: GitLab, ActiveCollab, Figma and Chrome on macOS. The review skills (`review-frontend`, `review-backend`) work on their own in any git repository. GitHub is not supported yet: shipping, `issue`, `evidence` and the branch sweep need GitLab.
+Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with the tracker described in a local services file. The review skills (`review-frontend`, `review-backend`) work on their own in any git repository. GitHub is not supported yet: shipping, `issue`, `evidence` and the branch sweep need GitLab.
 
 ## Skills
 
@@ -63,7 +63,7 @@ The two review skills need no card and no services. In any git repository, on a 
 
 | Tool | What for | Used by |
 |---|---|---|
-| [ActiveCollab MCP server](https://activecollab.com/help/books/ai), built into ActiveCollab | tasks, comments, columns | `task`, `ship-task`, `finding`, the task check of both reviews |
+| Your tracker's MCP server, described in a local services file (see Services) | tasks, comments, columns | `task`, `ship-task`, `finding`, the task check of both reviews |
 | [`glab`](https://gitlab.com/gitlab-org/cli) | MRs, issues, pipelines, the branch sweep | `task`, `ship-task`, `issue`, `evidence` |
 | [`gh`](https://cli.github.com) | the same on GitHub: PRs, issues, checks, the branch sweep | `task`, `ship-task`, `issue`, `evidence` |
 | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest` |
@@ -82,9 +82,11 @@ Task files (stage, decisions, questions, what was not verified) are kept in `~/.
 
 ## Services
 
-How each external tool is used, in [`services/`](services): ActiveCollab (tracker), GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
+How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
 
-Another tracker or code host: fork the repository, add `services/<name>.md` modelled on `activecollab.md`, `gitlab.md` or `github.md`, list it in the card's **Services**, change the skills where they name ActiveCollab or GitLab directly (task ids in commits, branch names), and install the plugin from your fork. The `issue` skill has been run on GitLab only.
+The tracker has no file here: write `~/.workflow/services/<tracker>.md` (how to read a task, comment with a mention, create a task, move it to a column, log time; a write counts as done when a read-back shows it) and give its path in the card's **Services**.
+
+Another code host: fork the repository, add `services/<name>.md` modelled on `gitlab.md` or `github.md`, list it in the card's **Services**, change the skills where they name GitLab directly (task ids in commits, branch names), and install the plugin from your fork. The `issue` skill has been run on GitLab only.
 
 ## Optional tools
 

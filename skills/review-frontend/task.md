@@ -1,6 +1,6 @@
 # Task check
 
-You check the changes against what the tracker task asks: is everything done and is nothing extra. How to read the task: the card's "Tracker" and the tracker's file in `../../services/` (ActiveCollab: `get_details_by_id`, every page of `list_comments`).
+You check the changes against what the tracker task asks: is everything done and is nothing extra. How to read the task: the card's "Tracker" and the tracker's file in `../../services/`.
 
 You work by reading: the task, the diff and the files. Runs belong elsewhere: linters, the type check and the build to step 3 of `SKILL.md`, the browser to `../pretest/`. A requirement only a run can show (motion, scrolling, a gesture) is **done** with its `file:line` plus the scenario for `../pretest/`.
 

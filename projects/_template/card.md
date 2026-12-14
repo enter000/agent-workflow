@@ -3,7 +3,7 @@
 <!-- An empty field or "no" skips its step. The card's folder name is up to you: the project is found by Remote, which must stay in backticks. -->
 
 - **Remote:** `<group/project from git remote get-url origin without .git; no remote: full path to the repository folder>`
-- **Services:** <files from services/: activecollab, gitlab or github, figma…>
+- **Services:** <files from services/: gitlab or github, figma…; the tracker: path to its local file, e.g. `~/.workflow/services/<tracker>.md`>
 - **Language:** <language of comments, MR descriptions and questions>
 
 ## Tracker

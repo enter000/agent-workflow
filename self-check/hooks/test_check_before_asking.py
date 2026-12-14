@@ -60,7 +60,7 @@ class CheckBeforeAsking(unittest.TestCase):
 
     def test_question_mark_inside_link_passes(self):
         self.assertIsNone(run("- Кнопка: https://www.figma.com/design/abc/x?node-id=1-2\n"
-                              "- Задача: [333140](https://app.activecollab.com/1/projects/2/tasks/3?modal=Task-4)"))
+                              "- Задача: [SHOP-4](https://tracker.example.com/projects/SHOP/tasks/SHOP-4?tab=comments)"))
 
     def test_question_mark_inside_quote_passes(self):
         self.assertIsNone(run("- `workflow:evidence`: «Дошла ли наша часть до их сборки?»"))
