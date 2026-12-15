@@ -1,6 +1,6 @@
 ---
 name: finding
-description: "File a finding outside the current task — a bug or an improvement noticed along the way — as a tracker task for approval. Triggers: «заведи баг», «заведи задачу на это», «в бэклог», findings from a subagent or a review."
+description: "File a finding outside the current task — a bug or an improvement noticed along the way — as a tracker task, without asking first, and report it after. Triggers: «заведи баг», «заведи задачу на это», «в бэклог», findings from a subagent or a review."
 ---
 
 Needs `../../projects/find-card.sh`, `../../projects/_template/card.md`, `../../services/`; paths are relative to this skill's folder.
@@ -31,9 +31,9 @@ Done when the prefix and labels are chosen.
 
 ## 3. Duplicate
 
-Search the open tasks of the card's project by two or three words of the finding (block, page, route), plus the newest list. A task about the same place exists — offer the user a comment there instead of a new task.
+Search the open tasks of the card's project by two or three words of the finding (block, page, route), plus the newest list. A task about the same fault exists: no new task, it goes into the report. A task about the same place but another fault: a new task.
 
-Done when there is no duplicate, or the user has decided where to write.
+Done when the search is done and each finding is either a new task or named with its existing one.
 
 ## 4. Facts
 
@@ -48,14 +48,14 @@ Done when every item has an answer or "not relevant".
 
 ## 5. Draft
 
-Title: `<prefix> <route or block>: <what is wrong>`. Description: 1–3 paragraphs in the card's language and the user's voice — where and what, the cause, what the fix affects: facts with numbers, why it hurts, a solution offered as an option ("one option is …"); no hour estimates, no directives, no unexplained links. Show the user title, place, labels, text and evidence in one message.
+Title: `<prefix> <route or block>: <what is wrong>`. Description: 1–3 paragraphs in the card's language and the user's voice — where and what, the cause, what the fix affects: facts with numbers, why it hurts, a solution offered as an option ("one option is …"); no hour estimates, no directives, no unexplained links. The draft goes through the humanizer per the global rules.
 
-Done when the user has said yes.
+Done when the text is final. Nobody is asked before filing: the worst case is a bug that does not reproduce, and a missed one costs more (user, 15.12.2026: «лучше завести, чем не завести»).
 
 ## 6. Create
 
 Per the tracker's file: create the task where the card says, with the labels; the picture goes onto the task itself. Then a line in the current task's file `~/.workflow/tasks/<project>/<id>.md`: the finding and the new task's number.
 
-Done when the task has its prefix, labels, evidence (a picture for a finding about the look) and the user has the link.
+Done when the task has its prefix, labels, evidence (a picture for a finding about the look), and the user got one line per filed task in the next report: link, what is wrong, who wrote that place.
 
 Later changes to the task go in comments: the history is read from them.
