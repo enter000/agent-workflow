@@ -48,9 +48,9 @@ Done when every item has an answer or "not relevant".
 
 ## 5. Draft
 
-Title: `<prefix> <route or block>: <what is wrong>`. Description: 1–3 paragraphs in the card's language and the user's voice — where and what, the cause, what the fix affects: facts with numbers, why it hurts, a solution offered as an option ("one option is …"); no hour estimates, no directives, no unexplained links. The draft goes through the humanizer per the global rules.
+Title: `<prefix> <route or block>: <what is wrong>`. Description: 1–3 paragraphs in the card's language and the user's voice — where and what, the cause, what the fix affects: facts with numbers, why it hurts, a solution offered as an option ("one option is …"); no hour estimates, no directives, no unexplained links. Each technical term is spelled out in plain words for a teammate outside the topic: what is checked, by what, and where ("network check" becomes "only internal network addresses get in, checked in the Laravel code"). The draft goes through the humanizer per the global rules.
 
-Done when the text is final. Nobody is asked before filing: the worst case is a bug that does not reproduce, and a missed one costs more (user, 15.12.2026: «лучше завести, чем не завести»).
+Done when the text is final and every technical term in it says what it checks and where. Nobody is asked before filing: the worst case is a bug that does not reproduce, and a missed one costs more (user, 15.12.2026: «лучше завести, чем не завести»).
 
 ## 6. Create
 
