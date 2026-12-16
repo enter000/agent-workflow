@@ -66,3 +66,7 @@ Check once right away. Not there yet: one background shell command does the wait
 - 24 hours: PushNotification; the task stays where step 8 put it, stage in the task file "deploying, none in 24 h", that line to the user.
 
 While it waits, the answer says where the task waits for the deploy (Hold, or the column step 8 left it in) and that the check runs only while this session is open; a new session resumes from stage "deploying". Done when the stand is checked, the comment is posted and the task is in To test; stage in the task file: "merged".
+
+## 10. Timer
+
+Stage "merged" (step 8 or 9) ends the work on the task: `~/.timetrack/tt.py note <id> '<what was done>'`, then `open -g "timetrack://stop?task=<id>"`, per the `tt` skill (user's correction 16.12.2026, Magn2-455). Done when `~/.timetrack/tt.py unsent` shows the task's segment closed.
