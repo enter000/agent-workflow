@@ -31,6 +31,8 @@ The hub writes the report into the task file: the item's status, new conventions
 
 The next `todo` item starts from a fresh `origin/<target>` once the previous MR is merged, so it sees the code earlier items moved. An MR still waiting for the user or a `blocked` item: the next item starts only when it touches none of their files; otherwise the series pauses with one line saying what it waits for. Go back to step 2.
 
+A stop from the user ("останавливаемся после следующего", "стоп"): the items already running finish (merge, stand, comment, column); nothing else starts, neither the next item nor follow-up work agreed earlier in the series (a speed-up, a tooling task), until the user gives a new task (user 15.12.2026).
+
 ## 5. End
 
 Every item is `merged`, `blocked` or `skipped`. A final stage line lists the items with their MRs and open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
