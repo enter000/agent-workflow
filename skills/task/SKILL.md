@@ -19,6 +19,8 @@ The task belongs to another project than the folder: say where to do it and stop
 
 ## 2. Task
 
+The timer first, before reading the task, when the user keeps one (`~/.timetrack/` exists): `open -g "timetrack://start?task=<id>"`, per the `tt` skill; in a project without tracker tasks, for the task the card names for its time. Done when `jq '[.[] | select(.task_id == "<id>" and .end == null)] | length' ~/.timetrack/segments.json` prints 1 or more.
+
 - Link or number: per the tracker file.
 - Issue: per the host file. The card has an "Issues" section: `../issue/SKILL.md` confirms and sorts the points first, and our part comes back here.
 - Text, no tracker in the card: the text is the task, id is a short kebab-case English slug.
