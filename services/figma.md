@@ -1,6 +1,6 @@
 # Figma
 
-Which file is the main one, which to link to and what to read it with: the card's "Design". When a comment to the designer is due: the user's own rules, if any, and the card's "Questions".
+Which file is the main one, which to link to and what to read it with: the card's "Design". When a comment to the designer is due: "Questions to the designer" below and the card's "Questions".
 
 - The file is open to MCP: Figma MCP. It is not: claude-in-chrome, select the layer, read sizes, fonts and colours in the Properties panel with `get_page_text`.
 - MCP without `nodeId` shows only some of the file's pages; the browser shows the rest.
@@ -12,6 +12,16 @@ Which file is the main one, which to link to and what to read it with: the card'
 - Library icons that `get_design_context` returns as star placeholders: call it on the parent instance (a toolbar, a block) first, its assets carry the real SVGs.
 - `use_figma` needs a Full seat, even for a read-only script. `get_screenshot` does not take an instance's nested layer (`I…;…`): with a Full seat, `use_figma`, `exportAsync` PNG SCALE 4 and `base64Encode`, one small node at a time, since the answer is cut at ~20 KB.
 - Link to an element's layer, not to the page.
+- A separate frame of a block next to the page (all items expanded, say) is the source of content and states; the block's look comes from the page frame. They disagree and the rest of the design does not settle it: a question.
+- The mobile design says «как на десктопе» (as on desktop): build mobile from the desktop frame.
+- Typos in the design's texts are fixed in the code without a question or a report line.
+- Photos are exported at 3–4x the display size, never above the source; a source under 3x is used as is, and the user hears that the originals are needed. Photos go out as lossy WebP (`cwebp -m 6 -q 85`), flat graphics and cutouts lossless, SVG through svgo with `removeViewBox: false` and the background rect removed, people as transparent cutouts over the CSS background. Existing lossy files are not re-encoded.
+- Redrawn illustrations («замени картинки»): a plain file swap, the new layer exported at the old file's pixel size and format over the old file, no code or layout touched. A look at the page is the whole check; the new framing visibly breaks the page against the design: show the user «макет / сейчас» before changing code.
+
+## Questions to the designer
+
+- Only when the design stays unclear after reading all of it (every frame, the kit, the designer's notes) and the spec: no frame for a state, unclear behaviour, missing content. A minor mismatch inside the design (a shade, spacing, desktop against mobile, one field against its neighbours) is no question: pick a variant, build it, and name it among the decisions of the shipping comment as «нашёл различие, взял X».
+- A comment pinned next to the element in question, the designer @-mentioned, no greeting, straight to the point; pages named by route (`/vacancies/:id`), not by title.
 
 ## Comments
 
