@@ -19,7 +19,7 @@ Text for people is in the card's language.
 
 Target: from the task file `~/.workflow/tasks/<project>/<id>.md`, `issue-<N>` for an issue. No file: the id comes from the branch name per the card's "Tracker" (`feature/<Key>-<n>_*`); create the file per step 2 of `../task/SKILL.md`, target per its "Target". The current commit is not checked (Checked is missing, commits after it touch more than `*.md`, or the working tree has changes): `../pretest/SKILL.md`, steps 1–4. The card's "Checks" and "Extra steps" run every time.
 
-A lint or check error counts only if the branch introduced it: compare with the target's version of the file.
+A lint or check error counts only if the branch introduced it: compare with the target's version of the file. The card's "Checks" names a check command: it runs before every push, on the commit being pushed; a failure is fixed and the command run again. Done when it exits 0.
 
 Done when checks are green and review findings are fixed or left with a reason.
 

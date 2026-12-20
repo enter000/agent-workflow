@@ -20,6 +20,8 @@
 
 ## Checks
 
+Check command: <one command that runs every check below and exits 0 only when the branch adds no problem; optional>
+
 <commands, or the section of AGENTS.md / CLAUDE.md>
 
 ## Browsers
