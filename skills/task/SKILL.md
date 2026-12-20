@@ -45,7 +45,7 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 ## Not verified
 ```
 
-Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design". Done when each item of the description, comments and spec and each frame has a line in Requirements. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
+Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design". Done when each item of the description, comments and spec and each frame has a line in Requirements, and each requirement with a threshold, a count, a numbering or a limit has its examples there, edges included, as input → expected («2 карточки → без стрелок», «первая позиция → 1»). Each example becomes a test where the project tests that code, else a scenario of `../pretest/SKILL.md`, step 3. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
 
 ## 3. Target
 
