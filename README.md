@@ -70,6 +70,7 @@ The two review skills need no card and no services. In any git repository, on a 
 | [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) | the browser check of a local build | `pretest`, `issue` |
 | [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, BrowserStack Live | `pretest`, questions to the designer |
 | `python3` | the plugin's two hooks (no new code comments, the task file reread after a compaction) and `env-read` | `hooks/`, `bin/` |
+| [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), its guides as local files | building an overlay, a carousel, a form or an animation on the platform instead of own JS | optional, `task`, `pretest` |
 | [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
 | Xcode with an iOS simulator | Mobile Safari checks | optional, `pretest` |
 | [BrowserStack Live](https://www.browserstack.com/live) | real phones | optional, `pretest` |
@@ -82,7 +83,7 @@ Task files (stage, decisions, questions, what was not verified) are kept in `~/.
 
 ## Services
 
-How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
+How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, Modern Web Guidance, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
 
 The tracker has no file here: write `~/.workflow/services/<tracker>.md` (how to read a task, comment with a mention, create a task, move it to a column, log time; a write counts as done when a read-back shows it) and give its path in the card's **Services**.
 
