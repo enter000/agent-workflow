@@ -5,7 +5,9 @@ The agent's browser is a separate test Chrome that starts windowless on first us
 ## Chrome DevTools
 
 - The browser is shared by all sessions. One tab per test profile: `new_page` with `isolatedContext` = the profile, then only its `pageId`; a context logs out neither other profiles nor the user. Width: `emulate` with `viewport`.
-- `take_screenshot` and `take_snapshot` with `filePath` write only into allowed folders, not the scratchpad, and `take_screenshot` appends `.jpeg`.
+- Files the tools read and write (`filePath`, `sourcePath`) sit in the project folder or in a folder the server was started with: `--filesystemRoot <folder>`, once for the scratchpad's parent and once for `~/.workflow/tasks`. "Not within any of the configured workspace roots": that folder has no flag in the server's launch command.
+- `set_logpoints` prints a running script's variables with no edit and no rebuild, on a stand too: `<script URL or source path>:<line> <expression>`, read in `list_console_messages`. It comes before a temporary `console.log`.
+- A style that differs from the mockup: `get_css_styles` names the rule that won and the value behind its variable.
 - A page here runs `requestAnimationFrame` at full rate without a window: time animations here; sample state with `evaluate_script` logs rather than screenshots; reload after a resize so ScrollTrigger recomputes.
 
 ## claude-in-chrome
