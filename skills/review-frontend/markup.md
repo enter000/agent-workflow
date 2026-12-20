@@ -33,6 +33,7 @@ Items by descending importance.
 - An asset path goes through the project's mechanism (a bundler import, a base-path constant), in markup and in CSS `url()` alike, and the file exists. A path that resolves only on the dev server — 🔴: 404 on the site.
 - Weight: `ls -la` on new files. Photos as WebP; a file over 300 KB — 🟡 with its size. An icon comes from the project's icon set or include, not a pasted copy of the SVG.
 - Images in the flow have sizes or `aspect-ratio`, so the page does not jump while loading. Open each new image and check its proportions.
+- On a page the server renders from templates, an image on the first screen loads eagerly, without `loading="lazy"`: Safari starts a lazy image only after the stylesheets have loaded, about half a second late on a phone.
 
 ## 5. Links
 
