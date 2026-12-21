@@ -35,6 +35,7 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 
 ## Requirements
 <item> — <source> — done | out of this task | question
+  <input or action> → <expected> — <source> | guess | user <date>: kept | user <date>: changed
 
 ## Decisions
 <what I decided> — <why; no source>
@@ -45,7 +46,14 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 ## Not verified
 ```
 
-Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design". Done when each item of the description, comments and spec and each frame has a line in Requirements, and each requirement with a threshold, a count, a numbering or a limit has its examples there, edges included, as input → expected («2 карточки → без стрелок», «первая позиция → 1»). Each example becomes a test where the project tests that code, else a scenario of `../pretest/SKILL.md`, step 3. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
+Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design". Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
+
+Examples are written before code, for two kinds of requirement:
+
+- a threshold, a count, a numbering or a limit: input → expected, edges included («2 карточки → без стрелок», «первая позиция → 1»);
+- behaviour the design does not draw: action → what the user sees («сам закрыл панель, ушёл со страницы, вернулся → панель закрыта»). Walk save and reopen, leaving and coming back, choices made in another order, an empty answer and an error of the backend, repeated clicks. At most seven lines, the ones whose wrong guess costs most. Layout by the mockup, texts, a bug with a clear reproduction and a refactoring have none.
+
+An example's source is the description, a comment, the design, the spec or the same behaviour already on the site; an example you filled in yourself is marked `guess`. Each example becomes a test where the project tests that code, else a scenario of `../pretest/SKILL.md`, step 3.
 
 ## 3. Target
 
@@ -81,6 +89,8 @@ Ask the user only what only a person has: a preference or a business decision no
 
 Questions to others go per the card's "Questions", after the same sources. A question to the manager in the tracker: only when none of them settles it. A comment to the designer: only when the design stays unclear after reading all of it. No questions to backend developers: read and run the backend code, and make the backend change the task needs. Nothing is sent to team chats. Anything else that needs another person: tell the user what must be decided; the user picks whom to ask. A question to others does not stop the work: carry on per your recommendation, say in the question what you did for now, and treat the answer as a rework when it comes. Status comments at shipping are not questions (`../ship-task/SKILL.md`, step 5).
 
+Behaviour examples marked `guess` go to the user before the code that depends on them, in the rounds of questions above, one line each: «делает X – видит Y. Да?». The line is the recommendation; its reason and the other option come when the user asks. Examples with a source stay in the file and are not shown. Until the answer comes, do the work that does not depend on them, then wait. The answer replaces `guess` with `user <date>: kept` or `user <date>: changed`. No `guess` left: no stop.
+
 A question about the look, to the user or to someone else, carries its picture: `../pretest/SKILL.md`, step 3, "Picture".
 
 A refactoring task whose premise does not hold after analysis: recommend closing it with the findings instead of a trimmed refactor.
@@ -91,7 +101,7 @@ An animation or effect the design does not draw frame by frame (static frames, a
 
 ## 6. Code
 
-By the project's rules. Every decision has a source: spec item, description, design layer, dated words. No source: decide yourself and write a line in Decisions at once. Texts and numbers the task or the mockup gives go in character for character; only the project's typograf changes quotes, dashes and spaces. A wording you find better is a question beside the built original (18.12.2026: a reworded number came back).
+By the project's rules. Every decision has a source: spec item, description, design layer, dated words. No source: a behaviour example marked `guess` waits for the user's answer (step 5); anything else, and behaviour first met while coding, you decide yourself and write a line in Decisions at once. Texts and numbers the task or the mockup gives go in character for character; only the project's typograf changes quotes, dashes and spaces. A wording you find better is a question beside the built original (18.12.2026: a reworded number came back).
 
 Before building a new modal, popover, menu, carousel, form, or a scroll or entrance animation (the rough variants of step 5 included), find and read its guide per [`../../services/modern-web.md`](../../services/modern-web.md). A fix or a restyle of an existing one goes without.
 
