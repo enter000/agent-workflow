@@ -56,6 +56,7 @@ Commands: the card's "Checks", else the stack file and the `package.json` script
 
 - linters and the type check (`npx tsc --noEmit -p <dir>`: only its lines about changed files);
 - tests of the changed components and logic, and the changed tests;
+- who runs those tests besides you: the CI job and its last run on the target branch, its result and how many tests it ran. No job or zero tests in the run: nobody runs them; a job allowed to fail: its red stops nothing;
 - the build (`npm run build`);
 - the project's other checks on the changed files: typograf on templates, story tests, duplicates (jscpd), dead code (knip);
 - debug output in added lines: `git diff <base>...HEAD -- <dir> | grep -nE '^\+.*(console\.(log|debug)|debugger)'`;
@@ -128,6 +129,7 @@ In the card's "Language", else the user's. Findings by descending severity. With
 - Stack: … (stack files) | Base: … | Project rules: …
 - Markup: … | Components: … | Styles: … | Logic: … | Contract: … or "empty" | Task: <id> or "none" (why)
 - Outside the scope: …
+- Tests in CI: job `test`, green, 27 tests / nobody runs them / the project has no tests
 - Linters, types, tests, build: clean / errors / not run (why) | committed build: fresh / stale | dev config: untouched / changed
 - Long text: each element showing text from the CMS or the API: wraps / overflows (finding)
 - Confirmation: `verifier` / own second pass
