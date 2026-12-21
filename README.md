@@ -100,7 +100,7 @@ Task files (stage, decisions, questions, what was not verified) are kept in `~/.
 
 ## Services
 
-How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, Modern Web Guidance, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
+How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, Modern Web Guidance, BrowserStack, mutation testing (Infection, Stryker), Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
 
 The tracker has no file here: write `~/.workflow/services/<tracker>.md` (how to read a task, with a shell command for it if there is one, comment with a mention, create a task, move it to a column, log time; a write counts as done when a read-back shows it) and give its path in the card's **Services**.
 
