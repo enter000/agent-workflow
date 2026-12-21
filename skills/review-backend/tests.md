@@ -23,7 +23,8 @@ write out:
 Search for calls of the endpoint in the tests directory by the route path and by the call helpers from the stack file. A test
 counts for a case only if it checks its result: status and response fields for success, the refusal code or text
 for a refusal, the record or its absence in the DB for a repeat. A call without checking the result and a stub
-like `assertTrue(true)` — "no". A "someone else's resource" refusal counts for a test made on behalf of another user.
+like `assertTrue(true)` — "no"; an expected value the test takes from the code under test or from a copy of its formula —
+also "no": it repeats the code's error and stays green. A "someone else's resource" refusal counts for a test made on behalf of another user.
 
 A refusal by a business rule, an owner check or a status check that stands after a write in the chain also needs a
 check in the DB: the data is as the refusal should leave it, nothing half-written. A test with the code or text alone
@@ -33,9 +34,15 @@ A commented-out test is also "no", with a note: in which commit it was commented
 on a line from it) and whether it checks behaviour that still exists. An outdated test is not uncommented, it is
 rewritten for the new behaviour.
 
+## Who runs the tests
+
+Find the CI job that runs this test directory: the CI config, then its last run on the target branch. The line above the
+table names the job, its result and how many tests it ran. No job or zero tests in the run: the line says that nobody runs
+these tests, so the table holds only for a manual run. A job allowed to fail: the line says that its red stops nothing.
+
 ## What to return
 
-A table, one row per endpoint, the test's `file:line` or "no":
+The line about who runs the tests, then a table, one row per endpoint, the test's `file:line` or "no":
 
 ```
 | Endpoint | Success | Invalid input | Untested refusals | Repeat |

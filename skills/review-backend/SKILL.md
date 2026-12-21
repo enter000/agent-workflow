@@ -213,6 +213,7 @@ diff — the list of findings and a summary in 1–2 lines. Full review:
 ## Outside the diff
 
 ## Endpoint tests
+Run by: job `phpunit`, green, 353 tests | nobody: no CI job runs them
 | Endpoint | Success | Invalid input | Untested refusals | Repeat | Run |
 |---|---|---|---|---|---|
 | POST /order | OrderTest.php:40 | no | out of stock | no | — |

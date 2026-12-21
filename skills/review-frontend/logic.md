@@ -74,6 +74,6 @@ No stop — 🔴: after leaving the page the processor stays busy, other pages s
 
 ## 9. Tests and mocks
 
-- A test checks behaviour, not the mocks.
+- A test checks behaviour, not the mocks, and its expected value is written out («1 200 ₽»), not taken from the code under test or a copy of its formula — 🟡.
 - A new calculation without a test, in a project with tests — 🟡.
 - Mock data lives in one module shaped like the future API response, not spread through the markup.
