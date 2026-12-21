@@ -129,11 +129,8 @@ tests map, and no temporary tests are left in the working tree (`git status`).
 
 ## 5. Confirmation
 
-Give all findings as one list to one `verifier`. It runs on a **different** model from the one that searched, since
-their blind spots do not overlap: when the search ran on `verifier`'s own model, pass another one in the `model`
-parameter, the strongest of the rest except `reviewer`'s. No other model is available, or the call
-with a different model failed (no access) — repeat it on the searching model and write in the report that the same model did the confirmation. This applies to a small diff too, if subagents are
-available; without them, check yourself in a second pass.
+Give all findings as one list to one `verifier`: it starts with a fresh context, so it rereads the code instead of trusting the
+search. This applies to a small diff too, if subagents are available; without them, check yourself in a second pass.
 
 For each finding: reread the code around it, walk the call chain and give a verdict — **confirmed**, **rejected** (why) or **rephrase** (how). Confirmed — only if the
 scenario is real: the route is available to this user, input with such data passes validation, the proposed

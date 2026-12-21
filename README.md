@@ -47,7 +47,7 @@ The skills hand part of the work to four agents and call them by role. A role's 
 | Role | What it does |
 |---|---|
 | `reviewer` | Reviews a big or risky change, or one slice of it. Its description says what counts as big or risky. |
-| `verifier` | Confirms the review's findings on another model; reviews the changes that are neither big nor risky. |
+| `verifier` | Confirms the review's findings in a fresh context; reviews the changes that are neither big nor risky. |
 | `browser` | Checks a build in the browser, a simulator or a real phone against the frames and scenarios. |
 | `editor` | Runs texts in the developer's name through the humanizer. |
 
@@ -118,7 +118,7 @@ A tool a step needs is missing: the agent says so once, with what it uses instea
 
 - With a project card, at shipping: pushes the branch, opens the MR, posts the tracker comment and moves the task's column. In `issue`: sets labels and replies in each GitLab issue. A comment to the designer in Figma, when the mockup stays unclear after reading it all, goes through the internal API of the developer's signed-in browser tab. Without a card, shipping stops before the push and `issue` asks the developer for the board and labels first.
 - At every task start, `sweep.py --apply` deletes local worktrees and branches whose commits are all in a merged MR (a PR on GitHub) or already in the main branch (`develop` when it exists), including ones the plugin did not create; a local branch that is only behind `develop` goes too, its commits stay. Uncommitted files and folders another session works in are kept, and so is anything it cannot confirm with GitLab or GitHub.
-- A full review runs a subagent per slice big enough to repay its start-up reading (up to seven; the reviewing agent reads small slices itself) and a confirmation pass on a second model (the same one when no other is available); on a large diff that is the most expensive step. A card whose "Checks" asks for one reviewer runs it without the subagents per slice.
+- A full review runs a subagent per slice big enough to repay its start-up reading (up to seven; the reviewing agent reads small slices itself) and a confirmation pass in a fresh context; on a large diff that is the most expensive step. A card whose "Checks" asks for one reviewer runs it without the subagents per slice.
 - The merge waits for the developer's word, unless the project card lets the agent merge alone: then it merges into `develop` or a feature branch, never `main` or `master`, an MR without a reviewer, after a "would merge" call (checks green, review findings fixed, no open question, Not verified empty, no risk area touched, fewer than two QA returns).
 
 ## Limits

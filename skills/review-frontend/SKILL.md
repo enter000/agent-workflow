@@ -85,7 +85,7 @@ Done when every non-empty slice and the task have findings or a "none", from a s
 
 ## 5. Confirmation
 
-Each review's findings go to a verifier the moment that review returns, while the others still run: one `verifier` per returned review. It runs on a **different** model from the one that searched, since their blind spots do not overlap: when the search ran on `verifier`'s own model, pass another one in the `model` parameter, the strongest of the rest except `reviewer`'s. Findings of the slices you reviewed yourself ride with the next batch you send. No other model is available, or the call fails for lack of access: repeat it on the searching model and write in the report that the same model confirmed. A small diff goes to a verifier too when subagents are available; without them you confirm in a second pass. One problem found by two reviews is one line in the report.
+Each review's findings go to a verifier the moment that review returns, while the others still run: one `verifier` per returned review. It starts with a fresh context, so it rereads the code instead of trusting the search. Findings of the slices you reviewed yourself ride with the next batch you send. A small diff goes to a verifier too when subagents are available; without them you confirm in a second pass. One problem found by two reviews is one line in the report.
 
 Per finding the verifier rereads the code around it and gives **confirmed**, **rejected** (why) or **rephrase** (how). Confirmed only if the scenario is real: a user reaches this code with such data, the fix keeps the look and the neighbours, and the named variable, mixin, component, helper or file exists. Rejected ones stay out of the report.
 
@@ -130,7 +130,7 @@ In the card's "Language", else the user's. Findings by descending severity. With
 - Outside the scope: …
 - Linters, types, tests, build: clean / errors / not run (why) | committed build: fresh / stale | dev config: untouched / changed
 - Long text: each element showing text from the CMS or the API: wraps / overflows (finding)
-- Confirmation: other model / same model
+- Confirmation: `verifier` / own second pass
 
 ## 🔴 Critical
 ## 🟡 Important
