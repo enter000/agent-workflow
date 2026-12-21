@@ -1,6 +1,6 @@
 ---
 name: verifier
-description: "Confirms a review's findings against the code one by one, in a fresh context. Also reviews a change that is neither big nor risky, and re-reviews a few small fixes."
+description: "Confirms a review's findings against the code one by one, in a fresh context. Also reviews a change that is neither big nor risky nor small, as `pretest` defines it, and re-reviews a few small fixes."
 model: opus
 effort: high
 tools: Read, Grep, Glob, Bash, LSP, ToolSearch, Write, Agent, SendMessage, TaskStop

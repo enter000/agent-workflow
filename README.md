@@ -11,7 +11,7 @@ Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with th
 | Skill | What it does |
 |---|---|
 | `task` | Takes a task into work or resumes one, from a tracker link or number, a GitLab issue, or plain requirements text: project card, task file, target branch, worktree, questions, code, check, showing. A series of items runs side by side, as many as `services/lanes.py` finds this computer has room for (three at most). |
-| `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. |
+| `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. A small change outside the risky areas goes light, without subagents. |
 | `ship-task` | Ships a finished task: push, MR, the merge (by the agent after a "would merge" call where the card allows it, else on the developer's word), then the tracker comment and the To test column once the merge is on the stand QA tests on. Runs after `task` by itself. |
 | `review-frontend` | Frontend review of a branch before an MR: task, markup, components, styles, logic, the frontend ↔ backend contract; stack mechanics in `stacks/` (React, Svelte, plain TypeScript with templates, Sass). A project's own copy of the skill is read for that project's rules; the general rules come from this one. |
 | `review-backend` | Backend review of a branch before an MR: data, database, access, structure, the backend ↔ frontend contract, tests; stack mechanics in `stacks/` (Laravel, Node.js). |
@@ -47,7 +47,7 @@ The skills hand part of the work to four agents and call them by role. A role's 
 | Role | What it does |
 |---|---|
 | `reviewer` | Reviews a big or risky change, or one slice of it. Its description says what counts as big or risky. |
-| `verifier` | Confirms the review's findings in a fresh context; reviews the changes that are neither big nor risky. |
+| `verifier` | Confirms the review's findings in a fresh context; reviews the changes that are neither big nor risky, small ones aside. |
 | `browser` | Checks a build in the browser, a simulator or a real phone against the frames and scenarios. |
 | `editor` | Runs texts in the developer's name through the humanizer. |
 
