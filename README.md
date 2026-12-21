@@ -4,7 +4,7 @@ Skills that carry a frontend or full-stack development task from a tracker link 
 
 The skills hold the flow that is the same in every project. What differs between projects (tracker ids, branch names, reviewers, stands (the test servers QA checks on), test accounts, who merges) lives in a local **project card** that the skills read. A task link is enough to start: the chain runs by itself up to the open MR and asks the developer only what no source settles.
 
-Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with the tracker described in a local services file. The review skills (`review-frontend`, `review-backend`) work on their own in any git repository. GitHub is not supported yet: shipping, `issue`, `evidence` and the branch sweep need GitLab.
+Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with the tracker described in a local services file. The review skills (`review-frontend`, `review-backend`) work on their own in any git repository. GitHub works too, through `services/github.md`.
 
 ## Skills
 
@@ -125,7 +125,6 @@ A tool a step needs is missing: the agent says so once, with what it uses instea
 
 - Tested on Claude Code. Other agents are not tested.
 - `projects/sessions-here.sh` and the worktree sweep read Claude Code's session files in `~/.claude/sessions` to avoid touching a folder another session is working in.
-- The merge is never automatic: the agent merges only when the developer says so.
 
 ## License
 
