@@ -1,23 +1,34 @@
 # Series
 
-A series is a task whose items ship one by one, each on its own branch and MR: the pages of a refactor, the blocks of a redesign, the stages of a feature. The session that runs it is the hub: it keeps the plan and the reports, and a fresh subagent does each item. What links the items (where shared code goes, naming, what an item leaves alone) lives in the task file, so every fresh subagent reads it and no compaction loses it.
+A series is a task whose items ship separately, each on its own branch and MR: the pages of a refactor, the blocks of a redesign, the stages of a feature. The session that runs it is the hub: it keeps the plan and the reports, and a fresh subagent does each item. What links the items (where shared code goes, naming, what an item leaves alone) lives in the task file, so every fresh subagent reads it and no compaction loses it.
 
 ## 1. Plan
 
 The task file (step 2 of `SKILL.md`) gets two sections:
 
-- `## Series`: one line per item: its name, its pages or paths, its status (`todo`, `in work`, `MR !N`, `merged`, `blocked: <question>`, `skipped`);
+- `## Series`: one line per item: its name, its files, `after: <item>` when it builds on what that item makes, its status (`todo`, `in work`, `MR !N`, `merged`, `blocked: <question>`, `skipped`);
 - `## Rules`: what every item follows: where shared code goes, names, what is out of scope, how far an item goes.
 
-The items come from the user's list, the task, or a report the task produced (a duplicate finder's output, an audit). The hub reads only what names the items: the list, page paths, routes, sizes. An item's code, tests and mockup are read by that item's subagent, so the hub's context lasts the whole series. Done when every item has a line, Rules holds every convention known so far, and the user got the list as one stage line; then go on to step 2 without waiting.
+The items come from the user's list, the task, or a report the task produced (a duplicate finder's output, an audit). The hub reads only what names the items: the list, page paths, routes, sizes. An item's files are the page, block, route or server module it changes, found by searching the code for the names in the item. Files every item adds a few lines to (shared styles, docs, a list of types or routes) are left out. An item's code, tests and mockup are read by that item's subagent, so the hub's context lasts the whole series. Done when every item has a line, Rules holds every convention known so far, and the user got the list as one stage line; then go on to step 2 without waiting.
+
+### How many at once
+
+`python3 ../../services/lanes.py '<the card's check command>'`, run from the main folder before the first item starts, prints `Room: N` and the seconds the check took. N is how many items run side by side in this series; it comes from this measurement of the computer, not from your estimate. The script leaves half of the computer to the user and never prints more than three. No check command in the card: the project's test, lint and build commands joined. `Room: 0`: one item at a time.
+
+An item may start when fewer than N are running and no running item shares a file with it or is named in its `after:`. Several may: the one that most others wait for. Before each start next to a running item, run the script again with those seconds as the second argument: `Room: 0` now means the computer is out of room, overheated or 1.5 times slower than before the series, and the item waits for the next report. Nothing is running: the next item starts without asking the script.
+
+A test that fails while another item runs and passes alone: the rest of the series goes one item at a time.
+
+Done when N and the seconds are in the task file and the user got one line: how many run at once, which start now, which wait and for what.
 
 ## 2. Item
 
-One `general-purpose` subagent per item, on the session's model, in the background; the next item starts only after this one's report. Its brief, in English:
+One `general-purpose` subagent per item, on the session's model, in the background; which and how many run at once is in "How many at once" above. Its brief, in English:
 
 - the task file's path, the item's line and the whole Rules section;
 - work by `SKILL.md`, steps 3–8, and `../ship-task/SKILL.md` for this item alone: its own branch from `origin/<target>`, its own MR; ship-task steps 5–6 (tracker comment, column) only when the item is its own tracker task;
 - an item that is its own tracker task: its timer first, as at the start of step 2 of `SKILL.md`; for any other item the hub keeps the series task's timer running;
+- the items running beside it, with their files: leave those files alone, take a dev server port of your own; the target moved while you worked: take it in and run the check command again before the merge;
 - a question only the user can answer: stop before the step that needs it, finish what does not, and return the question;
 - run the review and browser-check subagents the steps call for;
 - return at most 12 lines: MR link and whether it is merged, what was done in three lines, new conventions for later items, questions, Not verified.
@@ -30,7 +41,7 @@ The hub writes the report into the task file: the item's status, new conventions
 
 ## 4. Next
 
-The next `todo` item starts from a fresh `origin/<target>` once the previous MR is merged, so it sees the code earlier items moved. An MR still waiting for the user or a `blocked` item: the next item starts only when it touches none of their files; otherwise the series pauses with one line saying what it waits for. Go back to step 2.
+After each report, start every `todo` item that "How many at once" allows, each from a fresh `origin/<target>`, so it sees the code earlier items moved. An MR still waiting for the user or a `blocked` item holds its files like a running one: only items that touch none of them start; when none is left, the series pauses with one line saying what it waits for. Go back to step 2.
 
 A stop from the user ("останавливаемся после следующего", "стоп"): the items already running finish (merge, stand, comment, column); nothing else starts, neither the next item nor follow-up work agreed earlier in the series (a speed-up, a tooling task), until the user gives a new task (user 15.12.2026). Once those items have shipped, the series is closed, and so it is when its last item ships: the hub moves the facts a later task needs (servers, routes, conventions) into the project card, deletes its state file, and tells the user in one line; the items left stay in the tracker, and the next work is taken from there (user 17.12.2026).
 
