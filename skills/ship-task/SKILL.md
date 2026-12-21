@@ -35,7 +35,7 @@ The task's files are the diff against `origin/<target>` plus the working tree. U
 
 ## 4. MR
 
-Per the host file, with squash and branch removal set as it says. Title, description, assignee and reviewer: the card's "MR". Without a template the description is the task link, what is done, what to check. Done when the MR's people and flags are verified by a request and the description's links open; stage in the task file: "shipped".
+Per the host file, with squash and branch removal set as it says. Title, description, assignee and reviewer: the card's "MR". Without a template the description is the task link, what is done, what to check. With any template it also carries the task file's "Changed checks" lines, when there are some. Done when the MR's people and flags are verified by a request and the description's links open; stage in the task file: "shipped".
 
 ## 5. Comment
 
@@ -51,7 +51,7 @@ Per the card's "Columns". A column or status that completes the task: the task's
 
 Read the MR's last pipeline first, where the host runs one: green, running or red. Red: open the failed job's log; the answer names the job and the cause.
 
-Links to the MR and the comment, target, column, or that the comment and the column wait for the deploy; the decisions you made yourself, shown as in `../task/SKILL.md`, step 8; "Review: ran", "Review: own, small change" or "Review: skipped — <reason>", the same line in the task file; check results; Not verified; the areas of the card's "Risks" the branch touches, each with its changed files, for the user to read before the merge, or "Risks: none touched". Then the merge call: «влил бы» or «не влил бы — <reason>», and the same as a line `Merge call: would merge | would not merge — <reason>` in the task file. "Would merge" only when the checks are green, review findings are fixed, no question to anyone is open, Not verified is empty, no area of the card's "Risks" is touched and QA has not returned the task twice. "Would merge" goes straight on to step 8 when the card's "Merge" lets the agent merge alone; otherwise, and on "would not merge", the merge waits for the user. QA returns of the tasks merged alone are later compared with the earlier rate.
+Links to the MR and the comment, target, column, or that the comment and the column wait for the deploy; the decisions you made yourself, shown as in `../task/SKILL.md`, step 8; "Review: ran", "Review: own, small change" or "Review: skipped — <reason>", the same line in the task file; check results; the "Changed checks" lines, or "no existing test weakened"; Not verified; the areas of the card's "Risks" the branch touches, each with its changed files, for the user to read before the merge, or "Risks: none touched". Then the merge call: «влил бы» or «не влил бы — <reason>», and the same as a line `Merge call: would merge | would not merge — <reason>` in the task file. "Would merge" only when the checks are green, review findings are fixed, no question to anyone is open, Not verified is empty, every "Changed checks" line has a source, no area of the card's "Risks" is touched and QA has not returned the task twice. "Would merge" goes straight on to step 8 when the card's "Merge" lets the agent merge alone; otherwise, and on "would not merge", the merge waits for the user. QA returns of the tasks merged alone are later compared with the earlier rate.
 
 ## 8. Merge
 

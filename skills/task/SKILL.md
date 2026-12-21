@@ -43,6 +43,9 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 ## Questions
 <question> — <to whom, where asked> — <answer>
 
+## Changed checks
+<what an existing test checked> → <what checks it now | nothing> — <source>
+
 ## Not verified
 ```
 
