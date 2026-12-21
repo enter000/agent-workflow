@@ -24,6 +24,8 @@ Check command: <one command that runs every check below and exits 0 only when th
 
 <commands, or the section of AGENTS.md / CLAUDE.md>
 
+<optional, for an internal tool: "one reviewer" (no subagent per slice), who confirms its findings, and which browser checks are enough>
+
 ## Browsers
 
 <supported browsers with floor versions and where they come from (analytics, the client); the real phones step 3 of pretest takes>

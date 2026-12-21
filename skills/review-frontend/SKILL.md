@@ -5,7 +5,7 @@ description: "Frontend review before an MR («ревью фронта», «сд�
 
 You are reviewing a frontend before an MR. Every finding says **what breaks**: who, by what action, what they see or lose. A finding without such a scenario is not a finding. A project's own `review-frontend` skill (`.claude/skills/` or `.agents/skills/`) does not replace this one: it is read with the project rules.
 
-Needs `../../projects/find-card.sh`, `../../services/`, `../pretest/`, `../review-backend/stacks/`; paths are relative to this skill's folder.
+Needs `../../agents/`, `../../projects/find-card.sh`, `../../services/`, `../pretest/`, `../review-backend/stacks/`; paths are relative to this skill's folder.
 
 Next to this file:
 - slice checklists, principles common to any stack: `markup.md` (texts, structure, semantics, accessibility, images, links), `components.md` (roles, splitting and reuse, props, states, routes), `styles.md`, `logic.md` (lifecycle, requests, state, forms, motion, edge cases, security), `contract.md` (frontend ↔ backend: addresses, fields, errors);
@@ -70,23 +70,22 @@ Done when each check has run or the reason it did not is written down.
 
 ## 4. Review
 
-**Small diff** (1–2 files) or no subagents: you review yourself, slice by slice and by `task.md`; confirmation per step 5.
+The roles `reviewer` and `verifier` are this plugin's agents, `../../agents/<role>.md`: the file holds the role's model, effort, tools and standing rules, its description says which change it takes. A role absent from your agent types: a general-purpose subagent on that file's model, its brief starting with reading the file.
 
-**Otherwise** parallel `general-purpose` subagents on Fable when the change is big or risky (more than about 200 changed lines of code, or it touches how data is counted or stored, security, masking or privacy, access and roles, money, migrations, or code installed on people's computers) and on the session's model otherwise (name the model in the `model` parameter; leave the parameter out when the session already runs on it), all in one message: one per slice big enough to repay a subagent's start-up reading (the project rules, its checklist and stack section), and one for the task; the small slices you review yourself. The task subagent gets the task ids, the card path, the skill folder, the file list and the diff command, and works by `<skill dir>/task.md`. The slice subagent's prompt, in English:
+**Small diff** (1–2 files), no subagents, or a card whose "Checks" asks for one reviewer: you review every slice yourself and work by `task.md`; confirmation per step 5, unless the card says who confirms.
+
+**Otherwise** parallel subagents of the role that takes this change, all in one message: one per slice big enough to repay a subagent's start-up reading (the project rules, its checklist and stack section), and one for the task; the small slices you review yourself. The task subagent gets the task ids, the card path, the skill folder, the file list and the diff command, and works by `<skill dir>/task.md`. The role has no tracker tools: its brief also names the copy of the task you were given, or, when you do have those tools and the tracker's file has no shell command to read a task, a copy you write first, word for word. The slice subagent's prompt, in English:
 - read `<skill dir>/<slice>.md`, the section for this slice in each applying `<skill dir>/stacks/<stack>.md`, the sections "In all slices" and "Finding" of `<skill dir>/SKILL.md`, and the project rules;
 - the files, the base and the diff command;
-- each message carries every call whose input you already know: the first one loads LSP (ToolSearch `select:LSP`) and reads the checklist files and all the changed files of the slice at once, one call per file; a call waits for the next message only when it needs a result you do not have yet;
 - read the changed files in full; the surroundings the checklist names surgically: an outline first (LSP `documentSymbol`), then the needed part by lines; parent selectors up the inheritance chain are always read, also in unchanged files;
 - who uses a component, prop, hook or store: LSP `findReferences`; grep for classes in styles and templates, and when LSP returns only the declaration or has no server for the language;
-- read-only: no edits, checkout or commits, no dev server that writes data; do not spawn subagents or forks;
-- when the subagent runs on Fable: `Do not call the advisor tool.`;
-- return findings in the "Finding" format, in English; quote code and strings as they are.
+- do not spawn subagents or forks.
 
 Done when every non-empty slice and the task have findings or a "none", from a subagent or from you.
 
 ## 5. Confirmation
 
-Each review's findings go to a verifier the moment that review returns, while the others still run: one subagent per returned review, with the same restrictions, on a **different** model from the one that searched, the strongest of the rest except Fable: their blind spots do not overlap. Findings of the slices you reviewed yourself ride with the next batch you send. No other model is available, or the call fails for lack of access: repeat it on the searching model and write in the report that the same model confirmed. A small diff goes to a verifier too when subagents are available; without them you confirm in a second pass. One problem found by two reviews is one line in the report.
+Each review's findings go to a verifier the moment that review returns, while the others still run: one `verifier` per returned review. It runs on a **different** model from the one that searched, since their blind spots do not overlap: when the search ran on `verifier`'s own model, pass another one in the `model` parameter, the strongest of the rest except `reviewer`'s. Findings of the slices you reviewed yourself ride with the next batch you send. No other model is available, or the call fails for lack of access: repeat it on the searching model and write in the report that the same model confirmed. A small diff goes to a verifier too when subagents are available; without them you confirm in a second pass. One problem found by two reviews is one line in the report.
 
 Per finding the verifier rereads the code around it and gives **confirmed**, **rejected** (why) or **rephrase** (how). Confirmed only if the scenario is real: a user reaches this code with such data, the fix keeps the look and the neighbours, and the named variable, mixin, component, helper or file exists. Rejected ones stay out of the report.
 

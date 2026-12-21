@@ -95,21 +95,19 @@ Done when each check has been run or the reason it was not is written down.
 
 ## 4. Review
 
-**Small diff** (up to 3 files) or no subagents: you review yourself, slice by slice and by `task.md`;
-confirmation — per step 5.
+The roles `reviewer` and `verifier` are this plugin's agents, `../../agents/<role>.md`: the file holds the role's model, effort, tools and standing rules, its description says which change it takes. A role absent from your agent types: a general-purpose subagent on that file's model, its brief starting with reading the file.
 
-**Everything else** — parallel `general-purpose` subagents on Fable when the change is big or risky (more than about 200 changed lines of code, or it touches how data is counted or stored, security, masking or privacy, access and roles, money, migrations, or code installed on people's computers) and on the session's model otherwise (name the model in the `model` parameter; leave the parameter out when the session already runs on it),
-all in one message: one per slice with enough of the diff to repay a subagent's start-up reading (the project rules, its
+**Small diff** (up to 3 files), no subagents, or a card whose "Checks" asks for one reviewer: you review every slice yourself and work by `task.md`;
+confirmation — per step 5, unless the card says who confirms.
+
+**Everything else** — parallel subagents of the role that takes this change, all in one message: one per slice with enough of the diff to repay a subagent's start-up reading (the project rules, its
 checklist and stack section), and one for the task; the other slices you review yourself. The task subagent gets the task
-numbers, the file list and the diff command and works by `task.md`. The slice subagent prompt is in English:
+numbers, the card path, the file list and the diff command and works by `task.md`. The role has no tracker tools: its brief also names the copy of the task you were given, or, when you do have those tools and the tracker's file has no shell command to read a task, a copy you write first, word for word. The slice subagent prompt is in English:
 
 - read `<this skill's folder>/<slice>.md`, the section of `<this skill's folder>/stacks/<stack>.md` for
   this slice (if the stack file exists), and the sections "In all slices" and "Finding" of
   `<this skill's folder>/SKILL.md`;
 - the files and the diff command;
-- each message carries every call whose input you already know: the first one loads LSP (ToolSearch
-  `select:LSP`) and reads the checklist files and all the files under review at once, one call per file;
-  a call waits for the next message only when it needs a result you do not have yet;
 - read the files under review in full; read the surroundings its checklist names surgically: an
   outline first (LSP `documentSymbol`), then only the needed method by line range (`grep -n`, then Read
   with offset/limit), never `cat` a whole neighbour file;
@@ -117,10 +115,8 @@ numbers, the file list and the diff command and works by `task.md`. The slice su
   relations, table indexes and foreign keys — commands in the stack file's "Maps" section;
 - find callers with LSP first (`findReferences`, `incomingCalls`), grep only if LSP returns just the
   declaration;
-- read-only: no edits, no checkout, no commits; do not spawn subagents or forks;
-- when the subagent runs on Fable: `Do not call the advisor tool.`;
-- no stack file: also list traps specific to this stack that the checklist does not cover;
-- return findings in the "Finding" format, in English; quote code and strings as they are.
+- do not spawn subagents or forks;
+- no stack file: also list traps specific to this stack that the checklist does not cover.
 
 **Probe run** — after the slices and only when reviewing a branch or commits; when reviewing a whole directory, the map's
 "Run" column says "not run". An endpoint whose "Success" cell in the tests slice map is "no", you call yourself
@@ -133,8 +129,9 @@ tests map, and no temporary tests are left in the working tree (`git status`).
 
 ## 5. Confirmation
 
-Give all findings as one list to one subagent with the same restrictions on a **different** model, not the one
-that searched, the strongest of the rest except Fable: their blind spots do not overlap. No other model is available, or the call
+Give all findings as one list to one `verifier`. It runs on a **different** model from the one that searched, since
+their blind spots do not overlap: when the search ran on `verifier`'s own model, pass another one in the `model`
+parameter, the strongest of the rest except `reviewer`'s. No other model is available, or the call
 with a different model failed (no access) — repeat it on the searching model and write in the report that the same model did the confirmation. This applies to a small diff too, if subagents are
 available; without them, check yourself in a second pass.
 

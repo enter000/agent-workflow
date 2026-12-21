@@ -55,6 +55,10 @@
       "skills": [
         "./skills/review-frontend",
         "./skills/review-backend"
+      ],
+      "agents": [
+        "./agents/reviewer.md",
+        "./agents/verifier.md"
       ]
     },
     {

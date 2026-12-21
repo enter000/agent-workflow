@@ -40,6 +40,23 @@ One command comes with it too, on the agent's PATH while the plugin is enabled (
 
   In `~/.claude/CLAUDE.md`: «Read a `.env` file with `env-read <file>…`, piped to `grep` for one variable. A hidden value the work needs is a question to me.» The deny rules stop `cat` and `grep` on a named env file; a recursive search over a folder or a script that opens the file still reads it.
 
+## Roles
+
+The skills hand part of the work to four agents and call them by role. A role's model, effort and tools are set in one place, its file in [`agents/`](agents):
+
+| Role | What it does |
+|---|---|
+| `reviewer` | Reviews a big or risky change, or one slice of it. Its description says what counts as big or risky. |
+| `verifier` | Confirms the review's findings on another model; reviews the changes that are neither big nor risky. |
+| `browser` | Checks a build in the browser, a simulator or a real phone against the frames and scenarios. |
+| `editor` | Runs texts in the developer's name through the humanizer. |
+
+The code is written by your own session, at the model and effort you set there.
+
+Each role lists only the tools it needs, so it starts with far less context than a general-purpose subagent, which inherits every connector. Your browser or Figma server has another name than in `agents/browser.md`: add it there, in your fork of the repository. The tracker's tools are on no list, since every tracker names them its own way: `reviewer` and `verifier` read the task with the shell command your tracker file gives, else from a copy the brief names.
+
+On another coding agent (Codex, Cursor, OpenCode), create four agents with the same names, your own models and the text of these files; each tool has its own format for them. The rest of the plugin is written for Claude Code.
+
 ## Install
 
 In Claude Code:
@@ -85,13 +102,13 @@ Task files (stage, decisions, questions, what was not verified) are kept in `~/.
 
 How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, Modern Web Guidance, BrowserStack, Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
 
-The tracker has no file here: write `~/.workflow/services/<tracker>.md` (how to read a task, comment with a mention, create a task, move it to a column, log time; a write counts as done when a read-back shows it) and give its path in the card's **Services**.
+The tracker has no file here: write `~/.workflow/services/<tracker>.md` (how to read a task, with a shell command for it if there is one, comment with a mention, create a task, move it to a column, log time; a write counts as done when a read-back shows it) and give its path in the card's **Services**.
 
 Another code host: fork the repository, add `services/<name>.md` modelled on `gitlab.md` or `github.md`, list it in the card's **Services**, change the skills where they name GitLab directly (task ids in commits, branch names), and install the plugin from your fork. The `issue` skill has been run on GitLab only.
 
 ## Optional tools
 
-- [humanizer](https://github.com/blader/humanizer): tracker comments in the developer's name go through it when installed.
+- [humanizer](https://github.com/blader/humanizer): tracker comments in the developer's name go through it when installed (the `editor` role).
 - [Martian Explainer](https://github.com/evilmartians/martian-explainer) (`/mex`): when installed, the decisions the agent made without a source are shown there for review; otherwise as a text list.
 - `ffmpeg`: builds the captioned "mockup / before / now" picture that goes with each visual question or decision; without it the shots go separately.
 
@@ -101,12 +118,12 @@ A tool a step needs is missing: the agent says so once, with what it uses instea
 
 - With a project card, at shipping: pushes the branch, opens the MR, posts the tracker comment and moves the task's column. In `issue`: sets labels and replies in each GitLab issue. A comment to the designer in Figma, when the mockup stays unclear after reading it all, goes through the internal API of the developer's signed-in browser tab. Without a card, shipping stops before the push and `issue` asks the developer for the board and labels first.
 - At every task start, `sweep.py --apply` deletes local worktrees and branches whose commits are all in a merged MR (a PR on GitHub) or already in the main branch (`develop` when it exists), including ones the plugin did not create; a local branch that is only behind `develop` goes too, its commits stay. Uncommitted files and folders another session works in are kept, and so is anything it cannot confirm with GitLab or GitHub.
-- A full review runs, on Fable when the change is big or risky (more than about 200 changed lines of code, or it touches how data is counted or stored, security, masking or privacy, access and roles, money, migrations, or code installed on people's computers) and on the session's model otherwise, a subagent per slice big enough to repay its start-up reading (up to seven; the reviewing agent reads small slices itself) and a confirmation pass on a second model (the strongest of the rest except Fable; the same model when no other is available); on a large diff that is the most expensive step.
+- A full review runs a subagent per slice big enough to repay its start-up reading (up to seven; the reviewing agent reads small slices itself) and a confirmation pass on a second model (the same one when no other is available); on a large diff that is the most expensive step. A card whose "Checks" asks for one reviewer runs it without the subagents per slice.
 - The merge waits for the developer's word, unless the project card lets the agent merge alone: then it merges into `develop` or a feature branch, never `main` or `master`, an MR without a reviewer, after a "would merge" call (checks green, review findings fixed, no open question, Not verified empty, no risk area touched, fewer than two QA returns).
 
 ## Limits
 
-- Tested on Claude Code (Sonnet, Opus). Other agents are not tested.
+- Tested on Claude Code. Other agents are not tested.
 - `projects/sessions-here.sh` and the worktree sweep read Claude Code's session files in `~/.claude/sessions` to avoid touching a folder another session is working in.
 - The merge is never automatic: the agent merges only when the developer says so.
 
