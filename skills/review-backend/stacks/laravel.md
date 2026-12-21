@@ -88,6 +88,10 @@ Only for projects whose handlers extend `BaseCommand` or a `core` package's comm
 - Cron: the name in `schedule()` = `$signature`; a regular heavy run — `withoutOverlapping()`.
 - Jobs: `ShouldBeUnique` + `uniqueId()`, `$tries`/`backoff()`; a permanent error — `delete()`/`fail()`,
   a temporary one — `release()` without a repeated `throw`.
+- A job's `$timeout` (without it, the worker's `--timeout`, 60 seconds by default) is several seconds shorter than
+  `retry_after` of the connection the job runs on; in `config/queue.php` each connection has its own. Otherwise the
+  queue hands the job out again while the first run is still going: with the default single try it is recorded as
+  failed though it is running, with more tries it runs twice.
 - Cache key version — `Cache::increment`, not get+put.
 
 ### db

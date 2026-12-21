@@ -25,6 +25,10 @@ counts for a case only if it checks its result: status and response fields for s
 for a refusal, the record or its absence in the DB for a repeat. A call without checking the result and a stub
 like `assertTrue(true)` — "no". A "someone else's resource" refusal counts for a test made on behalf of another user.
 
+A refusal by a business rule, an owner check or a status check that stands after a write in the chain also needs a
+check in the DB: the data is as the refusal should leave it, nothing half-written. A test with the code or text alone
+leaves such a refusal in "Untested refusals" with the note "DB not checked".
+
 A commented-out test is also "no", with a note: in which commit it was commented out (`git log -S`
 on a line from it) and whether it checks behaviour that still exists. An outdated test is not uncommented, it is
 rewritten for the new behaviour.

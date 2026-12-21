@@ -35,28 +35,33 @@ a slow query is not visible, so speed is checked by reading: is there an index f
    any function of a column do not use a regular index — a full-text, trigram or
    functional index is needed. A filter on a field inside JSON — with its own index (GIN in PostgreSQL). Otherwise
    a full table scan on every query.
-9. User input gets into a query only as a parameter, not by string concatenation. Otherwise SQL injection.
-10. A list selects only the needed columns and always with a limit. A search filter (OpenSearch, Meili)
+9. Every index earns its writes. A non-unique index that repeats the left columns of another (`(a)` next to
+   `(a, b)`) is a 🟢 to drop: the longer one serves the same queries; it stays when a hot query needs the smaller one.
+   Existing indexes come from the schema or from all migrations in order, dropped ones included. A query that always
+   picks the same small part of a table known to be large (`status = 'pending'`) gets a partial index on that part,
+   where the database has them (PostgreSQL). Otherwise every insert and update pays for an index no query needs.
+10. User input gets into a query only as a parameter, not by string concatenation. Otherwise SQL injection.
+11. A list selects only the needed columns and always with a limit. A search filter (OpenSearch, Meili)
     refers to a field that exists in the index mapping, with a suitable type (`keyword` for exact
     match), and the test passes the filter itself. Otherwise heavy responses, or the filter silently returns nothing.
 
 ## Hot paths and pagination
 
-11. An endpoint that the frontend polls on a timer or calls on every page (counters, polling for
+12. An endpoint that the frontend polls on a timer or calls on every page (counters, polling for
     new messages, the header) costs "users × frequency". Each of its queries goes by an index, without
     aggregates over the whole table; expensive things are in a cache or a precomputed field. Otherwise the database drowns at
     the first surge of users.
-12. Pagination is in the database, with a stable sort (by a unique field). Deep pages and an infinite
+13. Pagination is in the database, with a stable sort (by a unique field). Deep pages and an infinite
     feed — with a cursor (`where id < last_id`), not a large `OFFSET`. An exact `count(*)` of a large table
     — not on every request. Otherwise far pages take seconds to load, and items repeat or
     disappear between pages.
-13. Heavy reads (reports, aggregates over many tables) — a view or a materialized
+14. Heavy reads (reports, aggregates over many tables) — a view or a materialized
     view that is refreshed without blocking reads (`REFRESH … CONCURRENTLY`). Otherwise the report
     takes the database down for everyone.
 
 ## Checking with the query plan
 
-14. For a new query to a large table — the execution plan on the local database (the command is in the stack file).
+15. For a new query to a large table — the execution plan on the local database (the command is in the stack file).
     There is little data locally, and the planner will choose a full scan; so you look at **whether** an index
     can be used: with sequential scans disabled, the plan must switch to the index. It does not switch —
     there is no index for the query.
