@@ -62,8 +62,8 @@ Done when the text is final and every technical term in it says what it checks a
 
 ## 6. Create
 
-Per the tracker's file: create the task where the card says, with the labels and the priority (a tracker without a priority field: the card's priority label, else only the report names it); the picture goes onto the task itself. Then a line in the current task's file `~/.workflow/tasks/<project>/<id>.md`: the finding and the new task's number.
+Per the tracker's file: create the task where the card says, with the labels and the priority (a tracker without a priority field: the card's priority label, else only the report names it); the picture goes onto the task itself. The fix needs a person's decision or hands: the comment to them goes out in this step, per `../task/SKILL.md`, step 5; a description that only says a decision is needed reaches nobody (one such task sat four days, 22.12.2026). Then a line in the current task's file `~/.workflow/tasks/<project>/<id>.md`: the finding and the new task's number.
 
-Done when the task has its prefix, labels, priority, evidence (a picture for a finding about the look), and the user got one line per filed task in the next report, high ones first: link, priority and its reason, what is wrong, who wrote that place.
+Done when the task has its prefix, labels, priority, evidence (a picture for a finding about the look), and its comment to the person who decides, when it needs one, and the user got one line per filed task in the next report, high ones first: link, priority and its reason, what is wrong, who wrote that place.
 
 Later changes to the task go in comments: the history is read from them.

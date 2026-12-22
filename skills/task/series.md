@@ -52,11 +52,24 @@ Every item is `merged`, `blocked` or `skipped`. A final stage line lists the ite
 
 ## Queue
 
-A queue is a series of separate tracker tasks the user named once («очередь на сегодня», then the keys). Naming a task there is the go-ahead for it: assignee, column, branch, code. It runs by steps 1–5, with these differences:
+A queue is a series of separate tracker tasks the user named once: by keys («очередь на сегодня», then the keys) or as the backlog («бери по приоритету»). Naming a task there is the go-ahead for it: assignee, column, branch, code. It runs by steps 1–5 in batches (below), with these differences:
 
-- the state file is `~/.workflow/tasks/<project>/queue-<YYYY-MM-DD>.md`; the items keep the user's order, and each has its own task file and timer;
+- the state file is `~/.workflow/tasks/<project>/queue-<YYYY-MM-DD>.md`; each item has its own task file and timer;
+- named by keys: the items keep the user's order, only the user adds to it, and a finding filed along the way waits in the tracker. Named as the backlog: highest priority first, and a finding joins the next batch by its priority;
 - it holds this project's tasks: a task of another project is named to the user at the start, with the folder to run it in;
-- only the user adds to it: a finding filed along the way waits in the tracker;
+- the In progress column holds only what is being worked on: an item goes merge, stand, comment, column before its place is taken by the next one;
 - an item that needs the user becomes `blocked: <question>` or stays an open MR, and the next one starts. The questions reach the user together, up to five, once nothing else can start.
 
-Done when every item is on the stand, `blocked`, `skipped` or an open MR, and the user got one list: what is on the stand, and what waits for them and why.
+### Batch
+
+A batch goes the whole way before the next one is picked: to production where the card has a "Release", else to the stand. Tasks that stop on the stand pile up there until the user remembers to ask for a release (user 22.12.2026).
+
+1. **Pick.** Read the answers to the questions asked earlier: an answer brings its task back. Then take up to ten open tasks from the top of the queue. Tasks about the same place or the same files make one item: one branch, one MR, a comment and a column for each task. A task that waits for another person's decision gets its question now (`SKILL.md`, step 5) and stays out until the answer. Done when every task looked at is in the batch or has its reason beside it.
+2. **Show.** One list to the user: per task, what people will see; who was asked and what; what stays out. With a "Release" in the card it ends with one question: take this batch to production once it is checked on the stand? The work starts at once, only the release needs the yes. The yes covers the release and the closing of the listed tasks. A separate yes is needed for a task added later that the user did not name, a migration that rewrites or drops data, and an item whose merge call is "would not merge".
+3. **Items**, by steps 2–4 above.
+4. **Release**, once every item is checked on the stand or out of the batch, by the card's "Release". `git log origin/<production branch>..origin/<target>` first: a commit from outside the batch is named to the user in the line that announces the release, and a fault seen on the stand is fixed or reverted. Nothing is merged into the target from that list until the release is proved. No yes yet: ask again, start the next batch, and the release takes both.
+5. **Close.** Open each task's place on production, then its comment, time and column by the card. Report: what is on production, who was asked and who answered, what stayed out and why. Then pick the next batch.
+
+A fault that loses requests or data right now does not wait for its batch: on the user's word it is released alone.
+
+Done when no open task of the queue is left outside `blocked`, `skipped` or an open MR, every batch is closed, and the user got one list: what is on production or on the stand, and what waits for whom and why.

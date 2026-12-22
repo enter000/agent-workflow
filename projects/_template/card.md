@@ -50,6 +50,10 @@ Check command: <one command that runs every check below and exits 0 only when th
 
 <where a question goes when no source settles it, and to whom: the task, the design file; no chats>
 
+## People
+
+<who decides or does what outside the code: name, tracker id, the subjects (content, analytics, legal, design, releases); who is mentioned only for some of them. The agent writes to them in the task by itself>
+
 ## Columns
 
 <column ids and when each applies; Hold, if the board has one: where a merged task waits for the deploy>
@@ -65,6 +69,10 @@ Check command: <one command that runs every check below and exits 0 only when th
 ## Stands
 
 <addresses, branch behind each, how a merge reaches each and how to tell it is there (a CI job, the served bundle, the commit on the server); the agent logs in to test accounts itself: where the credentials are>
+
+## Release
+
+<how a checked batch reaches production: the steps, the proof, the rollback, who gives the word; "none: <who releases and when>" when a batch ends on the stand>
 
 ## Extra steps
 
