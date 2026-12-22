@@ -31,13 +31,14 @@ One `general-purpose` subagent per item, on the session's model, in the backgrou
 - the items running beside it, with their files: leave those files alone, take a dev server port of your own; the target moved while you worked: take it in and run the check command again before the merge;
 - a question only the user can answer: stop before the step that needs it, finish what does not, and return the question;
 - run the review and browser-check subagents the steps call for;
+- when a stage ends (tests on the old code, the code, a review, the browser check, the MR) 20 minutes or more after the start or your last message: one line by `SendMessage` to `main`: what is finished, what runs now, what is left;
 - return at most 12 lines: MR link and whether it is merged, what was done in three lines, new conventions for later items, questions, Not verified.
 
-While it runs, the hub answers the user. Done when the report is back.
+While it runs, the hub answers the user and passes each stage line on as one line: the item, the minutes it has run, the stage, and about how long is left, judged by the earlier items of the series. Without it the user sits through 40–70 silent minutes and has to ask (user 22.12.2026). Done when the report is back.
 
 ## 3. Report
 
-The hub writes the report into the task file: the item's status, new conventions into Rules, questions into Questions. One line to the user: item, MR, merged or waiting, the question if any. A word from the user ("стоп", "пропусти", "выноси иначе") goes into the item lines or Rules before the next item starts. Done when the task file matches the report and the user's last word.
+The hub writes the report into the task file: the item's status, new conventions into Rules, questions into Questions. One line to the user: item, MR, merged or waiting, which item starts next and about how long it takes, the question if any. A word from the user ("стоп", "пропусти", "выноси иначе") goes into the item lines or Rules before the next item starts. Done when the task file matches the report and the user's last word.
 
 ## 4. Next
 
