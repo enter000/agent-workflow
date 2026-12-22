@@ -23,11 +23,19 @@ Write the answers into "Findings". No card: create `~/.workflow/projects/<name>/
 
 Done when the card has "Findings".
 
-## 2. Class
+## 2. Class and priority
 
 Bug or improvement per the card; prefix and labels from it.
 
-Done when the prefix and labels are chosen.
+Priority by the harm on production today: the backlog is worked from the top, and a finding left at the tracker's default says nothing about when to take it.
+
+- **high**: people on a main path (the menu, the main sections, a form; on a phone too) cannot do what they came for; data, requests, access or security are at risk; search engines get a whole section empty or wrong;
+- **medium**: people meet it off the main path or have a way round it; a check or a deploy that fails at random and stops the team;
+- **low**: nobody outside the team meets it today: refactoring, logs, an address nothing links to, a case that needs data that does not exist yet.
+
+Between two levels take the lower. Levels above high are the user's. Data or requests being lost right now: one line to the user at once, before the task is filed.
+
+Done when the prefix, the labels and the priority are chosen, and the priority has its reason: who meets it and where.
 
 ## 3. Duplicate
 
@@ -54,8 +62,8 @@ Done when the text is final and every technical term in it says what it checks a
 
 ## 6. Create
 
-Per the tracker's file: create the task where the card says, with the labels; the picture goes onto the task itself. Then a line in the current task's file `~/.workflow/tasks/<project>/<id>.md`: the finding and the new task's number.
+Per the tracker's file: create the task where the card says, with the labels and the priority (a tracker without a priority field: the card's priority label, else only the report names it); the picture goes onto the task itself. Then a line in the current task's file `~/.workflow/tasks/<project>/<id>.md`: the finding and the new task's number.
 
-Done when the task has its prefix, labels, evidence (a picture for a finding about the look), and the user got one line per filed task in the next report: link, what is wrong, who wrote that place.
+Done when the task has its prefix, labels, priority, evidence (a picture for a finding about the look), and the user got one line per filed task in the next report, high ones first: link, priority and its reason, what is wrong, who wrote that place.
 
 Later changes to the task go in comments: the history is read from them.
