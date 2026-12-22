@@ -51,9 +51,10 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 
 Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design", and the team chat when the card's "Services" name one (`../../services/pachca.md`, "Reading for a task"). Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
 
-Examples are written before code, for two kinds of requirement:
+Examples are written before code, for three kinds of requirement:
 
-- a threshold, a count, a numbering or a limit: input → expected, edges included («2 карточки → без стрелок», «первая позиция → 1»);
+- a threshold, a count, a numbering, a limit or a sum of money: input → expected, edges included («2 карточки → без стрелок», «первая позиция → 1»). Money and limits run end to end, from the user's action to the final figure («доставка бесплатна от 50 $: заказ на 50 $ с купоном на 10 $ → доставка платная»), and their test enters at the same place, the endpoint or the screen: a correct helper can be handed the wrong sum;
+- a refusal (over a limit, no right, a wrong status): a pair, the last case that passes and the first one refused, the refused one with the data that stays unchanged («остаток 20 $: возврат 20 $ → проходит; 21 $ → отказ, остаток прежний»);
 - behaviour the design does not draw: action → what the user sees («сам закрыл панель, ушёл со страницы, вернулся → панель закрыта»). Walk save and reopen, leaving and coming back, choices made in another order, an empty answer and an error of the backend, repeated clicks. At most seven lines, the ones whose wrong guess costs most. Layout by the mockup, texts, a bug with a clear reproduction and a refactoring have none.
 
 An example's source is the description, a comment, the design, the spec or the same behaviour already on the site; an example you filled in yourself is marked `guess`. Each example becomes a test where the project tests that code, else a scenario of `../pretest/SKILL.md`, step 3.
