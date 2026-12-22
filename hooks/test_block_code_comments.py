@@ -208,6 +208,10 @@ class CommitTest(unittest.TestCase):
         self.assertIsNone(commit_check(merge))
         self.assertIsNone(commit_check("cd app && GIT_COMMITTER_DATE='2026-01-01T00:00:00Z' git commit -qam change"))
 
+    def test_committed_file_with_a_russian_name_is_reported(self):
+        command = "cd app && git add . && git commit -q -m change"
+        self.assertIn('новый.ts: "why"', commit_check(command, change={"новый.ts": "const a = 1; // why\n"}) or "")
+
     def test_commands_without_a_commit_pass(self):
         self.assertIsNone(commit_check("cd app && git status && git log -1 --format=%s"))
 
@@ -225,6 +229,14 @@ class BranchTest(unittest.TestCase):
 
         code, lines = branch_check({"a.ts": "const a = 1;\n"}, change)
         self.assertEqual((code, sorted(lines)), (1, ["a.ts: why", "c.py: note"]))
+
+    def test_files_with_russian_names_are_listed(self):
+        def change(root):
+            (root / "старый.ts").write_text("const a = 1; // changed\n")
+            (root / "новый.ts").write_text("const b = 1; // new\n")
+
+        code, lines = branch_check({"старый.ts": "const a = 1;\n"}, change)
+        self.assertEqual((code, sorted(lines)), (1, ["новый.ts: new", "старый.ts: changed"]))
 
     def test_renamed_file_keeps_its_old_comments(self):
         def change(root):

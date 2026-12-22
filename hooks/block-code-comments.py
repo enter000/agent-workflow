@@ -132,7 +132,8 @@ def added_comments(path, before, after):
 
 
 def git(root, *args):
-    return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, errors="replace", check=True).stdout
+    command = ["git", "-C", root, "-c", "core.quotePath=false", *args]
+    return subprocess.run(command, capture_output=True, text=True, errors="replace", check=True).stdout
 
 
 def read_file(path):
@@ -259,5 +260,5 @@ if sys.argv[1:2] == ["--branch"] and len(sys.argv) == 3:
     try:
         sys.exit(check_branch(sys.argv[2]))
     except subprocess.CalledProcessError as error:
-        sys.exit(f"git {' '.join(error.cmd[3:])}: {error.stderr.strip()}")
+        sys.exit(f"git {' '.join(error.cmd[5:])}: {error.stderr.strip()}")
 check_tool_call()
