@@ -10,7 +10,7 @@ Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with th
 
 | Skill | What it does |
 |---|---|
-| `task` | Takes a task into work or resumes one, from a tracker link or number, a GitLab issue, or plain requirements text: project card, task file, target branch, worktree, questions, code, check, showing. A series of items runs side by side, as many as `services/lanes.py` finds this computer has room for (three at most). |
+| `task` | Takes a task into work or resumes one, from a tracker link or number, a GitLab issue, or plain requirements text: project card, task file, target branch, worktree, questions, code, check, showing. A series of items runs side by side, as many as `services/lanes.py` finds this computer has room for (three at most). A queue, several tracker tasks named once, runs the same way without a go-ahead for each. |
 | `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. A small change outside the risky areas goes light, without subagents. |
 | `ship-task` | Ships a finished task: push, MR, the merge (by the agent after a "would merge" call where the card allows it, else on the developer's word), then the tracker comment and the To test column once the merge is on the stand QA tests on. Runs after `task` by itself. |
 | `review-frontend` | Frontend review of a branch before an MR: task, markup, components, styles, logic, the frontend ↔ backend contract; stack mechanics in `stacks/` (React, Svelte, plain TypeScript with templates, Sass). A project's own copy of the skill is read for that project's rules; the general rules come from this one. |

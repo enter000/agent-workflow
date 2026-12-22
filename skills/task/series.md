@@ -48,3 +48,14 @@ A stop from the user ("останавливаемся после следующ�
 ## 5. End
 
 Every item is `merged`, `blocked` or `skipped`. A final stage line lists the items with their MRs and open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
+
+## Queue
+
+A queue is a series of separate tracker tasks the user named once («очередь на сегодня», then the keys). Naming a task there is the go-ahead for it: assignee, column, branch, code. It runs by steps 1–5, with these differences:
+
+- the state file is `~/.workflow/tasks/<project>/queue-<YYYY-MM-DD>.md`; the items keep the user's order, and each has its own task file and timer;
+- it holds this project's tasks: a task of another project is named to the user at the start, with the folder to run it in;
+- only the user adds to it: a finding filed along the way waits in the tracker;
+- an item that needs the user becomes `blocked: <question>` or stays an open MR, and the next one starts. The questions reach the user together, up to five, once nothing else can start.
+
+Done when every item is on the stand, `blocked`, `skipped` or an open MR, and the user got one list: what is on the stand, and what waits for them and why.
