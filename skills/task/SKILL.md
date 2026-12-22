@@ -49,7 +49,7 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 ## Not verified
 ```
 
-Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design". Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
+Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design", and the team chat when the card's "Services" name one (`../../services/pachca.md`, "Reading for a task"). Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
 
 Examples are written before code, for two kinds of requirement:
 
