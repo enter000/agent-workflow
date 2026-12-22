@@ -3,6 +3,7 @@
 Which file is the main one, which to link to and what to read it with: the card's "Design". When a comment to the designer is due: "Questions to the designer" below and the card's "Questions".
 
 - The file is open to MCP: Figma MCP. It is not: claude-in-chrome, select the layer, read sizes, fonts and colours in the Properties panel with `get_page_text`.
+- A REST token (`FIGMA_TOKEN` or the macOS keychain item `figma-token`) reads files MCP refuses: `GET /v1/files/<key>/nodes?ids=<node>` returns every layer with its sizes, fonts and fills. `../skills/pretest/tools/design-diff.mjs` compares a page with a frame through it and keeps each frame in `~/.cache/design-diff/`, because a View seat gets only a few such requests a month; `--fresh` after the designer changed the frame.
 - MCP without `nodeId` shows only some of the file's pages; the browser shows the rest.
 - A large design goes block by block: `get_metadata` of the top level, then the blocks' nodes; save a large answer to a file and read it in parts. In a metadata dump find sections by their visible texts (headings, button labels), not by frame names: those are generated.
 - "The design has / lacks X" rests on the layer tree, a node screenshot and the visibility of layers and variants together. They disagree and you found no cause: a question.

@@ -89,6 +89,7 @@ The two review skills need no card and no services. In any git repository, on a 
 | `python3` | the plugin's two hooks (no new code comments, the task file reread after a compaction) and `env-read` | `hooks/`, `bin/` |
 | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), its guides as local files | building an overlay, a carousel, a form or an animation on the platform instead of own JS | optional, `task`, `pretest` |
 | [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
+| A Figma [access token](https://developers.figma.com/docs/rest-api/authentication/) in `FIGMA_TOKEN` or the macOS keychain item `figma-token`, and Node 22+ | comparing a page with its frame by numbers, [`design-diff.mjs`](skills/pretest/tools/design-diff.mjs) | optional, `pretest` |
 | Xcode with an iOS simulator | Mobile Safari checks | optional, `pretest` |
 | [BrowserStack Live](https://www.browserstack.com/live) | real phones | optional, `pretest` |
 
