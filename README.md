@@ -11,6 +11,7 @@ Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with th
 | Skill | What it does |
 |---|---|
 | `task` | Takes a task into work or resumes one, from a tracker link or number, a GitLab issue, or plain requirements text: project card, task file, target branch, worktree, questions, code, check, showing. A series of items runs side by side, as many as `services/lanes.py` finds this computer has room for (three at most). A queue, several tracker tasks named once, runs the same way without a go-ahead for each. |
+| `design-gaps` | Goes through a design before any code and names the screens and states it lacks (empty, loading, failed, locked, several at once, between widths), sorted into what the designer draws, what the manager decides and what is built by a pattern already drawn; after the designer's round, checks what was added. |
 | `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. A small change outside the risky areas goes light, without subagents. |
 | `ship-task` | Ships a finished task: push, MR, the merge (by the agent after a "would merge" call where the card allows it, else on the developer's word), then the tracker comment and the To test column once the merge is on the stand QA tests on. Runs after `task` by itself. |
 | `review-frontend` | Frontend review of a branch before an MR: task, markup, components, styles, logic, the frontend ↔ backend contract; stack mechanics in `stacks/` (React, Svelte, plain TypeScript with templates, Sass). A project's own copy of the skill is read for that project's rules; the general rules come from this one. |
@@ -83,9 +84,9 @@ The two review skills need no card and no services. In any git repository, on a 
 | Your tracker's MCP server, described in a local services file (see Services) | tasks, comments, columns | `task`, `ship-task`, `finding`, the task check of both reviews |
 | [`glab`](https://gitlab.com/gitlab-org/cli) | MRs, issues, pipelines, the branch sweep | `task`, `ship-task`, `issue`, `evidence` |
 | [`gh`](https://cli.github.com) | the same on GitHub: PRs, issues, checks, the branch sweep | `task`, `ship-task`, `issue`, `evidence` |
-| [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest` |
+| [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest`, `design-gaps` |
 | [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) | the browser check of a local build | `pretest`, `issue` |
-| [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, BrowserStack Live | `pretest`, questions to the designer |
+| [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, BrowserStack Live | `pretest`, `design-gaps`, questions to the designer |
 | `python3` | the plugin's two hooks (no new code comments, the task file reread after a compaction) and `env-read` | `hooks/`, `bin/` |
 | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), its guides as local files | building an overlay, a carousel, a form or an animation on the platform instead of own JS | optional, `task`, `pretest` |
 | [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
