@@ -31,7 +31,7 @@ A commit hash in any text for people (issue, MR, comment) is a link with the rep
 
 ## The MR behind a commit
 
-`glab api "projects/:id/repository/commits/<sha>/merge_requests"`: the MR whose `squash_commit_sha` or `merge_commit_sha` is `<sha>`; release MRs that only carried it come too. A squash leaves only the MR title on the target branch: the branch's commit bodies are in `…/merge_requests/<iid>/commits`, threads in `…/discussions`.
+`glab api "projects/:id/repository/commits/<sha>/merge_requests"`: the MR whose `squash_commit_sha` or `merge_commit_sha` is `<sha>`; release MRs that only carried it come too. A squash leaves one commit on the target branch, its subject given at the merge or the MR title: the branch's commit bodies are in `…/merge_requests/<iid>/commits`, threads in `…/discussions`.
 
 ## Check the target
 
@@ -53,10 +53,14 @@ The MR author never resolves a review thread: reply in it with the fixing commit
 ## Merge
 
 ```bash
-glab mr merge <iid> --squash --remove-source-branch --yes
+glab mr merge <iid> --squash --remove-source-branch --yes \
+  --squash-message '<subject as the project writes its commits>' \
+  --message "Merge branch '<branch>' into '<target>'"
 ```
 
-Auto-merge is on by default: with a running pipeline the MR merges after it. GitLab 15.8 answers that with 405 while the pipeline runs; on such a server set auto-merge with `glab api -X PUT "projects/:id/merge_requests/<iid>/merge" -f merge_when_pipeline_succeeds=true` (squash and branch removal come from the MR; checked 27.11.2026). Done when, after `git fetch --prune`, `git log origin/<target>` has one squash commit with the MR title and the branch is gone from the server. Then the local one: `git rev-parse <branch>` equals the merged MR's `sha`, so `git branch -D <branch>` (after a squash `-d` does not see it as merged). Not equal: the branch holds something the MR does not; keep it and say so.
+Both messages always: without them GitLab puts the MR title, which may be in another language, into the squash commit and the merge commit, and no commit hook sees it. A merge without a squash (a release) takes `--message` alone. The API call below takes the same two as `-f squash_commit_message=…` and `-f merge_commit_message=…`.
+
+Auto-merge is on by default: with a running pipeline the MR merges after it. GitLab 15.8 answers that with 405 while the pipeline runs; on such a server set auto-merge with `glab api -X PUT "projects/:id/merge_requests/<iid>/merge" -f merge_when_pipeline_succeeds=true` (squash and branch removal come from the MR; checked 27.11.2026). Done when, after `git fetch --prune`, `git log origin/<target>` has one squash commit with the subject you gave and the branch is gone from the server. Then the local one: `git rev-parse <branch>` equals the merged MR's `sha`, so `git branch -D <branch>` (after a squash `-d` does not see it as merged). Not equal: the branch holds something the MR does not; keep it and say so.
 
 ## Sweep
 
