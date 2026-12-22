@@ -6,7 +6,7 @@ A series is a task whose items ship separately, each on its own branch and MR: t
 
 The task file (step 2 of `SKILL.md`) gets two sections:
 
-- `## Series`: one line per item: its name, its files, `after: <item>` when it builds on what that item makes, its status (`todo`, `in work`, `MR !N`, `merged`, `blocked: <question>`, `skipped`);
+- `## Series`: one line per item: its name, its files, `after: <item>` when it builds on what that item makes, its status (`todo`, `in work`, `MR !N`, `merged`, `paused: <reason>`, `blocked: <question>`, `skipped`);
 - `## Rules`: what every item follows: where shared code goes, names, what is out of scope, how far an item goes.
 
 The items come from the user's list, the task, or a report the task produced (a duplicate finder's output, an audit). The hub reads only what names the items: the list, page paths, routes, sizes. An item's files are the page, block, route or server module it changes, found by searching the code for the names in the item. Files every item adds a few lines to (shared styles, docs, a list of types or routes) are left out. An item's code, tests and mockup are read by that item's subagent, so the hub's context lasts the whole series. Done when every item has a line, Rules holds every convention known so far, and the user got the list as one stage line; then go on to step 2 without waiting.
@@ -42,13 +42,15 @@ The hub writes the report into the task file: the item's status, new conventions
 
 ## 4. Next
 
-After each report, start every `todo` item that "How many at once" allows, each from a fresh `origin/<target>`, so it sees the code earlier items moved. An MR still waiting for the user or a `blocked` item holds its files like a running one: only items that touch none of them start; when none is left, the series pauses with one line saying what it waits for. Go back to step 2.
+After each report, start every `todo` item that "How many at once" allows, each from a fresh `origin/<target>`, so it sees the code earlier items moved. An MR still waiting for the user, a `paused` or a `blocked` item holds its files like a running one: only items that touch none of them start; when none is left, the series pauses with one line saying what it waits for. Go back to step 2.
+
+An item that cannot be merged cleanly (a red check whose cause is in the item, a review finding without a safe fix, a merge call "would not merge") does not stop the series: the user is probably away while it runs (user 23.12.2026). The item's subagent commits what is done, pushes the branch to origin, leaves the MR a draft with auto-merge off, and writes in the item's tracker task why it is paused and what is needed to go on (no task of its own: in the MR); the task file gets the state, what was tried and the next step. The task leaves In progress for the board's hold column, or for the waiting column when it waits for a person's answer (`SKILL.md`, step 5). The item becomes `paused: <reason>` and the next one starts.
 
 A stop from the user ("останавливаемся после следующего", "стоп"): the items already running finish (merge, stand, comment, column); nothing else starts, neither the next item nor follow-up work agreed earlier in the series (a speed-up, a tooling task), until the user gives a new task (user 15.12.2026). Once those items have shipped, the series is closed, and so it is when its last item ships: the hub moves the facts a later task needs (servers, routes, conventions) into the project card, deletes its state file, and tells the user in one line; the items left stay in the tracker, and the next work is taken from there (user 17.12.2026).
 
 ## 5. End
 
-Every item is `merged`, `blocked` or `skipped`. A final stage line lists the items with their MRs and open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
+Every item is `merged`, `paused`, `blocked` or `skipped`. A final stage line lists the items with their MRs, the reasons of the paused ones and open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
 
 ## Queue
 
@@ -58,7 +60,7 @@ A queue is a series of separate tracker tasks the user named once: by keys («о
 - named by keys: the items keep the user's order, only the user adds to it, and a finding filed along the way waits in the tracker. Named as the backlog: highest priority first, and a finding joins the next batch by its priority;
 - it holds this project's tasks: a task of another project is named to the user at the start, with the folder to run it in;
 - the In progress column holds only what is being worked on: an item goes merge, stand, comment, column before its place is taken by the next one;
-- an item that needs the user becomes `blocked: <question>` or stays an open MR, and the next one starts. The questions reach the user together, up to five, once nothing else can start.
+- an item that needs the user becomes `blocked: <question>`, one that cannot be merged cleanly becomes `paused: <reason>` (step 4), and the next one starts. The questions reach the user together, up to five, once nothing else can start.
 
 ### Batch
 
@@ -72,4 +74,4 @@ A batch goes the whole way before the next one is picked: to production where th
 
 A fault that loses requests or data right now does not wait for its batch: on the user's word it is released alone.
 
-Done when no open task of the queue is left outside `blocked`, `skipped` or an open MR, every batch is closed, and the user got one list: what is on production or on the stand, and what waits for whom and why.
+Done when no open task of the queue is left outside `paused`, `blocked` or `skipped`, every batch is closed, and the user got one list: what is on production or on the stand, and what waits for whom and why.
