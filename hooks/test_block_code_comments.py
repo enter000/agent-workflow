@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -111,6 +112,19 @@ class BlockCodeComments(unittest.TestCase):
         self.assertIsNone(check("a.njk", njk))
         self.assertIsNone(check("a.njk", "{# old #}\n<p>new</p>", "{# old #}\n<p>old</p>"))
 
+    def test_script_without_extension_is_read_by_its_shebang(self):
+        for shebang in ("#!/bin/bash", "#!/usr/bin/env bash", "#!/bin/sh -e", "#!/usr/bin/python3.11"):
+            self.assertEqual(check("deploy", f"{shebang}\nrun  # why\n"), "block", shebang)
+        self.assertEqual(check("cli", "#!/usr/bin/env -S node --no-warnings\nrun(); // why\n"), "block")
+
+    def test_help_text_of_a_make_target_passes_and_other_make_comments_do_not(self):
+        self.assertIsNone(check("Makefile", "ready: db-up ## Wait for the server\n\t./wait\n"))
+        self.assertEqual(check("Makefile", "# why\nready:\n\t./wait\n"), "block")
+        self.assertEqual(check("Makefile", "PORT:=80 # why\n"), "block")
+
+    def test_file_without_extension_and_shebang_passes(self):
+        self.assertIsNone(check("LICENSE", "# MIT\n"))
+
     def test_unknown_response_shape_passes(self):
         self.assertIsNone(check("a.ts", "// old comment\n", original=None))
 
@@ -135,6 +149,70 @@ def branch_check(files_on_main, change):
         change(Path(folder))
         done = subprocess.run([str(HOOK), "--branch", "main"], cwd=folder, text=True, capture_output=True)
         return done.returncode, done.stdout.strip().splitlines()
+
+
+def commit_check(command, base=None, change=None, cwd=None):
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder) / "app"
+        root.mkdir()
+        run_git(str(root), "init", "-q", "-b", "main")
+        run_git(str(root), "config", "user.name", "t")
+        run_git(str(root), "config", "user.email", "t@t")
+        for name, text in (base or {"a.ts": "const a = 1;\n"}).items():
+            (root / name).write_text(text)
+        run_git(str(root), "add", ".")
+        run_git(str(root), "commit", "-q", "-m", "base")
+        for name, text in (change or {"a.ts": "const a = 1; // why\n"}).items():
+            (root / name).write_text(text)
+        subprocess.run(["bash", "-c", command], cwd=cwd or folder, check=True, capture_output=True, env={**os.environ, "TOP": folder})
+        done = subprocess.run([str(HOOK)], text=True, capture_output=True, check=True, env={**os.environ, "TOP": folder}, input=json.dumps(
+            {"tool_name": "Bash", "cwd": cwd or folder, "tool_input": {"command": command}, "tool_response": {"stdout": ""}}))
+    return json.loads(done.stdout)["reason"] if done.stdout.strip() else None
+
+
+class CommitTest(unittest.TestCase):
+    def test_commit_with_a_new_comment_is_reported_wherever_the_command_runs_it(self):
+        for command in (
+            "cd app && git add . && git commit -q -m change",
+            "git -C app add . && git -C app commit -q -m change",
+            "R=app; cd $R; git commit -qam change",
+            'cd "$TOP/app" && git -c core.abbrev=8 commit -qam change && git status',
+            "(cd app; git commit -qam change)",
+        ):
+            self.assertIn('a.ts: "why"', commit_check(command) or "", command)
+
+    def test_file_written_by_the_same_command_is_reported(self):
+        command = "cd app && printf '#!/bin/bash\\nrun # why\\n' > deploy && git add deploy && git commit -q -m change"
+        self.assertIn('deploy: "why"', commit_check(command) or "")
+
+    def test_every_commit_of_the_command_is_checked(self):
+        command = "cd app && git commit -qam one && echo 'const b = 1;' > b.ts && git add b.ts && git commit -q -m two"
+        self.assertIn('a.ts: "why"', commit_check(command) or "")
+
+    def test_comments_that_were_there_before_pass(self):
+        self.assertIsNone(commit_check(
+            "cd app && git commit -qam change",
+            {"a.ts": "// old\nconst a = 1;\n"}, {"a.ts": "// old\nconst a = 2;\n"}))
+
+    def test_what_is_left_out_of_the_commit_passes(self):
+        self.assertIsNone(commit_check(
+            "cd app && git add b.ts && git commit -q -m change",
+            change={"a.ts": "const a = 1; // why\n", "b.ts": "const b = 1;\n"}))
+
+    def test_amended_commit_without_the_comment_passes(self):
+        command = "cd app && git commit -qam change && echo 'const a = 2;' > a.ts && git commit -qa --amend --no-edit"
+        self.assertIsNone(commit_check(command))
+
+    def test_merge_and_old_commits_pass(self):
+        merge = "cd app && git checkout -qb side && git commit -qam change && git checkout -q main && git merge -q --no-ff side -m merge"
+        self.assertIsNone(commit_check(merge))
+        self.assertIsNone(commit_check("cd app && GIT_COMMITTER_DATE='2026-01-01T00:00:00Z' git commit -qam change"))
+
+    def test_commands_without_a_commit_pass(self):
+        self.assertIsNone(commit_check("cd app && git status && git log -1 --format=%s"))
+
+    def test_folder_that_is_not_a_repository_passes(self):
+        self.assertIsNone(commit_check("git commit -m change || true"))
 
 
 class BranchTest(unittest.TestCase):

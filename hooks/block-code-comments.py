@@ -4,7 +4,9 @@ import os
 import re
 import subprocess
 import sys
+import time
 from collections import Counter
+from string import Template
 
 LINE, BLOCK, HASH, HTML, DASH, NUNJUCKS = "//", "/*", "#", "<!--", "--", "{#"
 C_LIKE = {LINE, BLOCK}
@@ -24,7 +26,18 @@ KINDS_BY_EXT = {
     ".sql": {DASH, BLOCK},
 }
 KINDS_BY_NAME = {"Makefile": {HASH}, "Dockerfile": {HASH}}
+SHEBANG = re.compile(r"#!.*?\b(sh|bash|zsh|python|ruby|perl|node|php)[\d.]*(?:\s|$)")
+EXT_BY_INTERPRETER = {"python": ".py", "ruby": ".rb", "perl": ".pl", "node": ".js", "php": ".php"}
+
+SHELL_WORD = r"""(?:"[^"]*"|'[^']*'|[^\s;&|()"'])+"""
+SHELL_STEP = re.compile(
+    rf"(?<![^\s;&|(])(?:(\w+)=({SHELL_WORD})|cd\s+({SHELL_WORD})|git((?:\s+(?:-[cC]\s+{SHELL_WORD}|-{SHELL_WORD}))*)\s+commit\b)"
+)
+FOLDER_OPTION = re.compile(rf"\s-C\s+({SHELL_WORD})")
+JUST_COMMITTED_SECONDS = 600
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 TEST_FILE = re.compile(r"/(?:tests?|__tests__|e2e)/|\.(?:test|spec)\.[a-z]+$")
+MAKE_TARGET_WITH_HELP = re.compile(r"^[\w-]+:(?!=)")
 TEST_MARKERS_WITH_REASON = re.compile(r"\bmask|staticSkeleton|\btest\.(?:skip|fail|fixme)\b|expect\.soft|\bcatch\b")
 
 READ_BY_TOOL = re.compile(
@@ -38,13 +51,17 @@ READ_BY_TOOL = re.compile(
 )
 
 
-def kinds_for(path):
+def kinds_for(path, text=""):
     name = os.path.basename(path)
     if ".figma." in name:
         return None
     if name.startswith(".env"):
         return {HASH}
-    return KINDS_BY_NAME.get(name) or KINDS_BY_EXT.get(os.path.splitext(name)[1].lower())
+    ext = os.path.splitext(name)[1].lower()
+    shebang = not ext and SHEBANG.match(text)
+    if shebang:
+        ext = EXT_BY_INTERPRETER.get(shebang[1], ".sh")
+    return KINDS_BY_NAME.get(name) or KINDS_BY_EXT.get(ext)
 
 
 def code_around(text, start, end):
@@ -99,34 +116,129 @@ def comments(text, kinds, allowed_next_to=None):
     return [body for body in bodies if body and not READ_BY_TOOL.search(body)]
 
 
+def code_allowing_comments(path):
+    if os.path.basename(path) == "Makefile":
+        return MAKE_TARGET_WITH_HELP
+    return TEST_MARKERS_WITH_REASON if TEST_FILE.search(path) else None
+
+
 def added_comments(path, before, after):
-    kinds = kinds_for(path)
+    kinds = kinds_for(path, after)
     if not kinds:
         return []
-    allowed_next_to = TEST_MARKERS_WITH_REASON if TEST_FILE.search(path) else None
+    allowed_next_to = code_allowing_comments(path)
     found_after = Counter(comments(after, kinds, allowed_next_to))
     return list((found_after - Counter(comments(before, kinds, allowed_next_to))).elements())
 
 
-def check_edit():
-    event = json.load(sys.stdin) or {}
-    response = event.get("tool_response")
-    path = (event.get("tool_input") or {}).get("file_path") or ""
-    if not kinds_for(path) or not isinstance(response, dict) or "originalFile" not in response:
-        return
+def git(root, *args):
+    return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, errors="replace", check=True).stdout
+
+
+def read_file(path):
     try:
         with open(path, encoding="utf-8", errors="replace") as file:
-            after = file.read()
+            return file.read()
     except OSError:
-        return
-    added = added_comments(path, response["originalFile"] or "", after)
+        return None
+
+
+def read_committed(root, path):
+    try:
+        return git(root, "show", f"HEAD:{path}")
+    except subprocess.CalledProcessError:
+        return None
+
+
+def changed_files(root, *revisions):
+    return [line.split("\t") for line in git(root, "diff", "--name-status", "-M", "--diff-filter=AMR", *revisions).splitlines()]
+
+
+def comments_since(root, base, changes, read_after):
+    found = []
+    for status, *paths in changes:
+        old, new = paths[0], paths[-1]
+        if os.path.splitext(new)[1] and not kinds_for(new):
+            continue
+        after = read_after(new)
+        if after is None:
+            continue
+        before = "" if status == "A" else git(root, "show", f"{base}:{old}")
+        found += [(new, body) for body in added_comments("/" + new, before, after)]
+    return found
+
+
+def edited_comments(event):
+    response = event.get("tool_response")
+    path = (event.get("tool_input") or {}).get("file_path") or ""
+    if not isinstance(response, dict) or "originalFile" not in response:
+        return []
+    after = read_file(path)
+    if after is None:
+        return []
+    return [(os.path.basename(path), body) for body in added_comments(path, response["originalFile"] or "", after)]
+
+
+def commit_folders(command, folder):
+    variables, folders = dict(os.environ), []
+
+    def enter(start, word):
+        plain = Template(re.sub("[\"']", "", word)).safe_substitute(variables)
+        return os.path.join(start, os.path.expanduser(plain))
+
+    for name, value, target, options in (step.groups() for step in SHELL_STEP.finditer(command)):
+        if name:
+            variables[name] = enter("", value)
+        elif target:
+            folder = enter(folder, target)
+        else:
+            repository = folder
+            for word in FOLDER_OPTION.findall(options):
+                repository = enter(repository, word)
+            folders.append(repository)
+    return Counter(path for path in folders if os.path.isdir(path))
+
+
+def before_new_commits(root, limit):
+    base = None
+    for commit in git(root, "log", f"-{limit}", "--first-parent", "--format=%ct %P").splitlines():
+        committed_at, *parents = commit.split()
+        if len(parents) > 1 or time.time() - int(committed_at) > JUST_COMMITTED_SECONDS:
+            break
+        base = parents[0] if parents else EMPTY_TREE
+    return base
+
+
+def committed_comments(event):
+    command = (event.get("tool_input") or {}).get("command") or ""
+    found = []
+    for folder, commits in commit_folders(command, event.get("cwd") or ".").items():
+        try:
+            root = git(folder, "rev-parse", "--show-toplevel").strip()
+            base = before_new_commits(root, commits)
+            if base:
+                found += comments_since(root, base, changed_files(root, base, "HEAD"), lambda path: read_committed(root, path))
+        except subprocess.CalledProcessError:
+            continue
+    return found
+
+
+def check_tool_call():
+    event = json.load(sys.stdin) or {}
+    is_shell = event.get("tool_name") == "Bash"
+    added = committed_comments(event) if is_shell else edited_comments(event)
     if not added:
         return
-    shown = ", ".join(f'"{body[:60]}"' for body in added[:3])
+    files = ", ".join(dict.fromkeys(path for path, _ in added))
+    shown = ", ".join(f'"{body[:60]}"' for _, body in added[:3])
+    where, action = (
+        ("what was just committed, ", "Remove them now and commit again: amend a commit that is not pushed, else add a new one.")
+        if is_shell else ("", "Remove them in your next edit.")
+    )
     print(json.dumps({
         "decision": "block",
         "reason": (
-            f"New code comments in {os.path.basename(path)}: {shown}. Remove them in your next edit. "
+            f"New code comments in {where}{files}: {shown}. {action} "
             "If a comment explained the code, rewrite the code instead: rename, extract a well-named function, "
             "replace the number with a constant; put the reason in the commit message. "
             "If it is not a comment, or a tool reads it and this hook does not know that, tell the user."
@@ -134,28 +246,12 @@ def check_edit():
     }, ensure_ascii=False))
 
 
-def git(root, *args):
-    return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, errors="replace", check=True).stdout
-
-
 def check_branch(base):
     root = git(".", "rev-parse", "--show-toplevel").strip()
     fork = git(root, "merge-base", base, "HEAD").strip()
-    changes = [line.split("\t") for line in git(root, "diff", "--name-status", "-M", "--diff-filter=AMR", fork).splitlines()]
-    changes += [["A", path] for path in git(root, "ls-files", "--others", "--exclude-standard").splitlines()]
-    found = []
-    for status, *paths in changes:
-        old, new = paths[0], paths[-1]
-        if not kinds_for(new):
-            continue
-        try:
-            with open(os.path.join(root, new), encoding="utf-8", errors="replace") as file:
-                after = file.read()
-        except OSError:
-            continue
-        before = "" if status == "A" else git(root, "show", f"{fork}:{old}")
-        found += [f"{new}: {body[:100]}" for body in added_comments("/" + new, before, after)]
-    print("\n".join(found) or f"No new comments against {fork[:10]}.")
+    untracked = [["A", path] for path in git(root, "ls-files", "--others", "--exclude-standard").splitlines()]
+    found = comments_since(root, fork, changed_files(root, fork) + untracked, lambda path: read_file(os.path.join(root, path)))
+    print("\n".join(f"{path}: {body[:100]}" for path, body in found) or f"No new comments against {fork[:10]}.")
     return 1 if found else 0
 
 
@@ -164,4 +260,4 @@ if sys.argv[1:2] == ["--branch"] and len(sys.argv) == 3:
         sys.exit(check_branch(sys.argv[2]))
     except subprocess.CalledProcessError as error:
         sys.exit(f"git {' '.join(error.cmd[3:])}: {error.stderr.strip()}")
-check_edit()
+check_tool_call()
