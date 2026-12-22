@@ -45,7 +45,7 @@ Content and mentions: the card's "Comment"; markup: the tracker file. One to thr
 
 ## 6. Column
 
-Per the card's "Columns". A column or status that completes the task: the task's time is sent first, per the tracker file.
+Per the card's "Columns". The task's estimate field is still empty: fill it first, per the tracker file's "Estimate". A column or status that completes the task: the task's time is sent first, per the tracker file.
 
 ## 7. Answer
 

@@ -27,7 +27,7 @@ One `general-purpose` subagent per item, on the session's model, in the backgrou
 
 - the task file's path, the item's line and the whole Rules section;
 - work by `SKILL.md`, steps 3–8, and `../ship-task/SKILL.md` for this item alone: its own branch from `origin/<target>`, its own MR; ship-task steps 5–6 (tracker comment, column) only when the item is its own tracker task;
-- an item that is its own tracker task: its timer first, as at the start of step 2 of `SKILL.md`; for any other item the hub keeps the series task's timer running;
+- an item that is its own tracker task: its timer first, then its estimate field when it is empty, both as in step 2 of `SKILL.md`; for any other item the hub keeps the series task's timer running;
 - the items running beside it, with their files: leave those files alone, take a dev server port of your own; the target moved while you worked: take it in and run the check command again before the merge;
 - a question only the user can answer: stop before the step that needs it, finish what does not, and return the question;
 - run the review and browser-check subagents the steps call for;
