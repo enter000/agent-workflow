@@ -125,6 +125,7 @@ A tool a step needs is missing: the agent says so once, with what it uses instea
 
 - Tested on Claude Code. Other agents are not tested.
 - `projects/sessions-here.sh` and the worktree sweep read Claude Code's session files in `~/.claude/sessions` to avoid touching a folder another session is working in.
+- `projects/stale-notes.py` reads the project's memory notes in Claude Code's folder `~/.claude/projects`, and only those that name a file and carry a `checked:` line with a date or a commit.
 
 ## License
 
