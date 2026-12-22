@@ -22,10 +22,11 @@ Done when each source is read or named to the user as missing: without the spec 
 
 ## 2. Matrix
 
-`~/.workflow/tasks/<project>/design-gaps-<part>.md`, in English, its gap lines in the language of the answer (step 5):
+`~/.workflow/tasks/<project>/design-gaps-<part>.md`, in English, its gap lines in the language of the answer (step 5). In it and beside it:
 
 - a table, one row per screen, its states and both widths together; a modal is a screen. A screen that the spec, the code or a button of another frame leads to but nobody drew gets a row too. Columns: Data, Actions, Fields, Statuses, Size;
 - one list for each group of step 3 that sees many screens at once: Kit, Rich text, Whole site, Live product, Between frames;
+- the layer dump of every page you read, saved beside it as `design-gaps-<part>.<page id>.xml`: step 6 finds by it what was added;
 - every entity with a status (an order, a request, an event): its full list of statuses from the spec or the code, the roles that see it, the screens it shows on.
 
 ## 3. Walk
@@ -64,23 +65,23 @@ What is left gets a kind, the first that fits:
 
 | Kind | When | Who |
 |---|---|---|
-| **default** | a drawn pattern fits (the file's error modal, its loader, a neighbouring list's empty state), or the live product or the platform already behaves so. A dead end is never a default, even a live one: a tap that says nothing, an endless loader, a timer stuck at zero | nobody: you name the pattern with its link, and it is built so unless someone objects |
+| **default** | a drawn pattern fits (the file's error modal, its loader, a neighbouring list's empty state), or the live product or the platform already behaves so, its look is drawn, and no frame or spec line says otherwise. A dead end is never a default, even a live one: a locked control whose reason the screen does not show, an endless loader, a timer stuck at zero | nobody: you name the pattern with its link, and it is built so unless someone objects |
 | **texts** | only the wording is open: a placeholder such as "Error", dates, names, prices, the form of address that disagree | the manager, as one item with your variants |
 | **decide** | a wrong guess changes a screen, a flow or a rule: what happens, who sees it, where a button leads | the manager; a contradiction in the look alone, the designer |
 | **draw** | what happens is clear, and the look does not follow from anything drawn | the designer |
 
 Order **decide** and **draw** by the price of guessing wrong: a whole flow, then a state every user meets, then a rare one. A gap that exists only under one answer to a **decide** says so: "needed only if 1 is yes".
 
-Done when every gap has a path, a kind and a link to the layer it belongs to.
+Done when every gap stands in the file with its number, path, kind and a link to the layer it belongs to.
 
 ## 5. Answer
 
 To the user, in the card's language, without a card in theirs, numbered through:
 
-1. One line: how many screens (rows) were walked, how many gaps of each kind, and whether work can start: yes, yes except for the named screens, or no.
+1. One line: how many screens (rows) were walked, how many gaps of each kind, and whether work can start: yes, or yes except for the screens where a wrong guess on a **decide** or **draw** means building them again.
 2. **Decide**, then **draw**, in the order of step 4, a line each: [the screen](link to the layer) — when the user gets there — what is missing; for **decide**, also your proposal.
 3. **Texts**: one item, a line per text: where it disagrees → your variant.
-4. **Default**: the count, and up to five the user may object to: situation → pattern with its link. The rest are in the file.
+4. **Default**: the count, and up to five the user may object to: situation → pattern with its link. The ones that hang on a **decide** come first. The rest are in the file.
 5. The sources you did not have.
 
 Plain words, no layer names, no px. More than about 25 lines of **decide** and **draw**: the first 15 here, the rest in the file in the same words, with the count.
@@ -89,6 +90,12 @@ Then one question: post it to the designer and the manager? On «да» the comm
 
 ## 6. After the designer's round
 
-Asked to check what was added: read the file's new frames and the replies, and give every gap a state: drawn (its frame), answered (the reply), still open. New frames go through steps 3 and 4 themselves: a new modal brings its own error and its own phone width.
+Asked to check what was added:
 
-Done when no gap is without a state, and the user got the open ones.
+1. **What changed**: compare the saved dump with a fresh one by a script: new ids, inside old frames too, and changed names. Then look at the frames the gaps point to: a redrawn picture keeps its id. Read the replies and the new comments.
+2. **A state for every gap** of **decide**, **draw** and **texts**: drawn (its frame); answered (the reply); in part (what is left: the phone width, the date); waits for us (the reply asks something back); still open. A default changes only when a reply overturns it. A reply that disagrees with the frames: the later one holds, and the user hears of it.
+3. **New gaps**: what was added, frames and replies alike, goes through steps 3 and 4: a new modal brings its own error and its own phone width. The numbers go on from the last one.
+
+The answer: the counts by state, then what is open, in part or waits for us, and the new gaps, in the form of step 5, its question included. The fresh dump replaces the saved one.
+
+Done when no gap is without a state.
