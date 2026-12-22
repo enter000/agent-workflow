@@ -28,6 +28,12 @@ Done when every requirement has a status.
 
 Changes the task does not ask for: refactoring of neighbouring components, new props, fields, states, events, requests, dependencies. Each: `file:line` and one line on what was done.
 
+## 5. Bug fix
+
+Only when the task or a comment reports wrong existing behaviour; a QA review item about a defect counts. Each bug separately, by section 5 of `../review-backend/task.md`: the path to the error, the root and the structural cause, the verdict, the same cause elsewhere. On the frontend a patch is also a delay, an `!important`, a raised `z-index`, a forced re-render or a flag over the old state; the places that rely on the same decision are other components, pages, states and widths.
+
+Done when every bug has a verdict and every such place is marked checked or not.
+
 ## What to return
 
-The requirements with statuses, the extras, and a 🔴 finding for each requirement that belongs to these changes and is not done.
+The requirements with statuses, the extras, the verdict of each bug with its root and structural cause, and a 🔴 finding for each requirement that belongs to these changes and is not done.

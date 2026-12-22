@@ -142,6 +142,7 @@ In the card's "Language", else the user's. Findings by descending severity. With
 
 ## Task
 - requirements: done / partly / not in the branch, with file:line
+- bug "…": cause removed / patch (standing in for which design change) / can't tell, in one line
 - extra: …
 
 ## For the stack file   ← only without a stack file
