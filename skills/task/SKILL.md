@@ -57,7 +57,7 @@ Examples are written before code, for three kinds of requirement:
 - a refusal (over a limit, no right, a wrong status): a pair, the last case that passes and the first one refused, the refused one with the data that stays unchanged («остаток 20 $: возврат 20 $ → проходит; 21 $ → отказ, остаток прежний»);
 - behaviour the design does not draw: action → what the user sees («сам закрыл панель, ушёл со страницы, вернулся → панель закрыта»). Walk save and reopen, leaving and coming back, choices made in another order, an empty answer and an error of the backend, repeated clicks. At most seven lines, the ones whose wrong guess costs most. Layout by the mockup, texts, a bug with a clear reproduction and a refactoring have none.
 
-An example's source is the description, a comment, the design, the spec or the same behaviour already on the site; an example you filled in yourself is marked `guess`. Each example becomes a test where the project tests that code, else a scenario of `../pretest/SKILL.md`, step 3.
+An example's source is the description, a comment, the design, the spec or the same behaviour already on the site; an example you filled in yourself is marked `guess`. Each example becomes a test where the project tests that code, else a scenario of `../pretest/SKILL.md`, step 3; examples that the same breakage would fail share one test (step 6).
 
 ## 3. Target
 
@@ -122,6 +122,8 @@ Before every commit `git -C <folder> branch --show-current` is the task file's b
 Rewriting or deleting existing lines the task does not explain (a workaround, a constant, a check, an unusual order) starts from their reason: `git log -L <start>,<end>:<file>` gives the commits and their bodies; a squash or merge commit leads to its MR through the host file in `../../services/` (description, the branch's own commits, threads); the task id in the commit or MR gives the task, its comments and the Decisions of its own task file, where one exists. Done when Decisions has a line per such place: the reason found and what you did with it, or "no reason in commit, MR or task".
 
 A task of several items: each finished item gets the card's "Checks" (none: the project's linters and type check on the changed files), then its commit. An item that touches money, permissions, sign-in, personal data, data writes, a migration or an area of the card's "Risks" also gets a targeted review at once: the review of `../pretest/SKILL.md`, step 2, with that item's paths as the argument, findings fixed before the next item. The full review of the branch stays in step 7: it sees how the items fit together and checks the task as a whole.
+
+Tests: one per distinct breakage. Name the breakage before writing the test; a test whose breakage an earlier one already catches is not written, and further inputs of the same rule go into that test as rows. More than about ten new tests for one task: list the breakages and drop the tests that share one (user 22.12.2026, on 40 tests for a phone mask: «слишком много тестов пишешь»; six were enough). A refusal, a money limit and a found bug keep their own test.
 
 Slow runs (a test recording, a full suite, a build, a mutation check) go in this order: the code is written; its review starts at once, side by side with the first slow run; the review's fixes; then the runs only the final code needs (the mutation check, the last replay), once. A review started after them sends every finding back through them (once it went recording, mutation check, review, recording again: about 10 minutes lost).
 
