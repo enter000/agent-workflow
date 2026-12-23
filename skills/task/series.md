@@ -6,7 +6,7 @@ A series is a task whose items ship separately, each on its own branch and MR: t
 
 Starting a series is the user's word for all of it (user 23.12.2026): every item's branch, MR, merge into the target, comment and column, the next item, the next batch and, where the card has a "Release", each batch's release. The user is probably away, so where this file, `SKILL.md` or `../ship-task/SKILL.md` says to ask the user or to wait for them, the first line that fits applies:
 
-1. Only the user has it: an access, an action by hand, money, deleting or rewriting production data, closing or deleting someone else's work, a release of software installed on people's computers, what the card keeps for the user by name. The item becomes `blocked: <question>`, and the next one starts.
+1. Only the user has it: an access, an action by hand, money, deleting or rewriting production data, closing or deleting someone else's work, a release of software installed on people's computers, what the card keeps for the user by name. The item is put aside the way step 4 puts aside a paused one: branch pushed, draft MR, a note in its tracker task with what is needed from the user. Its status is `blocked: <question>`, and the next one starts. The missing answer is waited for, not worked around, and nothing of the item goes to the target or to production (user 23.12.2026).
 2. The rules, the card or the user's earlier words settle it, a merge and a release included: do it. A touched area of the card's "Risks" does not hold the merge, unless the card keeps that kind of change for the user (line 1): its review goes to the `reviewer` role, and the item's line names the area.
 3. It is a choice you have a recommendation for: take it and write it under `## Decided without the user` in the state file: the choice, the reason, how to undo it.
 4. It is a question to someone else: `SKILL.md`, step 5.
@@ -40,7 +40,7 @@ The hub writes no item's code itself, a small one included: its context has to l
 - work by `SKILL.md`, steps 3–8, and `../ship-task/SKILL.md` for this item alone: its own branch from `origin/<target>`, its own MR; ship-task steps 5–6 (tracker comment, column) only when the item is its own tracker task;
 - an item that is its own tracker task: its timer first, then its estimate field when it is empty, both as in step 2 of `SKILL.md`; for any other item the hub keeps the series task's timer running;
 - the items running beside it, with their files: leave those files alone, take a dev server port of your own; the target moved while you worked: take it in and run the check command again before the merge;
-- the section "Without the user" above, in full: the user has answered already, so its lines decide. A question under its line 1: stop before the step that needs it, finish what does not, and return the question;
+- the section "Without the user" above, in full: the user has answered already, so its lines decide. A question under its line 1: finish what does not need the answer, put the item aside as that line says, and return the question;
 - run the review and browser-check subagents the steps call for;
 - when a stage ends (tests on the old code, the code, a review, the browser check, the MR) 20 minutes or more after the start or your last message: one line by `SendMessage` to `main`: what is finished, what runs now, what is left;
 - return at most 12 lines: MR link and whether it is merged, what was done in three lines, new conventions for later items, decisions taken without the user, questions, Not verified.
