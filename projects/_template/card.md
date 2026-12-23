@@ -4,7 +4,7 @@
 
 - **Remote:** `<group/project from git remote get-url origin without .git; no remote: full path to the repository folder>`
 - **Services:** <files from services/: gitlab or github, figma…; the tracker: path to its local file, e.g. `~/.workflow/services/<tracker>.md`>
-- **Language:** <language of comments, MR descriptions and questions>
+- **Language:** <language of comments and questions>; commits, MR titles and descriptions in English
 
 ## Tracker
 

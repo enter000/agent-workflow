@@ -38,7 +38,7 @@ While it runs, the hub answers the user and passes each stage line on as one lin
 
 ## 3. Report
 
-The hub writes the report into the task file: the item's status, new conventions into Rules, questions into Questions. One line to the user: item, MR, merged or waiting, which item starts next and about how long it takes, the question if any. A word from the user ("стоп", "пропусти", "выноси иначе") goes into the item lines or Rules before the next item starts. Done when the task file matches the report and the user's last word.
+The hub writes the report into the task file: the item's status, new conventions into Rules, questions into Questions. One line to the user: item, MR, merged or waiting, which item starts next and about how long it takes, the question if any. A word from the user ("стоп", "пропусти", "выноси иначе") goes into the item lines or Rules before the next item starts. `python3 ../../projects/audit.py --mr <iid>` (GitLab), run by the hub: the report is the subagent's word, the audit reads the host, the tracker and the review transcripts. A step it finds missing goes back to the same subagent. Done when the task file matches the report and the user's last word, and the audit exits 0 or its finding is in the item's line with a reason.
 
 ## 4. Next
 
@@ -50,7 +50,7 @@ A stop from the user ("останавливаемся после следующ�
 
 ## 5. End
 
-Every item is `merged`, `paused`, `blocked` or `skipped`. A final stage line lists the items with their MRs, the reasons of the paused ones and open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
+Every item is `merged`, `paused`, `blocked` or `skipped`. `python3 ../../projects/audit.py --since <start of the series> --html ~/.workflow/log/<project>.html --open` opens the page where the user sees, per MR, what was done by the standard and what was not. A final stage line gives its count, names each MR that is not clean with the reason, and lists the items with their MRs, the reasons of the paused ones and open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
 
 ## Queue
 

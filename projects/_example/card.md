@@ -4,7 +4,7 @@
 
 - **Remote:** `acme/shop`
 - **Services:** gitlab, figma, chrome-devtools, browserstack; tracker: `~/.workflow/services/tracker.md`
-- **Language:** English for people (task comments, MR descriptions, questions); commits in English
+- **Language:** English for people (task comments, questions); commits, MR titles and descriptions in English
 
 ## Tracker
 
