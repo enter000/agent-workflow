@@ -2,6 +2,17 @@
 
 A series is a task whose items ship separately, each on its own branch and MR: the pages of a refactor, the blocks of a redesign, the stages of a feature. The session that runs it is the hub: it keeps the plan and the reports, and a fresh subagent does each item. What links the items (where shared code goes, naming, what an item leaves alone) lives in the task file, so every fresh subagent reads it and no compaction loses it.
 
+## Without the user
+
+Starting a series is the user's word for all of it (user 23.12.2026): every item's branch, MR, merge into the target, comment and column, the next item, the next batch and, where the card has a "Release", each batch's release. The user is probably away, so where this file, `SKILL.md` or `../ship-task/SKILL.md` says to ask the user or to wait for them, the first line that fits applies:
+
+1. Only the user has it: an access, an action by hand, money, deleting or rewriting production data, closing or deleting someone else's work, a release of software installed on people's computers, what the card keeps for the user by name. The item becomes `blocked: <question>`, and the next one starts.
+2. The rules, the card or the user's earlier words settle it, a merge and a release included: do it. A touched area of the card's "Risks" does not hold the merge, unless the card keeps that kind of change for the user (line 1): its review goes to the `reviewer` role, and the item's line names the area.
+3. It is a choice you have a recommendation for: take it and write it under `## Decided without the user` in the state file: the choice, the reason, how to undo it.
+4. It is a question to someone else: `SKILL.md`, step 5.
+
+The hub runs `python3 ../../hooks/series.py on <state file>` before the first item: from then on a turn that asks the user something, or ends with nothing running in the background, is sent back. It runs `series.py off` when nothing else can start, on the user's stop and at the end; the questions go to the user once, together, after that. A question or a remark from the user in the middle gets its answer while the work goes on; a stop is a stop only in so many words (step 4).
+
 ## 1. Plan
 
 The task file (step 2 of `SKILL.md`) gets two sections:
@@ -23,22 +34,22 @@ Done when N and the seconds are in the task file and the user got one line: how 
 
 ## 2. Item
 
-One `general-purpose` subagent per item, on the session's model, in the background; which and how many run at once is in "How many at once" above. Its brief, in English:
+The hub writes no item's code itself, a small one included: its context has to last the whole series. One `general-purpose` subagent per item, on the session's model, in the background; which and how many run at once is in "How many at once" above. Its brief, in English:
 
 - the task file's path, the item's line and the whole Rules section;
 - work by `SKILL.md`, steps 3–8, and `../ship-task/SKILL.md` for this item alone: its own branch from `origin/<target>`, its own MR; ship-task steps 5–6 (tracker comment, column) only when the item is its own tracker task;
 - an item that is its own tracker task: its timer first, then its estimate field when it is empty, both as in step 2 of `SKILL.md`; for any other item the hub keeps the series task's timer running;
 - the items running beside it, with their files: leave those files alone, take a dev server port of your own; the target moved while you worked: take it in and run the check command again before the merge;
-- a question only the user can answer: stop before the step that needs it, finish what does not, and return the question;
+- the section "Without the user" above, in full: the user has answered already, so its lines decide. A question under its line 1: stop before the step that needs it, finish what does not, and return the question;
 - run the review and browser-check subagents the steps call for;
 - when a stage ends (tests on the old code, the code, a review, the browser check, the MR) 20 minutes or more after the start or your last message: one line by `SendMessage` to `main`: what is finished, what runs now, what is left;
-- return at most 12 lines: MR link and whether it is merged, what was done in three lines, new conventions for later items, questions, Not verified.
+- return at most 12 lines: MR link and whether it is merged, what was done in three lines, new conventions for later items, decisions taken without the user, questions, Not verified.
 
 While it runs, the hub answers the user and passes each stage line on as one line: the item, the minutes it has run, the stage, and about how long is left, judged by the earlier items of the series. Without it the user sits through 40–70 silent minutes and has to ask (user 22.12.2026). Done when the report is back.
 
 ## 3. Report
 
-The hub writes the report into the task file: the item's status, new conventions into Rules, questions into Questions. One line to the user: item, MR, merged or waiting, which item starts next and about how long it takes, the question if any. A word from the user ("стоп", "пропусти", "выноси иначе") goes into the item lines or Rules before the next item starts. `python3 ../../projects/audit.py --mr <iid>` (GitLab), run by the hub: the report is the subagent's word, the audit reads the host, the tracker and the review transcripts. A step it finds missing goes back to the same subagent. Done when the task file matches the report and the user's last word, and the audit exits 0 or its finding is in the item's line with a reason.
+The hub writes the report into the task file: the item's status, new conventions into Rules, decisions into `## Decided without the user`, questions into Questions. One line to the user: item, MR, merged or waiting, which item starts next and about how long it takes. A word from the user ("стоп", "пропусти", "выноси иначе") goes into the item lines or Rules before the next item starts. `python3 ../../projects/audit.py --mr <iid>` (GitLab), run by the hub: the report is the subagent's word, the audit reads the host, the tracker and the review transcripts. A step it finds missing goes back to the same subagent. Done when the task file matches the report and the user's last word, and the audit exits 0 or its finding is in the item's line with a reason.
 
 ## 4. Next
 
@@ -50,7 +61,7 @@ A stop from the user ("останавливаемся после следующ�
 
 ## 5. End
 
-Every item is `merged`, `paused`, `blocked` or `skipped`. `python3 ../../projects/audit.py --since <start of the series> --html ~/.workflow/log/<project>.html --open` opens the page where the user sees, per MR, what was done by the standard and what was not. A final stage line gives its count, names each MR that is not clean with the reason, and lists the items with their MRs, the reasons of the paused ones and open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
+Every item is `merged`, `paused`, `blocked` or `skipped`. `python3 ../../projects/audit.py --since <start of the series> --html ~/.workflow/log/<project>.html --open` opens the page where the user sees, per MR, what was done by the standard and what was not. A final stage line gives its count, names each MR that is not clean with the reason, and lists the items with their MRs, the reasons of the paused ones, what was decided without the user and the open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
 
 ## Queue
 
@@ -67,9 +78,9 @@ A queue is a series of separate tracker tasks the user named once: by keys («о
 A batch goes the whole way before the next one is picked: to production where the card has a "Release", else to the stand. Tasks that stop on the stand pile up there until the user remembers to ask for a release (user 22.12.2026).
 
 1. **Pick.** Read the answers to the questions asked earlier, in the waiting column too (`SKILL.md`, step 5): an answer brings its task back. Then take up to ten open tasks from the top of the queue. Tasks about the same place or the same files make one item: one branch, one MR, a comment and a column for each task. A task that waits for another person's decision gets its question now (`SKILL.md`, step 5) and stays out until the answer. Done when every task looked at is in the batch or has its reason beside it.
-2. **Show.** One list to the user: per task, what people will see; who was asked and what; what stays out. With a "Release" in the card it ends with one question: take this batch to production once it is checked on the stand? The work starts at once, only the release needs the yes. The yes covers the release and the closing of the listed tasks. A separate yes is needed for a task added later that the user did not name, a migration that rewrites or drops data, and an item whose merge call is "would not merge".
+2. **Show.** One list to the user: per task, what people will see; who was asked and what; what stays out. The list informs and the work starts at once: the release came with the start of the queue. An item with a migration that rewrites or drops data becomes `blocked` before its merge into the target, or the next release would carry it to production.
 3. **Items**, by steps 2–4 above.
-4. **Release**, once every item is checked on the stand or out of the batch, by the card's "Release". `git log origin/<production branch>..origin/<target>` first: a commit from outside the batch is named to the user in the line that announces the release, and a fault seen on the stand is fixed or reverted. Nothing is merged into the target from that list until the release is proved. No yes yet: ask again, start the next batch, and the release takes both.
+4. **Release**, once every item is checked on the stand or out of the batch, by the card's "Release". `git log origin/<production branch>..origin/<target>` first: a commit from outside the batch is named to the user in the line that announces the release, and a fault seen on the stand is fixed or reverted. Nothing is merged into the target from that list until the release is proved.
 5. **Close.** Open each task's place on production, then its comment, time and column by the card. Report: what is on production, who was asked and who answered, what stayed out and why. Then pick the next batch.
 
 A fault that loses requests or data right now does not wait for its batch: on the user's word it is released alone.
