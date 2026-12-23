@@ -243,8 +243,11 @@ def load_mr(iid):
 
 def merged_since(since, author, target):
     stamp = since.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    found = api(f"projects/:id/merge_requests?state=merged&author_username={author}&target_branch={target}"
-                f"&updated_after={stamp}&per_page=100")
+    found, page_number = [], 0
+    while len(found) == 100 * page_number:
+        page_number += 1
+        found += api(f"projects/:id/merge_requests?state=merged&author_username={author}&target_branch={target}"
+                     f"&updated_after={stamp}&per_page=100&page={page_number}")
     return sorted(m["iid"] for m in found if moment(m["merged_at"]) >= since)
 
 

@@ -1,6 +1,6 @@
 ---
 name: recheck
-description: "The audit page of merged work, the checklist of how each task went: show it, or recheck by it, taking the MRs it flags, doing what each one missed, checking the result where it is deployed. Triggers: «покажи чек-лист», «покажи отчёт», «чек-лист по <номер задачи>»; «посмотри по отчёту», «перепроверь, что стоит посмотреть», «проверь, что делали ночью», MR numbers from the page with a request to look again."
+description: "The audit page of merged work, the checklist of how each task went: show it, or recheck by it, taking the MRs it flags, doing what each one missed, checking the result where it is deployed. Triggers: «покажи чек-лист», «покажи отчёт», «чек-лист по <номер задачи>», «сколько возвратов»; «посмотри по отчёту», «перепроверь, что стоит посмотреть», «проверь, что делали ночью», MR numbers from the page with a request to look again."
 ---
 
 Needs `../../projects/find-card.sh`, `../../projects/audit.py`, `../pretest/`, `../ship-task/`, `../finding/`, `../../agents/`; paths are relative to this skill's folder.
@@ -12,6 +12,7 @@ The code is merged, so a recheck reads and reports: a defect becomes a task, and
 The user asks to see the page or the checklist, not to look again: build it, open it, say in one line how many MRs are clean and what each other one lacks, and stop.
 
 - one task: its MR's number from `glab mr list --all --search <key>`, the MR into the card's target and not the release that lists the task, then `python3 ../../projects/audit.py --mr <iid> --html ~/.workflow/log/<project>-<key>.html --open`; several MRs: `--mr` for each;
+- how many returns («сколько возвратов»): `python3 ../../projects/returns.py --since <start>`, by default the last two weeks; the definition is in `../ship-task/SKILL.md`, step 9;
 - a night, a day, no period named: `--since <start>`, by default `--hours 16`, with `--html ~/.workflow/log/<project>.html --open`.
 
 ## 1. List

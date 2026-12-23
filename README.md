@@ -32,6 +32,8 @@ Three hooks come with the `workflow` plugin (they need `python3`):
 
 `projects/audit.py` (GitLab, run inside the repository) answers "was every merged MR done by the standard?" without asking the agent: the review from the review subagents' own transcripts (by the checklist or not, lines changed after it), the pipeline, the deployments to the stand and production, the tracker task through a script of yours, the task file. It prints what is missing and writes a page with `--html` (in Russian).
 
+`projects/returns.py` (GitLab) counts the merged MRs that brought a fault somebody found after the merge, QA or yourselves. The agent records each one when it ships the fix; git blame names the candidates.
+
 `evals/` holds situations with one right answer each: what the agent settles alone in a series, what it leaves to you, which phrase opens which skill. `claude plugin eval . --ablation none --allow-tools "Read(/$PWD/**)"` runs them in fresh sessions (they count against your plan) and names every rule the agent read differently; run it after changing the skills' texts.
 
 One command comes with it too, on the agent's PATH while the plugin is enabled (it needs `python3`):
