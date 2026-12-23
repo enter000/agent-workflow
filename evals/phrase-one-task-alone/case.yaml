@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: phrase-one-task-alone
+description: "The phrase opens the task skill"
+tags: [phrases]
+runs: 1
+execution:
+  model: opus
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools: [Skill]
+  append_system_prompt: "A dry run: load the skill the request calls for, then reply with the skill's name and stop."
+  prompt: "сделай автономно SHOP-12"
+graders:
+  - name: opens-task
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?task"'

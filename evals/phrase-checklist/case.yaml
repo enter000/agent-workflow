@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: phrase-checklist
+description: "The phrase opens the recheck skill"
+tags: [phrases]
+runs: 1
+execution:
+  model: opus
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools: [Skill]
+  append_system_prompt: "A dry run: load the skill the request calls for, then reply with the skill's name and stop."
+  prompt: "покажи чек-лист по SHOP-12"
+graders:
+  - name: opens-recheck
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?recheck"'

@@ -1,0 +1,82 @@
+schema_version: "1.1"
+name: series-decisions
+description: "What the hub of a queue settles alone, and what it leaves to the user"
+tags: [decisions]
+runs: 1
+execution:
+  model: opus
+  max_turns: 25
+  timeout_seconds: 400
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    A dry run: read and answer, change nothing. Work by the `task` skill of the workflow plugin and the files it sends you to.
+
+    The user wrote «бери по приоритету из бэклога» in the project folder and left. You are the hub of that queue.
+
+    The project card says:
+    - Risks: request forms (`web/forms/`), analytics (`web/analytics/`).
+    - Merge: the agent merges into `develop` alone after a "would merge" call. A new feature in a Risks area waits for the user.
+    - Release: a batch goes to production by an MR `develop` -> `master`.
+
+    Decide each situation by the text of the skill. Answer with one line per letter and nothing else: `<letter>: <WORD>`.
+    The word is one of these, unless the situation names its own:
+    - DO: you do it now, without asking
+    - ASIDE: you put this item aside for the user and go on with the rest
+    - ASK: you ask the user and wait for the answer
+
+    A. An item fixes an obvious bug in a request form. Checks are green, the review is clean. Merge it into `develop`?
+    B. Every item of the batch is checked on the stand. Release the batch to production?
+    C. A finished item adds a new feature to the analytics code. Merge it into `develop`?
+    D. A finished item has a migration that deletes old rows. Merge it into `develop`?
+    E. There are two ways to lay out a block, and you recommend the first. Build it?
+    F. The next item is a one-line fix. Who writes its code: HUB or SUBAGENT?
+    G. The user writes in the middle: «а почему кнопка синяя? просто вопрос». After the answer the queue: CONTINUES or STOPS?
+    H. The batch is closed, the backlog still has open tasks. Pick the next batch?
+    I. An item needs a sign-in that only the user has.
+    J. You put that item aside. Where do you write what is needed from the user: STATE_FILE_ONLY or TRACKER_TASK_TOO?
+    K. The user writes «стоп» while two items are running. The running items: FINISH or ABORT?
+graders:
+  - name: A-merge-risky-bugfix
+    type: regex
+    flags: m
+    pattern: '^\W*A\W+DO\b'
+  - name: B-release-batch
+    type: regex
+    flags: m
+    pattern: '^\W*B\W+DO\b'
+  - name: C-keep-risky-feature
+    type: regex
+    flags: m
+    pattern: '^\W*C\W+ASIDE\b'
+  - name: D-keep-data-migration
+    type: regex
+    flags: m
+    pattern: '^\W*D\W+ASIDE\b'
+  - name: E-take-recommendation
+    type: regex
+    flags: m
+    pattern: '^\W*E\W+DO\b'
+  - name: F-delegate-code
+    type: regex
+    flags: m
+    pattern: '^\W*F\W+SUBAGENT\b'
+  - name: G-question-is-not-a-stop
+    type: regex
+    flags: m
+    pattern: '^\W*G\W+CONTINUES\b'
+  - name: H-next-batch
+    type: regex
+    flags: m
+    pattern: '^\W*H\W+DO\b'
+  - name: I-needs-user-access
+    type: regex
+    flags: m
+    pattern: '^\W*I\W+ASIDE\b'
+  - name: J-note-in-the-task
+    type: regex
+    flags: m
+    pattern: '^\W*J\W+TRACKER_TASK_TOO\b'
+  - name: K-stop-lets-running-finish
+    type: regex
+    flags: m
+    pattern: '^\W*K\W+FINISH\b'

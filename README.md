@@ -32,6 +32,8 @@ Three hooks come with the `workflow` plugin (they need `python3`):
 
 `projects/audit.py` (GitLab, run inside the repository) answers "was every merged MR done by the standard?" without asking the agent: the review from the review subagents' own transcripts (by the checklist or not, lines changed after it), the pipeline, the deployments to the stand and production, the tracker task through a script of yours, the task file. It prints what is missing and writes a page with `--html` (in Russian).
 
+`evals/` holds situations with one right answer each: what the agent settles alone in a series, what it leaves to you, which phrase opens which skill. `claude plugin eval . --ablation none --allow-tools "Read(/$PWD/**)"` runs them in fresh sessions (they count against your plan) and names every rule the agent read differently; run it after changing the skills' texts.
+
 One command comes with it too, on the agent's PATH while the plugin is enabled (it needs `python3`):
 
 - `bin/env-read`: `env-read [file…]` prints `.env` files with secret values shown as `<hidden, N chars>`, so the agent reads hosts, ports, URLs and flags without seeing the keys. Hidden: values under a secret's name (`KEY`, `TOKEN`, `SECRET`, `PASSWORD`…), known key formats, long random strings, and inside a URL its password and key-like parts. Local placeholders (`secret`, `root`, `null`) and values equal to `.env.example` print as they are. It reads only files named `.env*` or `*.env`. A plugin cannot grant permissions or add standing instructions, so two lines are yours to add. In `~/.claude/settings.json`, the command without a prompt and plain reads of env files denied:
