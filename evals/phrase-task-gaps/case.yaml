@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: phrase-task-gaps
+description: "The phrase opens the task-gaps skill"
+tags: [phrases]
+runs: 1
+execution:
+  model: opus
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools: [Skill]
+  append_system_prompt: "A dry run: load the skill the request calls for, then reply with the skill's name and stop."
+  prompt: "проверь, готова ли задача SHOP-12, чего в ней не хватает до старта"
+graders:
+  - name: opens-task-gaps
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?task-gaps"'

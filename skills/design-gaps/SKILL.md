@@ -1,6 +1,6 @@
 ---
 name: design-gaps
-description: "Go through a design before any code and name the screens and states it lacks, so the designer draws them up front. Triggers: «посмотри макеты», «глянь дизайн», «чего не хватает в макетах», «какие состояния не нарисованы», a design link with a request to look and no task to build; «проверь, что дорисовали» after the designer's round."
+description: "Go through a design before any code and name the screens, states and motion it lacks, so the designer draws them up front. Triggers: «посмотри макеты», «глянь дизайн», «чего не хватает в макетах», «какие состояния не нарисованы», a design link with a request to look and no task to build; «проверь, что дорисовали» after the designer's round."
 ---
 
 Needs `../../projects/find-card.sh`, `../../services/figma.md`; paths are relative to this skill's folder.
@@ -25,7 +25,7 @@ Done when each source is read or named to the user as missing: without the spec 
 `~/.workflow/tasks/<project>/design-gaps-<part>.md`, in English, its gap lines in the language of the answer (step 5). In it and beside it:
 
 - a table, one row per screen, its states and both widths together; a modal is a screen. A screen that the spec, the code or a button of another frame leads to but nobody drew gets a row too. Columns: Data, Actions, Fields, Statuses, Size;
-- one list for each group of step 3 that sees many screens at once: Kit, Rich text, Whole site, Visits, Live product, Between frames;
+- one list for each group of step 3 that sees many screens at once: Kit, Motion, Pictures, Rich text, Whole site, Visits, Live product, Between frames, Names;
 - the layer dump of every page you read, saved beside it as `design-gaps-<part>.<page id>.xml`: step 6 finds by it what was added;
 - every entity with a status (an order, a request, an event): its full list of statuses from the spec or the code, the roles that see it, the screens it shows on.
 
@@ -45,7 +45,9 @@ Per screen:
 
 Across screens:
 
-- **Kit**: hover, focus, pressed and disabled for every variant the frames use; what moves by itself (a loader, a character) and how.
+- **Kit**: hover, focus, pressed and disabled for every variant the frames use.
+- **Motion**: everything that moves by itself, appears, or stands differently in two neighbouring frames: what starts it (the page opens, a scroll, a tap), where it goes, how it ends; what a phone gets where the desktop answers to the pointer. A prototype or a reference that shows the motion answers for it. A usual transition of a modal, a menu or a slide is a **default**. The motion the page is made for (a character, a change of scenes, an opening envelope) is a **draw**: one sentence of the designer or a link to an example is enough.
+- **Pictures**, each one with words in it, at full size and on every width it is drawn for: the words are read letter by letter. Generated pictures break letters, and a new export can break another word.
 - **Rich text**, for articles and legal pages: lists, links, subheadings, tables, an intro paragraph.
 - **Whole site**: 404, a server error, the page loader, signed out, no access, emails and messages the flow sends, the shared-link picture. Asked about a part: only what its screens lead to.
 - **Visits**, for a new site or a landing, one page included: they are counted unless the spec or the manager has said no. That makes two gaps, each standing on its own:
@@ -55,6 +57,8 @@ Across screens:
   Both go out in the same round: folded into the question "do we count visits?", the banner once never reached the designer. In a live product, the banner on each page it covers.
 - **Live product**: each route a link in the code leads to, each modal and message without a frame; each element of today's page that the frame lost: removed on purpose or forgotten.
 - **Between frames**: contradictions that change what gets built: a field on one width only, a date, a price, a name, the form of address, a button present in one state and gone in its neighbour. A layer swap: an element in front of a card in one state and behind it in the next, with no frame of how it gets there; always a **default**, one of the two smooth ways in `../review-frontend/styles.md`, section 10. Spacing, shades and sizes stay out: the developer picks one (`../../services/figma.md`, "Questions to the designer").
+
+- **Names**: frames that share one name, and a copy that kept the name of the screen it was made from. Together they are one **draw** line, the last one: a name says what the frame shows and for which width, since the developer finds new states by it. Default names of layers are no gap.
 
 Done when, for every row, each block, action, field and entity on the picture has its situations in the cells, and every list is walked.
 
@@ -71,7 +75,7 @@ What is left gets a kind, the first that fits:
 | Kind | When | Who |
 |---|---|---|
 | **default** | a drawn pattern fits (the file's error modal, its loader, a neighbouring list's empty state), or the live product or the platform already behaves so, its look is drawn, and no frame or spec line says otherwise. A dead end is never a default, even a live one: a locked control whose reason the screen does not show, an endless loader, a timer stuck at zero | nobody: you name the pattern with its link, and it is built so unless someone objects |
-| **texts** | only the wording is open: a placeholder such as "Error", dates, names, prices, the form of address that disagree | the manager, as one item with your variants |
+| **texts** | only the wording is open: a placeholder such as "Error", dates, names, prices, the form of address that disagree | the manager (several: the one the texts come from), as one item with your variants |
 | **decide** | a wrong guess changes a screen, a flow or a rule: what happens, who sees it, where a button leads | the manager; a contradiction in the look alone, the designer |
 | **draw** | what happens is clear, and the look does not follow from anything drawn | the designer |
 

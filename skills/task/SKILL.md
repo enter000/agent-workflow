@@ -3,7 +3,7 @@ name: task
 description: Take a task into work or resume one, from a tracker link or number, a GitLab issue, or plain requirements text; run a series of its items, side by side where files and the computer allow, each on its own branch and MR («веди по плану», «дальше по списку»), or a queue of tracker tasks named once, in batches up to production («очередь на сегодня», «следующая пачка»); one task without stops for the user («сделай автономно»).
 ---
 
-Needs `../../projects/*.sh`, `../../services/`, `../pretest/`, `../ship-task/`, `../issue/`, `../review-frontend/`, `../review-backend/`; paths are relative to this skill's folder.
+Needs `../../projects/*.sh`, `../../services/`, `../task-gaps/`, `../pretest/`, `../ship-task/`, `../issue/`, `../review-frontend/`, `../review-backend/`; paths are relative to this skill's folder.
 
 Carry the task from the link to the end; a link, a number or an issue is enough, no command words. After step 8 go straight on to `../ship-task/SKILL.md`, which ends at the open MR: the merge goes by the card's "Merge": by the agent after a "would merge" call where the card allows it, else on the user's word or by the reviewer. Stop after step 8 only when the user asked just to take or look at the task. Only what step 5 allows stops you. A series (items shipped separately, each on its own branch and MR): run it as the hub per [`series.md`](series.md). Several tracker tasks named at once to be done one after another: a queue, `series.md`, "Queue". One task given with «автономно» («сделай автономно <номер>»): the user is away, and `series.md`, "Without the user" with its "One task", replaces every stop for the user below.
 
@@ -50,6 +50,8 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 ```
 
 Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design", and the team chat when the card's "Services" name one (`../../services/pachca.md`, "Reading for a task"). Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
+
+A new page, landing, section, form or campaign goes through `../task-gaps/SKILL.md` first: what the task still owes, and who is asked. Its file already there: only its step 6.
 
 The estimate, before any code: an `estimate` skill, where there is one, works out the hours, and the stage line names them. The tracker file's "Estimate" says whether an empty field gets them now, on a resumed task too, or stays empty until the task is finished; an estimate already there stays (user 23.12.2026). Done when the stage line names the hours and a read-back shows the field as that file wants it.
 
