@@ -17,7 +17,7 @@ def at(minute):
 def mr(**changes):
     return {"iid": 7, "branch": "feature/Shop-7_cart", "keys": ["Shop-7"], "commits": [("a" * 40, at(10))],
             "created": at(10), "merged": at(40), "lines": 200, "sides": {"frontend": 0, "backend": 200},
-            "head": "a" * 40, "base": "b" * 40, "files": [], **changes}
+            "head": "a" * 40, "commit": "c" * 40, "base": "b" * 40, "files": [], **changes}
 
 
 def review(**changes):
@@ -37,8 +37,14 @@ class Review(unittest.TestCase):
         self.assertEqual(level(mr(lines=60)), audit.NOTE)
         self.assertEqual(level(mr(lines=61)), audit.BAD)
 
-    def test_review_finished_after_the_merge_fails(self):
-        self.assertEqual(level(mr(), review(end=at(41))), audit.BAD)
+    def test_review_after_the_merge_closes_the_gap_only_by_the_checklist_and_stays_visible(self):
+        late = review(start=at(50), end=at(55))
+        self.assertEqual(level(mr(), review(start=at(50), end=at(55), checklists=set())), audit.BAD)
+        self.assertEqual(level(mr(), late), audit.NOTE)
+        self.assertIn("до слияния: не было", audit.judge_review(mr(), [late], "develop")[1])
+
+    def test_later_review_that_only_names_the_task_does_not_close_the_gap(self):
+        self.assertEqual(level(mr(), review(brief="Release with Shop-7", start=at(50), end=at(55))), audit.BAD)
 
     def test_review_without_the_checklist_is_flagged(self):
         self.assertEqual(level(mr(), review(checklists=set())), audit.WARN)

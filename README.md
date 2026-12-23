@@ -18,6 +18,7 @@ Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with th
 | `review-backend` | Backend review of a branch before an MR: data, database, access, structure, the backend ↔ frontend contract, tests; stack mechanics in `stacks/` (Laravel, Node.js). |
 | `issue` | Works through GitLab issues filed by QA or another team: confirms each point on the stand, decides whose fix it is, labels and replies, fixes ours. |
 | `evidence` | Collects evidence before telling another team that a problem is on their side. |
+| `recheck` | Goes back over work already merged: takes the audit's page, does what each flagged MR missed (the review, the check of the result, the task file) and rebuilds the page. |
 | `finding` | Files a bug or an improvement noticed outside the current task as a tracker task, without asking first, and reports it after. |
 
 Trigger phrases are in English and Russian, the author's working language; a request in another language is matched by meaning.

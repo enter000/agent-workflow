@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""usage: audit.py [--since 2026-12-22T21:00 | --hours 16] [--mr N]... [--html FILE] [--open]   (inside the repository, GitLab)
+"""usage: audit.py [--since 2026-12-22T21:00 | --hours 16 | --again] [--mr N]... [--html FILE] [--open]   (inside the repository, GitLab)
 
 Was each merged MR done by the standard? Every column comes from a source of its own, never from the agent's report:
 review   the transcripts review subagents leave in ~/.claude/projects (which MR, by the checklist or not, lines added after)
@@ -9,7 +9,8 @@ task     ~/.workflow/services/task-state.py KEY..., when it exists: a JSON list 
 file     the task file ~/.workflow/tasks/<project>/<key>.md: exists, "Not verified" is empty
 
 An open MR given with --mr is checked for what a merge needs: review and CI.
-Prints a line per MR and exits 1 when something is missing; --html also writes the page for the user.
+Prints a line per MR and exits 1 when something is missing; --html also writes the page for the user, and --again
+repeats the range of the page already there. A review after the merge closes the gap and stays visible as a late one.
 Test: python3 test_audit.py.
 """
 import argparse
@@ -89,14 +90,15 @@ def reviews_since(since):
 
 def reviews_of(mr, reviews):
     first_commit = min((at for _, at in mr["commits"]), default=mr["created"])
-    named = [mr["branch"].split("_")[0] + "_", *(sha[:8] for sha, _ in mr["commits"])]
+    named = [mr["branch"].split("_")[0] + "_", mr["commit"][:8], *(sha[:8] for sha, _ in mr["commits"])]
 
     def about(review):
         text = review["brief"] + review["report"]
         by_key = any(re.search(re.escape(key) + r"(?!\d)", review["brief"]) for key in mr["keys"])
-        return any(mark in text for mark in named) or (by_key and review["end"] >= first_commit)
+        before_merge = not mr["merged"] or review["start"] <= mr["merged"]
+        return any(mark in text for mark in named) or (by_key and before_merge and review["end"] >= first_commit)
 
-    return [r for r in reviews if about(r) and (not mr["merged"] or r["start"] <= mr["merged"])]
+    return [r for r in reviews if about(r)]
 
 
 def git(*args):
@@ -123,10 +125,22 @@ def changed_since(mr, reviews, target):
 
 def judge_review(mr, reviews, target):
     mine = reviews_of(mr, reviews)
-    finished = [r for r in mine if not mr["merged"] or r["end"] <= mr["merged"]]
-    if mine and not finished:
-        return BAD, "ревью закончилось после слияния"
-    if not mine:
+    level, text = judge_before_merge(mr, [r for r in mine if not mr["merged"] or r["end"] <= mr["merged"]], target)
+    later = [r for r in mine if mr["merged"] and r["end"] > mr["merged"]]
+    checklists = set().union(*(r["checklists"] for r in later))
+    if level in (OK, NOTE) or not checklists or unseen(mr, checklists):
+        return level, text
+    sides = ", ".join(SIDES[side] for side in sorted(checklists))
+    return NOTE, f"перепроверено {max(r['end'] for r in later).astimezone():%d.%m %H:%M}, {sides}; до слияния: {text}"
+
+
+def unseen(mr, checklists):
+    return [f"{SIDES[side]} не смотрели: {lines} строк" for side, lines in mr["sides"].items()
+            if side not in checklists and lines > SMALL]
+
+
+def judge_before_merge(mr, finished, target):
+    if not finished:
         if mr["lines"] <= SMALL:
             return NOTE, f"маленькая правка, {mr['lines']} строк: отдельное ревью не положено"
         return BAD, f"не было, {mr['lines']} строк"
@@ -134,10 +148,8 @@ def judge_review(mr, reviews, target):
     checklists = set().union(*(r["checklists"] for r in finished))
     if not checklists:
         return WARN, f"было{times}, но без чек-листа"
-    uncovered = [f"{SIDES[side]} не смотрели: {lines} строк" for side, lines in mr["sides"].items()
-                 if side not in checklists and lines > SMALL]
-    if uncovered:
-        return WARN, "; ".join(uncovered)
+    if unseen(mr, checklists):
+        return WARN, "; ".join(unseen(mr, checklists))
     late = changed_since(mr, finished, target)
     done = f"по чек-листу{times}: " + ", ".join(SIDES[side] for side in sorted(checklists))
     if late is None:
@@ -278,7 +290,7 @@ def page(project, since, rows):
     head = "".join(f"<th>{title}</th>" for _, title in COLUMNS)
     template = Path(__file__).with_name("audit.html").read_text(encoding="utf-8")
     fields = {"project": html.escape(project), "since": since.astimezone().strftime("%d.%m %H:%M"),
-              "now": datetime.datetime.now().strftime("%d.%m %H:%M"), "mrs": len(rows), "tasks": tasks,
+              "since_iso": since.isoformat(), "now": datetime.datetime.now().strftime("%d.%m %H:%M"), "mrs": len(rows), "tasks": tasks,
               "ok": counts[OK], "warn": counts[WARN], "bad": counts[BAD], "head": head, "rows": "\n".join(body)}
     return re.sub(r"\{\{(\w+)\}\}", lambda m: str(fields[m.group(1)]), template)
 
@@ -287,12 +299,15 @@ def main():
     options = argparse.ArgumentParser(usage=__doc__)
     options.add_argument("--since")
     options.add_argument("--hours", type=float, default=16)
+    options.add_argument("--again", action="store_true")
     options.add_argument("--mr", type=int, action="append")
     options.add_argument("--target", default="develop")
     options.add_argument("--html", type=Path)
     options.add_argument("--open", action="store_true")
     args = options.parse_args()
     since = moment(args.since) if args.since else datetime.datetime.now().astimezone() - datetime.timedelta(hours=args.hours)
+    if args.again:
+        since = moment(re.search(r'data-since="([^"]+)"', args.html.read_text(encoding="utf-8")).group(1))
     git("fetch", "-q", "origin")
     with ThreadPoolExecutor(8) as pool:
         project = pool.submit(api, "projects/:id")

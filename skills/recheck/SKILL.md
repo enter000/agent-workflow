@@ -1,0 +1,46 @@
+---
+name: recheck
+description: "Recheck work already merged, by the audit page: take the MRs it flags, do what each one missed, check the result where it is deployed, rebuild the page. Triggers: «посмотри по отчёту», «перепроверь, что стоит посмотреть», «проверь, что делали ночью», MR numbers from the page with a request to look again."
+---
+
+Needs `../../projects/find-card.sh`, `../../projects/audit.py`, `../pretest/`, `../ship-task/`, `../finding/`, `../../agents/`; paths are relative to this skill's folder.
+
+The code is merged, so a recheck reads and reports: a defect becomes a task, and its fix waits for the user's word. Work through the whole list in one go; what only the user has goes into the report.
+
+## 1. List
+
+`../../projects/find-card.sh` from the project folder gives the card; `<project>` is its folder's name. Then, from the repository:
+
+`python3 ../../projects/audit.py --again --html ~/.workflow/log/<project>.html`
+
+`--again` repeats the period of the page the user is looking at. No page yet, or the user names another period: `--since <start>` in its place. A host the audit cannot read (it knows GitLab): take the merged MRs of that period from the host file and judge review, pipeline and task by hand.
+
+The list is the MRs the user named, else every line with `✗` or `!`. Done when each MR of the list stands in one line to the user with what the audit found.
+
+## 2. Recheck
+
+Each MR of the list gets both.
+
+**What it missed**, by the audit's words:
+
+| Finding | Do |
+|---|---|
+| no review, a review without the checklist, a side nobody looked at | one review subagent, its role by the `reviewer` description in `../../agents/reviewer.md`, its brief per `../pretest/SKILL.md`, step 2. The brief names the branch, the merge commit and its diff, `git diff <merge commit>^1 <merge commit>`: by these the audit finds the review |
+| lines changed after the review | the same, for those lines and the callers of what they touch; the brief gives the reviewed commit and the merged one |
+| no task file | write it per `../task/SKILL.md`, step 2, from the task, the MR with its commits, and the series' state file: requirements, decisions with their source, Not verified |
+| the task's comment, column or estimate | `../ship-task/SKILL.md`, steps 5–6; the card's estimate rule |
+| pipeline, stand, production | the host file's "Pipeline" and "Deployed": the job, the cause, whether a later deploy brought the commit |
+
+Subagents for different MRs start in one message; small MRs (up to 60 lines each) of the same side share one.
+
+**What it promised.** Each requirement of its task, and each edge of the change the review names, is opened where it is deployed: production when it is there, else the stand, per `../pretest/SKILL.md`, step 5. Production is read only: forms, logins and anything that writes are checked on the stand or locally.
+
+Done when every finding of the audit has a result, and every requirement has "works", "broken" or the reason it could not be seen.
+
+## 3. Defects
+
+A review's finding is confirmed in the code or on the page before it counts. Confirmed: `../finding/SKILL.md`, linked to the task that brought it. It hurts people on production right now (lost requests, a page that does not open): the user hears it at once, with the way back (revert or fix) and your recommendation, before the rest of the list is finished.
+
+## 4. Page
+
+The command of step 1 again, with `--open`. Then the report: how many were flagged and how many are clean now; one line per MR, what was missing → what the recheck showed; the defects with their tasks; what is left and why. Done when every MR of the list is clean on the page or its reason is in the report.
