@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: "Reviews a branch, or one slice of it, before an MR. Takes a big or risky change: more than about 200 changed lines of code, or it touches how data is counted or stored, security, masking or privacy, access and roles, money, migrations, or code installed on people's computers. Any other change, and a re-review of a few small fixes, goes to `verifier`; a small change, as `pretest` defines it, gets no review subagent."
+description: "Reviews a branch, or one slice of it, before an MR. Takes a big or risky change: more than about 200 changed lines of code, or it touches how data is counted or stored, security, masking or privacy, access and roles, money, migrations, or code installed on people's computers; in work without the user (`task` skill, `series.md`) also any area of the card's Risks. Any other change, and a re-review of a few small fixes, goes to `verifier`; a small change, as `pretest` defines it, gets no review subagent."
 model: opus
 effort: high
 tools: Read, Grep, Glob, Bash, LSP, ToolSearch, Write, Agent, SendMessage, TaskStop

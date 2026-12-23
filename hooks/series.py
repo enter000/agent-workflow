@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Keeps a series going while the user is away.
+"""Keeps a series, or one task given with «автономно», going while the user is away.
 
-series.py on <state file>   this session runs a series from now on
-series.py off               the series is over, or only the user can move it on
-series.py                   the Stop hook: while the series is on, a turn that asks the user something, or that ends with
+series.py on <state file>   this session works without the user from now on
+series.py off               the work is over, or only the user can move it on
+series.py                   the Stop hook: while the mark is on, a turn that asks the user something, or that ends with
                             nothing running in the background, is sent back
 The mark is ~/.workflow/series/<session id>; it holds the state file's path. A loop is cut by Claude Code itself: after
 eight blocks in a row without a tool call it ends the turn.
@@ -18,10 +18,10 @@ from pathlib import Path
 MARKS = Path.home() / ".workflow" / "series"
 NOT_A_QUESTION = re.compile(r"```.*?```|`[^`\n]*`|«[^»\n]*»|\"[^\"\n]*\"|https?://\S+", re.S)
 RULES = (
-    "The user is away and has already said yes to the whole series (`task` skill, series.md, \"Without the user\"). "
+    "The user is away and has already said yes to the whole of this work (`task` skill, series.md, \"Without the user\"). "
     "Do now, in this same turn: what the rules, the card or the user's earlier words settle, do it; a choice you have a "
     "recommendation for, take it and write it under \"Decided without the user\" in {state}; what only the user has, "
-    "mark that item `blocked: <question>` there. Then start the next item. Nothing in the series can go on without the "
+    "mark that item `blocked: <question>` there. Then go on: the next step, or the next item. Nothing can go on without the "
     "user, or it is finished: run `python3 {script} off`, then report, and only then ask."
 )
 
@@ -35,9 +35,9 @@ def reason_to_go_on(hook, state):
     asked = question(hook.get("last_assistant_message"))
     rules = RULES.format(state=state, script=Path(__file__).resolve())
     if asked:
-        return f"A series is running, and this reply asks the user: «{asked}». {rules}"
+        return f"You are working without the user, and this reply asks the user: «{asked}». {rules}"
     if hook.get("background_tasks") == []:
-        return f"A series is running, but the turn ends with nothing running in the background, so the series stands still. {rules}"
+        return f"You are working without the user, but the turn ends with nothing running in the background, so the work stands still. {rules}"
     return None
 
 

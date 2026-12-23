@@ -7,11 +7,20 @@ A series is a task whose items ship separately, each on its own branch and MR: t
 Starting a series is the user's word for all of it (user 23.12.2026): every item's branch, MR, merge into the target, comment and column, the next item, the next batch and, where the card has a "Release", each batch's release. The user is probably away, so where this file, `SKILL.md` or `../ship-task/SKILL.md` says to ask the user or to wait for them, the first line that fits applies:
 
 1. Only the user has it: an access, an action by hand, money, deleting or rewriting production data, closing or deleting someone else's work, a release of software installed on people's computers, what the card keeps for the user by name. The item is put aside the way step 4 puts aside a paused one: branch pushed, draft MR, a note in its tracker task with what is needed from the user. Its status is `blocked: <question>`, and the next one starts. The missing answer is waited for, not worked around, and nothing of the item goes to the target or to production (user 23.12.2026).
-2. The rules, the card or the user's earlier words settle it, a merge and a release included: do it. A touched area of the card's "Risks" does not hold the merge, unless the card keeps that kind of change for the user (line 1): its review goes to the `reviewer` role, and the item's line names the area.
-3. It is a choice you have a recommendation for: take it and write it under `## Decided without the user` in the state file: the choice, the reason, how to undo it.
+2. The rules, the card or the user's earlier words settle it, a merge and a release included: do it. A touched area of the card's "Risks" does not hold the merge, unless the card keeps that kind of change for the user (line 1): its review goes by `../../agents/reviewer.md`, and the item's line names the area.
+3. It is a choice you have a recommendation for: take it and write it under `## Decided without the user` in the state file, not under Decisions: the choice, the reason, how to undo it.
 4. It is a question to someone else: `SKILL.md`, step 5.
 
 The hub runs `python3 ../../hooks/series.py on <state file>` before the first item: from then on a turn that asks the user something, or ends with nothing running in the background, is sent back. It runs `series.py off` when nothing else can start, on the user's stop and at the end; the questions go to the user once, together, after that. A question or a remark from the user in the middle gets its answer while the work goes on; a stop is a stop only in so many words (step 4).
+
+### One task
+
+«Сделай автономно <task>» is the same word for one task (user 23.12.2026), up to the target and the stand: production waits for the user's own word. The session does the task itself by `SKILL.md`, and the four lines above decide wherever it would ask:
+
+- the state file is the task file: `series.py on <task file>` as soon as step 2 of `SKILL.md` has written it;
+- a behaviour example marked `guess` is line 3, or line 1 where the card keeps such a choice for the user: by line 3 build your recommendation and replace the mark with `decided <date>`;
+- line 1 puts the task aside, with everything done that does not need the answer;
+- `series.py off` once `../ship-task/SKILL.md` has nothing left to do without the user (the comment, the column and the timer included), or the task is put aside. Then its page, `python3 ../../projects/audit.py --mr <iid> --html ~/.workflow/log/<project>-<key>.html --open` (GitLab), and the report, with the list from `## Decided without the user` and the question if there is one.
 
 ## 1. Plan
 

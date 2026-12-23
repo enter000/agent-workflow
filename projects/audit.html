@@ -23,7 +23,7 @@ td.ok, td.note, td.none { color: var(--quiet); }
 td.warn, td.bad { font-weight: 500; }
 </style>
 <h1>{{project}}</h1>
-<p>Слито с {{since}}, проверено {{now}}. Данные из GitLab, трекера и протоколов ревью, а не из отчётов агента.</p>
+<p>{{range}}, проверено {{now}}. Данные из GitLab, трекера и протоколов ревью, а не из отчётов агента.</p>
 <div class="sum">
   <div><b>{{mrs}}</b>MR, задач: {{tasks}}</div>
   <div class="ok"><b>{{ok}}</b>по стандарту</div>

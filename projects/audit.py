@@ -278,7 +278,7 @@ def worst(checks):
     return next((level for level in (BAD, WARN) if level in levels), OK)
 
 
-def page(project, since, rows):
+def page(project, since, rows, chosen=False):
     counts = {level: sum(worst(checks) == level for _, checks in rows) for level in (OK, WARN, BAD)}
     tasks = len({key for mr, _ in rows for key in mr["keys"]})
     body = []
@@ -290,7 +290,7 @@ def page(project, since, rows):
                     f'<span>{html.escape(mr["title"])}</span></th>{cells}</tr>')
     head = "".join(f"<th>{title}</th>" for _, title in COLUMNS)
     template = Path(__file__).with_name("audit.html").read_text(encoding="utf-8")
-    fields = {"project": html.escape(project), "since": since.astimezone().strftime("%d.%m %H:%M"),
+    fields = {"project": html.escape(project), "range": "Выбранные MR" if chosen else f"Слито с {since.astimezone():%d.%m %H:%M}",
               "since_iso": since.isoformat(), "now": datetime.datetime.now().strftime("%d.%m %H:%M"), "mrs": len(rows), "tasks": tasks,
               "ok": counts[OK], "warn": counts[WARN], "bad": counts[BAD], "head": head, "rows": "\n".join(body)}
     return re.sub(r"\{\{(\w+)\}\}", lambda m: str(fields[m.group(1)]), template)
@@ -324,7 +324,7 @@ def main():
         print(f"{SIGN[worst(checks)]} !{mr['iid']} {mr['title'][:80]}" + "".join(f"\n    {p}" for p in problems))
     if args.html:
         args.html.parent.mkdir(parents=True, exist_ok=True)
-        args.html.write_text(page(project.result()["path_with_namespace"], since, rows), encoding="utf-8")
+        args.html.write_text(page(project.result()["path_with_namespace"], since, rows, bool(args.mr)), encoding="utf-8")
         print(args.html)
         if args.open:
             webbrowser.open(args.html.as_uri())
