@@ -25,7 +25,7 @@ Done when each source is read or named to the user as missing: without the spec 
 `~/.workflow/tasks/<project>/design-gaps-<part>.md`, in English, its gap lines in the language of the answer (step 5). In it and beside it:
 
 - a table, one row per screen, its states and both widths together; a modal is a screen. A screen that the spec, the code or a button of another frame leads to but nobody drew gets a row too. Columns: Data, Actions, Fields, Statuses, Size;
-- one list for each group of step 3 that sees many screens at once: Kit, Rich text, Whole site, Live product, Between frames;
+- one list for each group of step 3 that sees many screens at once: Kit, Rich text, Whole site, Visits, Live product, Between frames;
 - the layer dump of every page you read, saved beside it as `design-gaps-<part>.<page id>.xml`: step 6 finds by it what was added;
 - every entity with a status (an order, a request, an event): its full list of statuses from the spec or the code, the roles that see it, the screens it shows on.
 
@@ -47,7 +47,12 @@ Across screens:
 
 - **Kit**: hover, focus, pressed and disabled for every variant the frames use; what moves by itself (a loader, a character) and how.
 - **Rich text**, for articles and legal pages: lists, links, subheadings, tables, an intro paragraph.
-- **Whole site**: 404, a server error, the page loader, signed out, no access, the cookie banner on each page it covers, emails and messages the flow sends, the shared-link picture. Asked about a part: only what its screens lead to.
+- **Whole site**: 404, a server error, the page loader, signed out, no access, emails and messages the flow sends, the shared-link picture. Asked about a part: only what its screens lead to.
+- **Visits**, for a new site or a landing, one page included: they are counted unless the spec or the manager has said no. That makes two gaps, each standing on its own:
+  - the cookie banner: first visit on both widths, what it covers, agreed, refused. **Default** when the live product's banner suits the page's look, else **draw**;
+  - the counter: **decide**, the manager says who creates it and gives its code.
+
+  Both go out in the same round: folded into the question "do we count visits?", the banner once never reached the designer. In a live product, the banner on each page it covers.
 - **Live product**: each route a link in the code leads to, each modal and message without a frame; each element of today's page that the frame lost: removed on purpose or forgotten.
 - **Between frames**: contradictions that change what gets built: a field on one width only, a date, a price, a name, the form of address, a button present in one state and gone in its neighbour. Spacing, shades and sizes stay out: the developer picks one (`../../services/figma.md`, "Questions to the designer").
 
