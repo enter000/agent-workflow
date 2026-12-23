@@ -17,7 +17,7 @@ def at(minute):
 def mr(**changes):
     return {"iid": 7, "branch": "feature/Shop-7_cart", "keys": ["Shop-7"], "commits": [("a" * 40, at(10))],
             "created": at(10), "merged": at(40), "lines": 200, "sides": {"frontend": 0, "backend": 200},
-            "head": "a" * 40, "commit": "c" * 40, "base": "b" * 40, "files": [], **changes}
+            "head": "a" * 40, "commit": "c" * 40, "base": "b" * 40, "files": [], "anyway": None, **changes}
 
 
 def review(**changes):

@@ -6,6 +6,7 @@ review   the transcripts review subagents leave in ~/.claude/projects (which MR,
 CI       the last pipeline of the MR
 stand, production   the host's deployments: a successful one that contains the merge commit
 task     ~/.workflow/services/task-state.py KEY..., when it exists: a JSON list of {key, title, url, column, estimate, comments: [{at, text}]}
+anyway   merge_gate.py: why a merge went through with something missing; shown beside the review
 file     the task file ~/.workflow/tasks/<project>/<key>.md: exists, "Not verified" is empty
 
 An open MR given with --mr is checked for what a merge needs: review and CI.
@@ -30,6 +31,7 @@ HOME = Path.home()
 TRANSCRIPTS = HOME / ".claude" / "projects"
 TASKS = HOME / ".workflow" / "tasks"
 TASK_STATE = HOME / ".workflow" / "services" / "task-state.py"
+ANYWAY = HOME / ".workflow" / "log" / "merge-anyway.jsonl"
 SMALL = 60
 KEY = re.compile(r"\b[A-Z][A-Za-z]*\d*-\d+\b")
 NOT_COUNTED = re.compile(r"\.(md|lock|snap|har|svg|png|jpe?g|webp|mp4)$|(^|/)(package-lock\.json|dist|build|__snapshots__)(/|$)")
@@ -237,18 +239,27 @@ def load_mr(iid):
         "sides": {side: sum(changed_lines(d) for d in counted if ending.search(d["new_path"]) and not TEST_FILE.search(d["new_path"]))
                   for side, ending in SIDE_FILES.items()},
         "tests": sum(bool(TEST_FILE.search(d["new_path"])) for d in diffs),
-        "pipeline": (mr.get("head_pipeline") or {}).get("status"),
+        "pipeline": (mr.get("head_pipeline") or {}).get("status"), "anyway": let_through(mr["web_url"]),
     }
 
 
-def merged_since(since, author, target):
+def merged_requests(since, author, target):
     stamp = since.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     found, page_number = [], 0
     while len(found) == 100 * page_number:
         page_number += 1
         found += api(f"projects/:id/merge_requests?state=merged&author_username={author}&target_branch={target}"
                      f"&updated_after={stamp}&per_page=100&page={page_number}")
-    return sorted(m["iid"] for m in found if moment(m["merged_at"]) >= since)
+    return [m for m in found if moment(m["merged_at"]) >= since]
+
+
+def merged_since(since, author, target):
+    return sorted(m["iid"] for m in merged_requests(since, author, target))
+
+
+def let_through(url):
+    rows = [json.loads(line) for line in ANYWAY.read_text(encoding="utf-8").splitlines()] if ANYWAY.exists() else []
+    return next((row["reason"] for row in reversed(rows) if row["url"] == url), None)
 
 
 def deployed(target):
@@ -270,6 +281,9 @@ def task_states(keys):
 
 def judge(mr, reviews, tasks, stand, production, target):
     checks = {"review": judge_review(mr, reviews, target), "ci": judge_ci(mr), "tests": judge_tests(mr), "file": judge_file(mr)}
+    if mr["anyway"]:
+        level, text = checks["review"]
+        checks["review"] = level, f"{text}; влито с пометкой: {mr['anyway']}"
     if mr["merged"]:
         checks |= {"stand": judge_deploy(mr, stand, BAD), "production": judge_deploy(mr, production, NOTE),
                    "task": judge_task(mr, tasks)}
@@ -299,6 +313,16 @@ def page(project, since, rows, chosen=False):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: str(fields[m.group(1)]), template)
 
 
+def judged(iids, since, target):
+    with ThreadPoolExecutor(8) as pool:
+        mrs = list(pool.map(load_mr, iids))
+        oldest = min([since, *(at for mr in mrs for _, at in mr["commits"])])
+        reviews, places = pool.submit(reviews_since, oldest), pool.submit(deployed, target)
+        tasks = pool.submit(task_states, sorted({key for mr in mrs for key in mr["keys"]}))
+        stand, production = places.result()
+        return list(zip(mrs, pool.map(lambda mr: judge(mr, reviews.result(), tasks.result(), stand, production, target), mrs)))
+
+
 def main():
     options = argparse.ArgumentParser(usage=__doc__)
     options.add_argument("--since")
@@ -313,21 +337,13 @@ def main():
     if args.again:
         since = moment(re.search(r'data-since="([^"]+)"', args.html.read_text(encoding="utf-8")).group(1))
     git("fetch", "-q", "origin")
-    with ThreadPoolExecutor(8) as pool:
-        project = pool.submit(api, "projects/:id")
-        iids = args.mr or merged_since(since, api("user")["username"], args.target)
-        mrs = list(pool.map(load_mr, iids))
-        oldest = min([since, *(at for mr in mrs for _, at in mr["commits"])])
-        reviews, places = pool.submit(reviews_since, oldest), pool.submit(deployed, args.target)
-        tasks = pool.submit(task_states, sorted({key for mr in mrs for key in mr["keys"]}))
-        stand, production = places.result()
-        rows = list(zip(mrs, pool.map(lambda mr: judge(mr, reviews.result(), tasks.result(), stand, production, args.target), mrs)))
+    rows = judged(args.mr or merged_since(since, api("user")["username"], args.target), since, args.target)
     for mr, checks in rows:
         problems = [f"{name}: {text}" for name, (level, text) in checks.items() if level in (BAD, WARN)]
         print(f"{SIGN[worst(checks)]} !{mr['iid']} {mr['title'][:80]}" + "".join(f"\n    {p}" for p in problems))
     if args.html:
         args.html.parent.mkdir(parents=True, exist_ok=True)
-        args.html.write_text(page(project.result()["path_with_namespace"], since, rows, bool(args.mr)), encoding="utf-8")
+        args.html.write_text(page(api("projects/:id")["path_with_namespace"], since, rows, bool(args.mr)), encoding="utf-8")
         print(args.html)
         if args.open:
             webbrowser.open(args.html.as_uri())
