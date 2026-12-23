@@ -23,6 +23,7 @@ Which file is the main one, which to link to and what to read it with: the card'
 ## Questions to the designer
 
 - Only when the design stays unclear after reading all of it (every frame, the kit, the designer's notes) and the spec: no frame for a state, unclear behaviour, missing content. A minor mismatch inside the design (a shade, spacing, desktop against mobile, one field against its neighbours) is no question: pick a variant, build it, and name it among the decisions of the shipping comment as «нашёл различие, взял X».
+- The mockup is kept up to date in what a screen consists of: a block, a link, a state or a modal that came after it from someone else (legal, the manager, the client), or a changed order, goes to the designer as a request to add it to the frames, at both widths, even when it can be built from what is drawn. A reworded text alone goes to nobody: it changes in the build. The build does not wait: make it from the drawn patterns, then match it to the new frames.
 - A comment pinned next to the element in question, the designer @-mentioned, no greeting, straight to the point; pages named by route (`/vacancies/:id`), not by title.
 
 ## Comments
