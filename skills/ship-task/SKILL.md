@@ -47,7 +47,7 @@ Content and mentions: the card's "Comment"; markup: the tracker file. One to thr
 
 Who checks is decided before the comment of step 5, by what the merged diff changes for people (the classes of `../finding/SKILL.md`, step 2, "Check"; a class written in the task beforehand was a forecast):
 
-- **proof**, and that proof ran green on the merged code: the task gets the card's no-QA label beside the labels it has, goes to the column after QA, and the comment names the proof («без QA, внешне ничего не меняется: …»). The label shows on the board, without opening the task, that nobody has to test it (user 23.12.2026);
+- **proof**, and that proof ran green on the merged code: the task gets the card's no-QA label beside the labels it has, goes to the column after QA, and the comment names the proof («без QA, внешне ничего не меняется: …»). The label shows on the board, without opening the task, that nobody has to test it (user 23.12.2026). Nothing of it reaches production either (a guide, a skill, tests, CI): there is nothing to release, so after the comment and the label the task is completed instead of moved, per the tracker file (user 23.12.2026);
 - **QA**, **checklist**, a doubt between classes, a proof that did not run, a return from QA, or a card without a no-QA label: the QA column, without the label.
 
 The column's id: the card's "Columns". The task's estimate field is still empty: fill it first, per the tracker file's "Estimate". A column or status that completes the task: the task's time is sent first, per the tracker file.
