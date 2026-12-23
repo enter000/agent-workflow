@@ -90,13 +90,14 @@ def reviews_since(since):
 
 def reviews_of(mr, reviews):
     first_commit = min((at for _, at in mr["commits"]), default=mr["created"])
-    named = [mr["branch"].split("_")[0] + "_", mr["commit"][:8], *(sha[:8] for sha, _ in mr["commits"])]
+    branch, commits = mr["branch"].split("_")[0] + "_", [sha[:8] for sha, _ in mr["commits"]]
 
     def about(review):
         text = review["brief"] + review["report"]
+        if mr["merged"] and review["start"] > mr["merged"]:
+            return branch in review["brief"]
         by_key = any(re.search(re.escape(key) + r"(?!\d)", review["brief"]) for key in mr["keys"])
-        before_merge = not mr["merged"] or review["start"] <= mr["merged"]
-        return any(mark in text for mark in named) or (by_key and before_merge and review["end"] >= first_commit)
+        return any(mark in text for mark in (branch, *commits)) or (by_key and review["end"] >= first_commit)
 
     return [r for r in reviews if about(r)]
 

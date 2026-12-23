@@ -43,8 +43,9 @@ class Review(unittest.TestCase):
         self.assertEqual(level(mr(), late), audit.NOTE)
         self.assertIn("до слияния: не было", audit.judge_review(mr(), [late], "develop")[1])
 
-    def test_later_review_that_only_names_the_task_does_not_close_the_gap(self):
-        self.assertEqual(level(mr(), review(brief="Release with Shop-7", start=at(50), end=at(55))), audit.BAD)
+    def test_later_review_that_does_not_name_the_branch_does_not_close_the_gap(self):
+        for brief in ("Release with Shop-7", "Review feature/Shop-9_menu, base cccccccc"):
+            self.assertEqual(level(mr(), review(brief=brief, start=at(50), end=at(55))), audit.BAD)
 
     def test_review_without_the_checklist_is_flagged(self):
         self.assertEqual(level(mr(), review(checklists=set())), audit.WARN)

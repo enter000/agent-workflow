@@ -25,7 +25,7 @@ Each MR of the list gets both.
 
 | Finding | Do |
 |---|---|
-| no review, a review without the checklist, a side nobody looked at | one review subagent, its role by the `reviewer` description in `../../agents/reviewer.md`, its brief per `../pretest/SKILL.md`, step 2. The brief names the branch, the merge commit and its diff, `git diff <merge commit>^1 <merge commit>`: by these the audit finds the review |
+| no review, a review without the checklist, a side nobody looked at | one review subagent, its role by the `reviewer` description in `../../agents/reviewer.md`, its brief per `../pretest/SKILL.md`, step 2. The brief names the branch, the merge commit and its diff, `git diff <merge commit>^1 <merge commit>`; the audit finds the review by the branch's name |
 | lines changed after the review | the same, for those lines and the callers of what they touch; the brief gives the reviewed commit and the merged one |
 | no task file | write it per `../task/SKILL.md`, step 2, from the task, the MR with its commits, and the series' state file: requirements, decisions with their source, Not verified |
 | the task's comment, column or estimate | `../ship-task/SKILL.md`, steps 5–6; the card's estimate rule |
