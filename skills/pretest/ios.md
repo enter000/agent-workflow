@@ -7,11 +7,15 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 xcrun simctl list devices available            # closest width to the frame
 xcrun simctl boot "iPhone 13 mini"             # 375px; "iPhone 13" 390, "iPhone 13 Pro Max" 428
 xcrun simctl bootstatus booted -b
+for d in $(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}'); do   # silent: every boot sets the volume back to 60
+  plutil -replace sim_volume -integer 0 ~/Library/Developer/CoreSimulator/Devices/$d/data/var/run/simulatoraudio/audiosettings.plist
+done
 xcrun simctl openurl booted "http://localhost:<port>/<route>#<id>"
 xcrun simctl io booted screenshot <file>.png   # the whole phone screen at 3x
 xcrun simctl shutdown booted                   # at the end of step 3
 ```
 
+- The simulator plays through the Mac's speakers with no window to mute: set its volume to 0 right after every boot, before the first page. `muted` and `volume` of the page stay as they are, so a sound button can still be checked.
 - The simulator's Safari opens the Mac's `localhost` as is.
 - A block below the first screen: a `#id` anchor in the URL.
 - One simulator serves all sessions: `openurl` and the shot back to back. `boot` on a running one fails mentioning `Booted`; carry on.
