@@ -45,7 +45,12 @@ Content and mentions: the card's "Comment"; markup: the tracker file. One to thr
 
 ## 6. Column
 
-Per the card's "Columns". The task's estimate field is still empty: fill it first, per the tracker file's "Estimate". A column or status that completes the task: the task's time is sent first, per the tracker file.
+Who checks is decided before the comment of step 5, by what the merged diff changes for people (the classes of `../finding/SKILL.md`, step 2, "Check"; a class written in the task beforehand was a forecast):
+
+- **proof**, and that proof ran green on the merged code: the task gets the card's no-QA label beside the labels it has, goes to the column after QA, and the comment names the proof («без QA, внешне ничего не меняется: …»). The label shows on the board, without opening the task, that nobody has to test it (user 23.12.2026);
+- **QA**, **checklist**, a doubt between classes, a proof that did not run, a return from QA, or a card without a no-QA label: the QA column, without the label.
+
+The column's id: the card's "Columns". The task's estimate field is still empty: fill it first, per the tracker file's "Estimate". A column or status that completes the task: the task's time is sent first, per the tracker file.
 
 ## 7. Answer
 
@@ -63,11 +68,11 @@ The task is on the stand when the stand runs the merge commit or a later commit 
 
 Check once right away. Not there yet: one background shell command does the waiting (Bash with `run_in_background`, started from the main folder: a process inside the worktree keeps it from the sweep). It checks every 5 minutes (user 16.12.2026: with 30 minutes the task sat in Hold long after the deploy) and exits on a result: on the stand; a failed deploy since the merge that it was not told about; 24 hours since the merge. A failed request waits for the next check.
 
-- On the stand: `../pretest/SKILL.md`, step 5, then steps 5–6: the comment carries the deploy's link (job or log), the column is To test. No login to the stand: stage in the task file "deploying, stand not checked: <reason>", that line to the user, and stop.
+- On the stand: `../pretest/SKILL.md`, step 5, then steps 5–6: the comment carries the deploy's link (job or log), the column is the one step 6 gives. No login to the stand: stage in the task file "deploying, stand not checked: <reason>", that line to the user, and stop.
 - A failed deploy: PushNotification with its link, then the command again, told about that deploy.
 - 24 hours: PushNotification; the task stays where step 8 put it, stage in the task file "deploying, none in 24 h", that line to the user.
 
-While it waits, the answer says where the task waits for the deploy (Hold, or the column step 8 left it in) and that the check runs only while this session is open; a new session resumes from stage "deploying". Done when the stand is checked, the comment is posted and the task is in To test; stage in the task file: "merged".
+While it waits, the answer says where the task waits for the deploy (Hold, or the column step 8 left it in) and that the check runs only while this session is open; a new session resumes from stage "deploying". Done when the stand is checked, the comment is posted and the task is in the column of step 6; stage in the task file: "merged".
 
 ## 10. Timer
 

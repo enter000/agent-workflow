@@ -56,7 +56,7 @@ Check command: <one command that runs every check below and exits 0 only when th
 
 ## Columns
 
-<column ids and when each applies; Hold, if the board has one: where a merged task waits for the deploy; the waiting column (Feedback), if the board has one: where a task waits for someone's answer>
+<column ids and when each applies; the no-QA label and the column after QA, for a task where nothing changes for people; Hold, if the board has one: where a merged task waits for the deploy; the waiting column (Feedback), if the board has one: where a task waits for someone's answer>
 
 ## Issues
 
