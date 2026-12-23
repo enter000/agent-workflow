@@ -13,7 +13,7 @@ Skip what is done: commit exists, branch pushed, MR open, comment posted after t
 
 The work is already in the target (task file: no branch needed): skip steps 1–4, stage in the task file: "shipped"; the comment links the MRs that did it.
 
-Text for people is in the card's language; the MR's title and description are in English in every project.
+Text for people is in the card's language. MR titles are in English in every project. The MR description is in the language the card's "Language" names for it; not named there: English on GitHub, the language of text for people on any other host.
 
 ## 1. Readiness
 

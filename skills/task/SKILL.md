@@ -9,7 +9,7 @@ Carry the task from the link to the end; a link, a number or an issue is enough,
 
 At each stage the user gets one line: what is done and what comes next (taken, branch X from Y; built, checking; MR !N open; merged). A subagent working in the background: one line when it starts, what it does and what it brings back.
 
-Text for people (questions, comments) is in the card's language; without a card, in the user's. MR titles and descriptions are in English in every project.
+Text for people (questions, comments) is in the card's language; without a card, in the user's. MR titles are in English in every project. The MR description is in the language the card's "Language" names for it; not named there: English on GitHub, the language of text for people on any other host.
 
 ## 1. Project
 
