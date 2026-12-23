@@ -23,7 +23,7 @@ Write the answers into "Findings". No card: create `~/.workflow/projects/<name>/
 
 Done when the card has "Findings".
 
-## 2. Class and priority
+## 2. Class, priority and check
 
 Bug or improvement per the card; prefix and labels from it.
 
@@ -35,7 +35,15 @@ Priority by the harm on production today: the backlog is worked from the top, an
 
 Between two levels take the lower. Levels above high are the user's. Data or requests being lost right now: one line to the user at once, before the task is filed.
 
-Done when the prefix, the labels and the priority are chosen, and the priority has its reason: who meets it and where.
+Check, by what the fix changes for people. QA cannot walk through every task at an agent's pace, so their time goes where a person has to look (user 23.12.2026):
+
+- **proof**: nothing changes for people (refactoring, tests, CI). The task names what will prove it: the test, the comparison before and after, the run;
+- **QA**: the look or the behaviour changes. The task names the page and the two to four things to see there; the pictures before and after join it at shipping;
+- **checklist**: applications and other data people send, personal data, money, sign-in, analytics, refactoring included. QA checks it, together with the related tasks, by one checklist for all of them; the task names its line in it: the action and the expected result.
+
+Between two take the later one.
+
+Done when the prefix, the labels, the priority and the check are chosen, and the priority has its reason: who meets it and where.
 
 ## 3. Duplicate
 
@@ -56,9 +64,9 @@ Done when every item has an answer or "not relevant".
 
 ## 5. Draft
 
-Title: `<prefix> <route or block>: <what is wrong>`. Description: 1–3 paragraphs in the card's language and the user's voice — where and what, the cause, what the fix affects: facts with numbers, why it hurts, a solution offered as an option ("one option is …"); no hour estimates, no directives, no unexplained links. Each technical term keeps its exact name (header, middleware, route) and gets plain words beside it for a teammate outside the topic: what is checked, by what, and where ("network check" becomes "network check: only internal network addresses get in, checked in the Laravel code"). The draft goes through the humanizer per the global rules.
+Title: `<prefix> <route or block>: <what is wrong>`. Description: 1–3 paragraphs in the card's language and the user's voice — where and what, the cause, what the fix affects: facts with numbers, why it hurts, a solution offered as an option ("one option is …"), and as the last line how the fix will be checked, from step 2; no hour estimates, no directives, no unexplained links. Each technical term keeps its exact name (header, middleware, route) and gets plain words beside it for a teammate outside the topic: what is checked, by what, and where ("network check" becomes "network check: only internal network addresses get in, checked in the Laravel code"). The draft goes through the humanizer per the global rules.
 
-Done when the text is final and every technical term in it says what it checks and where. Nobody is asked before filing: the worst case is a bug that does not reproduce, and a missed one costs more (user, 15.12.2026: «лучше завести, чем не завести»).
+Done when the text is final, its last line names the check, and every technical term in it says what it checks and where. Nobody is asked before filing: the worst case is a bug that does not reproduce, and a missed one costs more (user, 15.12.2026: «лучше завести, чем не завести»).
 
 ## 6. Create
 
