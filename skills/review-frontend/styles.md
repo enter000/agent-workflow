@@ -68,4 +68,7 @@ A project with several themes: text or background as a constant where the neighb
 
 - Animate `transform` and `opacity`. `top`, `left`, `width`, `height` or `filter: blur()` animated on a large or moving layer — 🟡: the page jerks on phones. A loading bar or a pulsing dot does not shift the layout.
 - `will-change` only on what moves now.
+- **Layer swap**: an element passes from in front of its neighbour to behind it, or back (a carousel's picture over the card in the centre and under it at the side). `z-index`, `visibility` and the DOM order have no in-between values, so a swap made while the two overlap cuts the element off, or pops it out, in one frame — 🟡; a delay to the middle of the move (`z-index 0s 0.3s`) only picks the frame. Two ways are smooth:
+  - the path takes the element clear of the neighbour's edge (a lift by a separate `translate` animation on top of the move), the swap falls there, the element comes back;
+  - no room to get clear, or the way there covers a text: a copy stays behind the neighbour at full opacity, and the one in front fades in or out over it.
 - Motion tied to scroll or the cursor is off under `prefers-reduced-motion: reduce`, and the content then stays in place and readable.

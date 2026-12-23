@@ -54,7 +54,7 @@ Across screens:
 
   Both go out in the same round: folded into the question "do we count visits?", the banner once never reached the designer. In a live product, the banner on each page it covers.
 - **Live product**: each route a link in the code leads to, each modal and message without a frame; each element of today's page that the frame lost: removed on purpose or forgotten.
-- **Between frames**: contradictions that change what gets built: a field on one width only, a date, a price, a name, the form of address, a button present in one state and gone in its neighbour. Spacing, shades and sizes stay out: the developer picks one (`../../services/figma.md`, "Questions to the designer").
+- **Between frames**: contradictions that change what gets built: a field on one width only, a date, a price, a name, the form of address, a button present in one state and gone in its neighbour. A layer swap: an element in front of a card in one state and behind it in the next, with no frame of how it gets there; always a **default**, one of the two smooth ways in `../review-frontend/styles.md`, section 10. Spacing, shades and sizes stay out: the developer picks one (`../../services/figma.md`, "Questions to the designer").
 
 Done when, for every row, each block, action, field and entity on the picture has its situations in the cells, and every list is walked.
 
