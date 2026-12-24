@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "task-handoff",
+  "version": "1.0.0",
+  "description": "Write up any task for the person who will do it, and check a mockup before it goes to development.",
+  "repository": "https://github.com/enter000/agent-workflow",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Task handoff",
+        "shortDescription": "Write up tasks and check mockups",
+        "category": "Productivity",
+        "defaultPrompt": ["Оформи задачу", "Проверь макет"]
+      }
+    }
+  }
+}
