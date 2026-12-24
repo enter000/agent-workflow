@@ -22,7 +22,7 @@ Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with th
 | `recheck` | Shows the audit's page for a night or for one task, and goes back over work already merged: takes the audit's page, does what each flagged MR missed (the review, the check of the result, the task file) and rebuilds the page. |
 | `finding` | Files a bug or an improvement noticed outside the current task as a tracker task, without asking first, and reports it after. |
 
-[`prompts/`](prompts) holds two instructions for people who work in a chat (ChatGPT, Kimi, DeepSeek) and install nothing, in Russian: [`manager.md`](prompts/manager.md) turns a few words and a link into a written-up task with questions, [`designer.md`](prompts/designer.md) checks a mockup before it goes to development. Send the chat a link to the raw file and the task after it.
+[`prompts/`](prompts) holds two instructions for people who work in a chat (ChatGPT, Kimi, DeepSeek) and install nothing; they answer in the language of the person: [`manager.md`](prompts/manager.md) turns a few words and a link into a written-up task with questions, [`designer.md`](prompts/designer.md) checks a mockup before it goes to development. Send the chat a link to the raw file and the task after it.
 
 Trigger phrases are in English and Russian, the author's working language; a request in another language is matched by meaning.
 
