@@ -44,7 +44,31 @@ class Pace(unittest.TestCase):
         out = subprocess.run(["python3", pace.__file__, "--session", "s"], capture_output=True, text=True,
                              env={**os.environ, "PACE_PROJECTS": str(home)}).stdout
         self.assertIn("Finished leads: 1, usual 30 min", out)
-        self.assertIn("min: Item 2", out)
+        self.assertIn("min): Item 2", out)
+
+
+class Progress(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp())
+        self.now = datetime.now().astimezone()
+
+    def lead(self, name, *calls, last_seen=0):
+        moments = [self.now - timedelta(minutes=40), *[self.now - timedelta(minutes=last_seen)] * len(calls)]
+        rows = [{"type": "user", "message": {"content": "brief"}}]
+        rows += [{"type": "assistant", "message": {"content": [{"type": "tool_use", **call}]}} for call in calls]
+        rows = [{"timestamp": moment.isoformat(), **row} for moment, row in zip(moments, rows)]
+        (self.folder / f"{name}.jsonl").write_text("\n".join(map(json.dumps, rows)))
+        (self.folder / f"{name}.meta.json").write_text(json.dumps({"agentType": "general-purpose", "description": name}))
+        return pace.lead(self.folder / f"{name}.meta.json")
+
+    def test_a_running_lead_comes_with_its_last_three_actions(self):
+        calls = [{"name": "Bash", "input": {"description": f"step {number}"}} for number in range(5)]
+        line = pace.progress(self.lead("Item 1", *calls, {"name": "create_task", "input": {"description": "a new task"}}), self.now)
+        self.assertEqual("Running 40 min: Item 1. Last actions: step 2; step 3; step 4", line)
+
+    def test_a_long_silence_is_named(self):
+        line = pace.progress(self.lead("Item 1", {"name": "Bash", "input": {"description": "build"}}, last_seen=20), self.now)
+        self.assertIn("(silent for 20 min)", line)
 
 
 if __name__ == "__main__":

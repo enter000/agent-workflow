@@ -67,6 +67,8 @@ One `general-purpose` subagent per item, the lead, on the session's model, in th
 - the items running beside it, with their files;
 - what the user said about this item that no file holds.
 
+The call's `description` is what the user reads in the list of running agents: the item's number and what changes for people, in the user's language, up to 80 characters («PROJ-12: новая шапка и форма заявки на последнем экране»).
+
 An item of several pages or blocks, or a lead that was compacted before its code was finished, goes to two leads in turn: the first writes the code (steps 1–6 of `SKILL.md`) and leaves everything the second needs in the item's file, a fresh one checks and ships it.
 
 ### Lead
@@ -75,10 +77,11 @@ An item of several pages or blocks, or a lead that was compacted before its code
 - Your record is the item's task file; without a tracker task of its own, `~/.workflow/tasks/<project>/<series id>-<item>.md`. Everything the user or a later agent may ask about goes there: decisions, questions, checks, Not verified.
 - Leave the files of the items running beside you alone and take a dev server port of your own. The target moved while you worked: take it in and run the check command again before the merge.
 - Start the helpers the steps call for, at most three at a time; another lead is never one of them.
-- A stage that ends (tests on the old code, the code, a review, the browser check, the MR) 20 minutes or more after the start or your last message: one line by `SendMessage` to `main`: what is finished, what runs now, what is left.
+- The `description` of every Bash and Agent call is in the user's language and says what it does for the item («Проверяю форму в Safari»): the list of running agents shows the last one under your name.
+- Keep stages in your item's file. `SendMessage` to `main` before your report only when another item waits for what you have just merged: each message wakes the hub and stays in its context.
 - Return three lines: the MR link and whether it is merged; the question for the user, or none; the convention later items must follow, or none.
 
-While it runs, the hub answers the user and passes each stage line on as one line: the item, the minutes it has run, the stage, and about how long is left, by `pace.py` (above, "Deadline"): running minutes and how long the earlier leads took. Without it the user sits through 40–70 silent minutes and has to ask (user 22.12.2026). Done when the three lines are back.
+While it runs, the hub waits for the report and answers the user. The user follows the leads in the list of running agents (`hooks/agent-rows.tsx`): the task, its minutes, the last command. An agent that makes no tool call for 15 minutes gets its row marked, and the hub one message with what to do about it; until then nothing about a running lead enters the hub's context (user 25.12.2026: stage messages from three leads woke it four times in half an hour). Asked how it goes: `pace.py` (above, "Deadline") gives each lead's minutes, last commands and silence, and the earlier leads' times for what is left. Done when the three lines are back.
 
 ## 3. Report
 

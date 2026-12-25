@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How long the leads of this series really take, and how big an item still fits before a deadline.
 
-pace.py                               finished leads (usual and longest), running leads with their minutes
+pace.py                               finished leads (usual and longest), running leads with their minutes and last actions
 pace.py --until 11:00 [--release 40]  also the hours counted back from the deadline and the biggest estimate that still fits
 A lead is a general-purpose subagent the hub started; its time runs from its brief to its first report.
 Test: python3 test_pace.py.
@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import statistics
+from collections import deque
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -19,15 +20,27 @@ MERGE_BEFORE_RELEASE = 15
 SPARE = 1.5
 SMALLEST_ITEM = 10
 SHORTEST_LEAD = 5
+LAST_ACTIONS = 3
+SAY_WHAT_THEY_DO = ("Bash", "Agent")
+SILENCE_WORTH_SAYING = 15
 
 
 def minutes(start, end):
     return round((end - start).total_seconds() / 60)
 
 
-def reports(row):
+def calls(row):
     content = (row.get("message") or {}).get("content") if row.get("type") == "assistant" else None
-    return any(part.get("type") == "tool_use" and part.get("name") == "SubagentHandback" for part in content or [] if isinstance(part, dict))
+    return [part for part in content or [] if isinstance(part, dict) and part.get("type") == "tool_use"]
+
+
+def said(row):
+    inputs = [call.get("input") or {} for call in calls(row) if call.get("name") in SAY_WHAT_THEY_DO]
+    return [given["description"] for given in inputs if given.get("description")]
+
+
+def reports(row):
+    return any(call.get("name") == "SubagentHandback" for call in calls(row))
 
 
 def lead(meta):
@@ -37,7 +50,8 @@ def lead(meta):
     transcript = meta.with_name(meta.name.replace(".meta.json", ".jsonl"))
     if not transcript.is_file():
         return None
-    start = end = None
+    start = end = seen = None
+    actions = deque(maxlen=LAST_ACTIONS)
     with transcript.open(encoding="utf-8") as lines:
         for line in lines:
             row = json.loads(line)
@@ -46,10 +60,19 @@ def lead(meta):
             moment = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00")).astimezone()
             if row.get("type") == "user":
                 start = start or moment
+            seen = moment
+            actions.extend(said(row))
             if reports(row):
                 end = moment
                 break
-    return start and {"name": about.get("description") or meta.stem, "start": start, "end": end}
+    return start and {"name": about.get("description") or meta.stem, "start": start, "end": end, "seen": seen, "actions": list(actions)}
+
+
+def progress(one, now):
+    silent = minutes(one["seen"], now)
+    silence = f" (silent for {silent} min)" if silent >= SILENCE_WORTH_SAYING else ""
+    last = f". Last actions: {'; '.join(one['actions'])}" if one["actions"] else ""
+    return f"Running {minutes(one['start'], now)} min{silence}: {one['name']}{last}"
 
 
 def deadline(text, now):
@@ -83,7 +106,7 @@ def main():
     usual = f", usual {round(statistics.median(done))} min, longest {max(done)} min" if done else ""
     print(f"Now {now:%d.%m %H:%M}. Finished leads: {len(done)}{usual}")
     for one in sorted((one for one in leads if not one["end"]), key=lambda one: one["start"]):
-        print(f"Running {minutes(one['start'], now)} min: {one['name']}")
+        print(progress(one, now))
     if args.until:
         print("\n".join(plan(args.until, now, args.release)))
 
