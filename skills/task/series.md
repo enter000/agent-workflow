@@ -49,7 +49,7 @@ An item may start when fewer than N are running and no running item shares a fil
 1. the report: 20 minutes before the deadline;
 2. the last release starts early enough to be proved and its tasks closed before the report, by the time the earlier releases took; none yet: an hour. No "Release" in the card: the same for the last deploy to the stand;
 3. the last merge into the target: 15 minutes before that release;
-4. the last start: an item starts only when it surely ends before the last merge, by the longest items of this series and not by the usual one (on 24–25.12.2026 half took up to an hour, one in five more than two and a half); none finished yet: count three hours. A batch picked near the deadline is cut to what fits.
+4. the last start: an item starts only when it surely ends before the last merge, by the longest items of this series and not by the usual one (on 24–25.12.2026 half took up to an hour, one in five more than two and a half); none finished yet: count three hours. A small one (one place, no migration, no new behaviour) goes by the longest small one, so that the last hours are not idle. A batch picked near the deadline is cut to what fits.
 
 An item not ready at the last merge is put aside as a paused one (step 4). The hub may be waiting for a lead with no eye on the clock, so it sets itself two one-shot alarms with `CronCreate`, at the last merge and at the report, each naming the state file and `## Deadline`; the work ends earlier: `CronDelete` both. The user gets one line: until when it works, when the last item starts, and that two alarms in this chat remind the agent to wind up.
 
