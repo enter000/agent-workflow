@@ -18,7 +18,7 @@ Real phones the agent drives itself through the `embody` MCP server: no browser 
 - iPhone: Safari and Chrome `com.google.chrome.ios`; no Yandex, Firefox or Edge.
 - Mac (`macos-tahoe`, 1 credit a minute): Safari only. Yandex Browser goes in from its site in half a minute, no admin rights: `curl` the dmg from `https://browser.yandex.ru/download?os=mac&full=1`, `hdiutil attach`, copy to `~/Applications`, open; the window appears after a click on its Dock icon.
 - Linux (`ubuntu`, 0.2 credits a minute): Chrome.
-- Windows: none here. Chrome, Edge, Firefox and Opera on Windows 10 and 11 are in BrowserStack Live; its Yandex is version 14.12 of 2014, useless, and nothing can be installed there.
+- Windows: none here. Chrome, Edge, Firefox and Opera on Windows 10 and 11 are in BrowserStack Live; its Yandex is version 14.12 of 2014, useless, and nothing can be installed there. No Embody plan has Windows. TestMu Live, a separate product of the same company, has it ($15 a month, with real phones $39, both paid yearly), its newest Yandex on Windows is 21.2 of 2021: no reason to buy it while BrowserStack is paid.
 
 ## A local build
 
