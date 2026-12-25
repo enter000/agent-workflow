@@ -46,9 +46,11 @@ An item may start when fewer than N are running and no running item shares a fil
 
 "До 11 утра" is a deadline: the next such hour by the local clock. By then everything started has shipped or is put aside, nothing runs and the report is on the screen (user 25.12.2026).
 
-`python3 ../../services/pace.py --until 11:00 --release <minutes the earlier releases took>` counts the hours back from it (the report, the release, the last merge) by how long the leads of this series really took, and says whether another item fits. Write the hours under `## Deadline` in the state file, and run the script again before every start: it answers, not your feeling of time. A card without a "Release": `--release` is the deploy to the stand.
+`python3 ../../services/pace.py --until 11:00 --release <minutes the earlier releases took>` counts the hours back from it: the report, the release, the last merge. Write them under `## Deadline` in the state file. A card without a "Release": `--release` is the deploy to the stand.
 
-Keep starting items as long as the usual one fits, and then the smallest ones that do, by their estimate. An item that runs out of time costs little: it is put aside and the next series goes on from its branch, while an idle morning is lost (user 25.12.2026: both night series stopped starting items two hours before the deadline and finished an hour and a half early).
+Run it again before every start: it names the biggest estimate that still fits, and that number decides, not your feeling of time. The items left in the list get their estimates in one go (`estimate` skill, "One task", steps 1-3) as soon as the deadline is named, and are written next to them. Every item that fits is started, the biggest first, as many side by side as the computer takes; the last ones to start are the smallest.
+
+An item that runs out of time costs little: it is put aside and the next series goes on from its branch, while an idle morning is lost (night of 25.12.2026: 34 items took 25.2 h against 24.6 h estimated, 29 of them no more than 1.5 of their estimate; both series still stopped starting items two hours before the deadline and were done an hour and a half early).
 
 An item not ready at the last merge is put aside as a paused one (step 4). The hub may be waiting for a lead with no eye on the clock, so it sets itself two one-shot alarms with `CronCreate`, at the last merge and at the report, each naming the state file and `## Deadline`; the work ends earlier: `CronDelete` both. The user gets one line: until when it works, when the last item starts, and that two alarms in this chat remind the agent to wind up.
 
