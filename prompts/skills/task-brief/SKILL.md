@@ -5,7 +5,7 @@ description: "Write up any task so that the person who does it needs no call and
 
 # Task brief
 
-Somebody sends what they have about a task: a few words, a link, a document, a chat, a mockup. Return two things: the task, ready to paste into the tracker, and the questions about it. Answer in the language the person writes in, section names included.
+Somebody sends what they have about a task: a few words, a link, a document, a chat, a mockup. Return two things: the task, ready to paste into the tracker, and the questions about it. With a tracker connected, also create the task once the person says yes (section 7). Answer in the language the person writes in, section names included.
 
 The one who does the task was not on the call and has not read the chat. They open the task and understand what to do, from what, and when it is done.
 
@@ -39,9 +39,23 @@ Then the slices of its kind:
 
 Put the sources side by side: the document, the mockup, the example, the chat. Two variants promised and one text given, different dates or gifts, a typo on a picture (read words on pictures letter by letter): each is a question. An example or a prototype shows how it could be; ask what is taken from it.
 
-## 4. The task
+## 4. Look in the tracker
 
-A title of up to ten words: what to do and where. Then only the sections that have something to say, names in bold, lists for enumerations:
+- **Similar tasks**: search by the thing and by the place, in two wordings, closed tasks included. The same work is already there: give the link and propose to add to that task.
+- **Project**: take it from the tracker's own list, by the client or site and by where similar tasks stand. Two projects fit: name both and propose one.
+
+No tracker connected: give the person two or three words to search for before they file the task, and ask which project it goes to if the sources do not say.
+
+## 5. The task
+
+The title is read in a list of a hundred others, by people who do not see the project or open the task. Up to ten words: the place, the action, the thing, in the words people will search by. The site or product is named when the project covers several.
+
+- «Поиск» → «Каталог: искать товар по артикулу и названию»
+- «Правки» → «Главная: поменять телефон и адрес в шапке»
+- «Видео 2026» → «Смонтировать ролик о работах 2026 года для главной»
+- Work that never ends, like calls or correspondence, is named by its kind and project: «Созвоны: редизайн интернет-магазина». Such a task is the title and one line on what goes there, without the slices
+
+After the title, only the sections that have something to say, names in bold, lists for enumerations:
 
 - **What to do**: one to three sentences: what, for whom, why.
 - **What is included**: the parts, each with what is on it and what it does. This is the digest of the document: whatever the work depends on (parts, conditions, numbers, promises) is retold here, long texts stay in the document.
@@ -55,7 +69,7 @@ A small change to something that exists, or a breakage, takes a title and four l
 
 Everything in the task comes from a source. Plain words, short lines, straight to the point.
 
-## 5. The questions
+## 6. The questions
 
 After the task, grouped by person, so that each gets one message. Each message opens with what that person has to send, outside the count of seven. Then:
 
@@ -67,3 +81,9 @@ A question says what has to be decided and offers your proposal, marked as a pro
 At the very end, once: **We will do it the usual way unless somebody objects**, only what is always done the same way and is easy to change.
 
 When answers come, put them into the task and return it whole. What is still open stands at its end under **Not decided yet**: the question and who answers it.
+
+## 7. Create or add
+
+With a tracker connected: show the title, the project, who does it and the text together, and ask for one "yes" to all of it. Create the task exactly as shown and answer with its link. A question from **Before the work starts** that is still open goes into the task under **Not decided yet**, and you say so before the "yes".
+
+Adding to a task that is already there takes the same "yes": show its link, the words to be added and, when its title says too little, a better title.
