@@ -144,7 +144,7 @@ By the project's rules. Every decision has a source: spec item, description, des
 
 Before building a new modal, popover, menu, carousel, form, or a scroll or entrance animation (the rough variants of step 5 included), find and read its guide per [`../../services/modern-web.md`](../../services/modern-web.md). A fix or a restyle of an existing one goes without.
 
-A look while coding stays cheap: Chrome at the phone width on the local server; a Safari doubt goes to a real iPhone at once ([`../../services/embody.md`](../../services/embody.md), "Quick look or full check"). The full check on phones comes once, in step 7.
+A look while coding stays cheap: Chrome at the phone width on the local server; a Safari doubt goes to a real iPhone at once ([`../../services/devices.md`](../../services/devices.md)). The full check on phones comes once, in step 7.
 
 A visible result goes to the user, or is called done or matching, once `../pretest/SKILL.md`, step 3, has compared its frames whole on the current commit.
 
@@ -160,7 +160,7 @@ Slow runs on this computer (a test recording, a build, a mutation check; whole s
 
 ## 7. Check
 
-`../pretest/SKILL.md`, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file, and the task file has a BrowserStack line (device, iOS, what was seen) for every animated block, or the sign-in failure seen in this session.
+`../pretest/SKILL.md`, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file, and the task file has a real-device line (device, iOS, what was seen) for every animated block, or the failure seen in this session: the sign-in, no device.
 
 ## 8. Showing
 
@@ -168,4 +168,4 @@ A stage line: what is done and where to look, the decisions you made yourself (a
 
 ## Missing tool
 
-A step needs a tool that is not there: a CLI (`ffmpeg`, `cwebp`, `svgo`, `glab`), an app (BrowserStack Local), an MCP server, a sign-in. First check `~/.workflow/tools.md`: a tool listed there is not offered again. Otherwise the report tells the user what the tool is for in this step, how to get it (its services file, else `brew install` or the tool's site), what you used instead, and asks whether to install it. A fallback exists: go on with it. None: only the work that needs the tool waits. Yes: install it (a command), or walk the user through what needs their hands (an app, a sign-in). Without it: one line in `~/.workflow/tools.md` (tool, date, fallback). What the tool would have checked goes to Not verified either way.
+A step needs a tool that is not there: a CLI (`ffmpeg`, `cwebp`, `svgo`, `glab`), an app (a device cloud's tunnel), an MCP server, a sign-in. First check `~/.workflow/tools.md`: a tool listed there is not offered again. Otherwise the report tells the user what the tool is for in this step, how to get it (its services file, else `brew install` or the tool's site), what you used instead, and asks whether to install it. A fallback exists: go on with it. None: only the work that needs the tool waits. Yes: install it (a command), or walk the user through what needs their hands (an app, a sign-in). Without it: one line in `~/.workflow/tools.md` (tool, date, fallback). What the tool would have checked goes to Not verified either way.

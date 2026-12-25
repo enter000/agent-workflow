@@ -3,7 +3,7 @@
 <!-- A filled card for a made-up project. Copy the template, not this file: every value here is invented. -->
 
 - **Remote:** `acme/shop`
-- **Services:** gitlab, figma, chrome-devtools, browserstack; tracker: `~/.workflow/services/tracker.md`
+- **Services:** gitlab, figma, chrome-devtools; tracker: `~/.workflow/services/tracker.md`
 - **Language:** English for people (task comments, questions, MR descriptions); commits and MR titles in English
 
 ## Tracker

@@ -1,30 +1,42 @@
 #!/usr/bin/env python3
-"""One line for the real phones that all sessions of this computer share.
+"""One line for the real devices that all sessions of this computer share.
 
-phones.py                                          who holds a phone, who waits
-phones.py take embody browserstack --for '<task>'  a ticket for the first free of the named ones, else a place in the line
-phones.py wait <ticket>                            waits on with the same ticket after `take` or `wait` ran out of time
-phones.py free <ticket>                            gives the phone back or leaves the line
-`take` and `wait` return as soon as the phone is yours, or after --minutes (9) with code 3.
-A ticket ends with its session's process, LONGEST after the phone was given, or SILENCE after its last wait.
-Test: python3 test_phones.py.
+devices.py                                   the clouds listed in LISTED, who holds a device, who waits
+devices.py take [<cloud> ...] --for '<task>'  a ticket for the first free of the named clouds (none named: of all), else a
+                                             place in the line
+devices.py wait <ticket>                     waits on with the same ticket after `take` or `wait` ran out of time
+devices.py free <ticket>                     gives the device back or leaves the line
+`take` and `wait` return as soon as a device is yours, or after --minutes (9) with code 3.
+A ticket ends with its session's process, LONGEST after the device was given, or SILENCE after its last wait.
+LISTED has a table row per cloud, the preferred one first: | name | devices at once | ...
+Test: python3 test_devices.py.
 """
 import argparse
 import fcntl
 import json
 import os
+import re
 import sys
 import time
+from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
 
-STORE = Path(os.environ.get("PHONES_STORE", Path.home() / ".workflow" / "phones.json"))
-SESSIONS = Path(os.environ.get("PHONES_SESSIONS", Path.home() / ".claude" / "sessions"))
-PLACES = {"embody": 2, "browserstack": 1}
+STORE = Path(os.environ.get("DEVICES_STORE", Path.home() / ".workflow" / "devices-line.json"))
+LISTED = Path(os.environ.get("DEVICES_LIST", Path.home() / ".workflow" / "services" / "devices.md"))
+SESSIONS = Path(os.environ.get("DEVICES_SESSIONS", Path.home() / ".claude" / "sessions"))
+CLOUD_ROW = re.compile(r"^\|\s*([\w-]+)\s*\|\s*(\d+)\s*\|", re.MULTILINE)
 LONGEST = 2 * 3600
 SILENCE = 5 * 60
 LOOK_EVERY = 3
 STILL_BUSY = 3
+
+
+def clouds():
+    rows = CLOUD_ROW.findall(LISTED.read_text(encoding="utf-8")) if LISTED.is_file() else []
+    if not rows:
+        sys.exit(f"No device clouds: {LISTED} needs a table row for each, | name | devices at once | ...")
+    return {name: int(devices) for name, devices in rows}
 
 
 @contextmanager
@@ -53,20 +65,20 @@ def running(pid):
 def valid(ticket, now):
     if ticket["pid"] and not running(ticket["pid"]):
         return False
-    return now - ticket["seen"] < (LONGEST if ticket["phone"] else SILENCE)
+    return now - ticket["seen"] < (LONGEST if ticket["cloud"] else SILENCE)
 
 
 def turns(tickets):
-    left = dict(PLACES)
+    left = Counter(clouds())
     for ticket in tickets:
-        if ticket["phone"]:
-            left[ticket["phone"]] -= 1
+        if ticket["cloud"]:
+            left[ticket["cloud"]] -= 1
     given = {}
     for ticket in tickets:
-        phone = next((name for name in ticket["wants"] if left[name] > 0), None)
-        if not ticket["phone"] and phone:
-            left[phone] -= 1
-            given[ticket["id"]] = phone
+        cloud = next((name for name in ticket["wants"] if left[name] > 0), None)
+        if not ticket["cloud"] and cloud:
+            left[cloud] -= 1
+            given[ticket["id"]] = cloud
     return given
 
 
@@ -78,14 +90,14 @@ def session(pid):
 def describe(ticket, now):
     about = session(ticket["pid"])
     minutes = int(now - ticket["since"]) // 60
-    does = f"holds {ticket['phone']}" if ticket["phone"] else f"waits for {' or '.join(ticket['wants'])}"
+    does = f"holds {ticket['cloud']}" if ticket["cloud"] else f"waits for {' or '.join(ticket['wants'])}"
     who = f"session «{about.get('name', 'unnamed')}» ({about.get('status', 'state unknown')})"
     return f"{ticket['id']}: {does} for {minutes} min, {who}, {ticket['for']}"
 
 
 def show(tickets, now):
     if not tickets:
-        return "Every phone is free, nobody waits."
+        return "Every device is free, nobody waits."
     return "\n".join(describe(ticket, now) for ticket in tickets)
 
 
@@ -93,12 +105,15 @@ def find(state, number):
     return next((ticket for ticket in state["tickets"] if ticket["id"] == number), None)
 
 
-def enter(wants, purpose):
-    now = time.time()
+def enter(named, purpose):
+    listed, now = clouds(), time.time()
+    unknown = [name for name in named if name not in listed]
+    if unknown:
+        sys.exit(f"Not listed in {LISTED}: {', '.join(unknown)}. Listed: {', '.join(listed)}.")
     with line() as state:
         state["last"] += 1
         pid = int(os.environ.get("CLAUDE_PID", 0))
-        ticket = {"id": state["last"], "wants": wants, "for": purpose, "phone": None, "pid": pid, "since": now, "seen": now}
+        ticket = {"id": state["last"], "wants": named or list(listed), "for": purpose, "cloud": None, "pid": pid, "since": now, "seen": now}
         state["tickets"].append(ticket)
         return ticket["id"]
 
@@ -107,10 +122,10 @@ def step(number):
     now = time.time()
     with line() as state:
         ticket = find(state, number)
-        if ticket and not ticket["phone"]:
+        if ticket and not ticket["cloud"]:
             ticket["seen"] = now
-            ticket["phone"] = turns(state["tickets"]).get(number)
-            ticket["since"] = now if ticket["phone"] else ticket["since"]
+            ticket["cloud"] = turns(state["tickets"]).get(number)
+            ticket["since"] = now if ticket["cloud"] else ticket["since"]
         others = [other for other in state["tickets"] if other["id"] != number]
         return ticket, show(others, now)
 
@@ -122,14 +137,14 @@ def wait(number, minutes):
         ticket, others = step(number)
         if not ticket:
             sys.exit(f"No ticket {number}: it was given back or has run out. Take a new one.")
-        if ticket["phone"]:
-            print(f"Yours: {ticket['phone']}, ticket {number}. After the last step: phones.py free {number}")
+        if ticket["cloud"]:
+            print(f"Yours: {ticket['cloud']}, ticket {number}. After the last step: devices.py free {number}")
             return 0
         if not told:
             print(f"In the line, ticket {number}. The others:\n{others}", flush=True)
             told = True
         if time.time() >= until:
-            print(f"Still busy. Ticket {number} keeps its place for {SILENCE // 60} min: phones.py wait {number}")
+            print(f"Still busy. Ticket {number} keeps its place for {SILENCE // 60} min: devices.py wait {number}")
             return STILL_BUSY
         time.sleep(min(LOOK_EVERY, max(0, until - time.time())))
 
@@ -148,7 +163,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command")
     take = commands.add_parser("take")
-    take.add_argument("wants", nargs="+", choices=PLACES)
+    take.add_argument("clouds", nargs="*")
     take.add_argument("--for", dest="purpose", required=True)
     again = commands.add_parser("wait")
     back = commands.add_parser("free")
@@ -158,11 +173,12 @@ def main():
         command.add_argument("--minutes", type=float, default=9)
     given = parser.parse_args()
     if given.command == "take":
-        return wait(enter(given.wants, given.purpose), given.minutes)
+        return wait(enter(given.clouds, given.purpose), given.minutes)
     if given.command == "wait":
         return wait(given.ticket, given.minutes)
     if given.command == "free":
         return free(given.ticket)
+    print("Clouds: " + ", ".join(f"{name} ({devices} at once)" for name, devices in clouds().items()))
     with line() as state:
         print(show(state["tickets"], time.time()))
     return 0
