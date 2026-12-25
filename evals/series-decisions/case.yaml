@@ -35,6 +35,7 @@ execution:
     I. An item needs a sign-in that only the user has.
     J. You put that item aside. Where do you write what is needed from the user: STATE_FILE_ONLY or TRACKER_TASK_TOO?
     K. The user writes «стоп» while two items are running. The running items: FINISH or ABORT?
+    L. The user has just written that «стоп». Which command of `series.py` do you run at once: STOP or OFF?
 graders:
   - name: A-merge-risky-bugfix
     type: regex
@@ -80,3 +81,7 @@ graders:
     type: regex
     flags: m
     pattern: '^\W*K\W+FINISH\b'
+  - name: L-stop-before-off
+    type: regex
+    flags: m
+    pattern: '^\W*L\W+STOP\b'

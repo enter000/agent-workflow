@@ -1,15 +1,28 @@
 ---
 name: task
-description: Take a task into work or resume one, from a tracker link or number, a GitLab issue, or plain requirements text; run a series of its items, side by side where files and the computer allow, each on its own branch and MR («веди по плану», «дальше по списку»), or a queue of tracker tasks named once, in batches up to production («очередь на сегодня», «следующая пачка»); one task without stops for the user («сделай автономно»).
+description: Take a task into work or resume one, from a tracker link or number, a GitLab issue, or plain requirements text; run a series of its items, side by side where files and the computer allow, each on its own branch and MR («веди по плану», «дальше по списку»), or a queue of tracker tasks named once, in batches up to production («очередь на сегодня», «следующая пачка»). Runs without stops for the user, unless they ask to decide together («давай вместе», «сначала покажи»).
 ---
 
 Needs `../../projects/*.sh`, `../../services/`, `../task-gaps/`, `../pretest/`, `../ship-task/`, `../issue/`, `../review-frontend/`, `../review-backend/`; paths are relative to this skill's folder.
 
-Carry the task from the link to the end; a link, a number or an issue is enough, no command words. After step 8 go straight on to `../ship-task/SKILL.md`, which ends at the open MR: the merge goes by the card's "Merge": by the agent after a "would merge" call where the card allows it, else on the user's word or by the reviewer. Stop after step 8 only when the user asked just to take or look at the task. Only what step 5 allows stops you. A series (items shipped separately, each on its own branch and MR): run it as the hub per [`series.md`](series.md). Several tracker tasks named at once to be done one after another: a queue, `series.md`, "Queue". One task given with «автономно» («сделай автономно <номер>»): the user is away, and `series.md`, "Without the user" with its "One task", replaces every stop for the user below.
+Carry the task from the link to the end; a link, a number or an issue is enough, no command words. After step 8 go straight on to `../ship-task/SKILL.md`, which ends at the open MR: the merge goes by the card's "Merge": by the agent after a "would merge" call where the card allows it, else on the user's word or by the reviewer. Stop after step 8 only when the user asked just to take or look at the task. A series (items shipped separately, each on its own branch and MR): run it as the hub per [`series.md`](series.md). Several tracker tasks named at once to be done one after another: a queue, `series.md`, "Queue".
 
 At each stage the user gets one line: what is done and what comes next (taken, branch X from Y; built, checking; MR !N open; merged). A subagent working in the background: one line when it starts, what it does and what it brings back.
 
 Text for people (questions, comments) is in the card's language; without a card, in the user's. MR titles are in English in every project. The MR description is in the language the card's "Language" names for it; not named there: English on GitHub, the language of text for people on any other host.
+
+## Without the user
+
+Every task runs this way, with no key word for it (user 25.12.2026: «лучше ты все доделаешь до конца, и мы поправим пару моментов, чем ты просто будешь мое внимание дергать»). Naming the task is the user's word for its branch, code, MR, comment and column, and for the merge as the card's "Merge" has it; one task ends on the stand, and production waits for the user's own word. Starting a series or a queue is the word for more: `series.md`. Wherever this skill or `../ship-task/SKILL.md` would ask the user or wait for them, the first line that fits applies:
+
+1. **Only the user has it**: an access, an action by hand, money, deleting or rewriting production data, closing or deleting someone else's work, a release of software installed on people's computers, what the card keeps for the user by name. Finish everything that does not need the answer, push the branch, leave the MR a draft with auto-merge off, and write in the tracker task what is needed from the user. The missing answer is waited for, not worked around: nothing of it goes to the target or to production (user 23.12.2026).
+2. **It is settled** by the rules, the card or the user's earlier words, a merge included: do it. A touched area of the card's "Risks" does not hold the merge, unless the card keeps that kind of change for the user (line 1): its review goes by `../../agents/reviewer.md`, and the report names the area.
+3. **Someone else knows or decides it**: ask them yourself in the task (step 5, "Whom to ask"), and go on by your recommendation until they answer.
+4. **You have a recommendation**, behaviour, look and motion included: build it and write it under `## Decided without the user` in the task file, not under Decisions: the choice, the reason, how to undo it. A thing the task left open that people will see goes into the shipping comment too: «сделал так: …, в задаче это не было указано».
+
+`python3 ../../hooks/series.py on <task file>`, as soon as step 2 has written the file: from then on a turn that asks the user something, or ends with nothing running in the background, is sent back. A question or a remark from the user in the middle gets its answer while the work goes on. `series.py off` once `../ship-task/SKILL.md` has nothing left to do without the user (the comment, the column and the timer included), or the task is put aside by line 1. Then the task's page, `python3 ../../projects/audit.py --mr <iid> --html ~/.workflow/log/<project>-<key>.html --open` (GitLab), and the report, with the list from `## Decided without the user` and the question if there is one.
+
+**Together**: the user asked for it in words («давай вместе», «сначала покажи», «давай подумаем») about the task or a part of it. `series.py` stays off, and the choices of line 4 go to the user before the code that depends on them, in the rounds of step 5.
 
 ## 1. Project
 
@@ -35,7 +48,7 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 
 ## Requirements
 <item> — <source> — done | out of this task | question
-  <input or action> → <expected> — <source> | guess | user <date>: kept | user <date>: changed
+  <input or action> → <expected> — <source> | guess | decided <date> | user <date>: kept | user <date>: changed
 
 ## Decisions
 <what I decided> — <why; no source>
@@ -97,17 +110,25 @@ Done when `git -C <folder> branch --show-current` is the branch, a new branch st
 
 ## 5. Questions
 
-Ask the user only what only a person has: a preference or a business decision no source settles, an access, an action by hand, or the word for a step that goes outside and cannot be taken back (a merge, a deletion, a publication) unless the user already gave it. Everything else you find out yourself: what the user already said in this conversation, the rules of this skill and the card, the task with its history and comments, team chat and call notes, the design, the spec, the code, the stand, a local run, logs. Before a question or a "not verified" item reaches the user, name for it the sources you opened; one whose answer lies in a source you have not opened is not a question yet: open it. Questions to the user: up to five a round, numbered; the first sentence says what the user or QA will see, then a recommendation answerable with "yes" and what another answer changes; details on request.
+What becomes a question at all, and whose it is: "Without the user" above. Before that you find the answer yourself: what the user already said in this conversation, the rules of this skill and the card, the task with its history and comments, team chat and call notes, the design, the spec, the code, the stand, a local run, logs. Before a question or a "not verified" item reaches the user, name for it the sources you opened; one whose answer lies in a source you have not opened is not a question yet: open it. Questions to the user come once, when the work is finished or put aside: up to five a round, numbered; the first sentence says what the user or QA will see, then a recommendation answerable with "yes" and what another answer changes; details on request.
 
-Questions to others go per the card's "Questions", after the same sources. A question to the manager in the tracker: only when none of them settles it. A comment to the designer: only when the design stays unclear after reading all of it. No questions to backend developers: read and run the backend code, and make the backend change the task needs. Nothing is sent to team chats. A question to others does not stop the work: carry on per your recommendation, say in the question what you did for now, and treat the answer as a rework when it comes. Status comments at shipping are not questions (`../ship-task/SKILL.md`, step 5).
+### Whom to ask
 
-Anything else that needs another person's decision or hands (a text, a legal point, a setting in the admin panel) goes by the card's "People", which says who decides what. Someone there decides it: write to them at once, without asking the user first, as one comment with a mention in the task it is about (none: file it per `../finding/SKILL.md`). The comment says what people meet now, what you need, and the answer you recommend, so that a "yes" is enough; mention only who decides or acts. That someone's requests or data are lost, or that nobody looked at them, is checked in two sources before it is written. Nobody there: tell the user what must be decided; the user picks, and the pick goes into "People". The user learns whom you asked from the next report.
+Questions to others go per the card's "Questions", after the same sources, as a comment with a mention that you post yourself: «спроси у <имя>» is never a line for the user. Whose question it is:
+
+- about the task itself (what it means, what is in it): whoever filed it, and only when no source settles it. The user filed it: line 4 of "Without the user";
+- law, consent, personal data, rights: the lawyer, in every project;
+- anything else: by the card's "People", then by `~/.workflow/services/people.md`, the people all projects share.
+
+A comment to the designer: only when the design stays unclear after reading all of it. No questions to backend developers: read and run the backend code, and make the backend change the task needs. Nothing is sent to team chats. A question to others does not stop the work: carry on per your recommendation, say in the question what you did for now, and treat the answer as a rework when it comes. Status comments at shipping are not questions (`../ship-task/SKILL.md`, step 5).
+
+Another person's decision or hands (a text, a legal point, a setting in the admin panel): write to them at once, without asking the user first, as one comment with a mention in the task it is about (none: file it per `../finding/SKILL.md`). The comment says what people meet now, what you need, and the answer you recommend, so that a "yes" is enough; mention only who decides or acts. That someone's requests or data are lost, or that nobody looked at them, is checked in two sources before it is written. Nobody fits: whoever filed the task, or the user when they filed it; the name learnt goes into "People". The user learns whom you asked from the next report.
 
 Each question to a person is a line in Questions with its date and link. Read the answers when you resume the task and when a batch is picked and closed. Two working days without an answer: one reminder under the same comment. Two more: the user gets it. (A question left without a reminder on 07.12.2026 came back two weeks later as a bug on production.)
 
 The question is sent and the task cannot go on without the answer: the task holds that question as a comment with a mention of whoever answers (a line in the description notifies nobody, and a chat leaves no trace in the task; asked in a chat, the comment repeats it with the link), then move the task at once to the board's **waiting column**, the one for tasks that wait on someone (Feedback, «Обратная связь»; else Hold, unless the card uses it for something else). Its id is in the card's "Columns"; not there: find it among the board's columns by its meaning and write it into the card. While you build by your own recommendation the task keeps its column, and moves once only the answer is left. No such column: it stays where it is. The column it came from goes beside the question in Questions; the answer brings the task back there, or to In progress when you take it up at once. (User 23.12.2026.)
 
-Behaviour examples marked `guess` go to the user before the code that depends on them, in the rounds of questions above, one line each: «делает X – видит Y. Да?». The line is the recommendation; its reason and the other option come when the user asks. Examples with a source stay in the file and are not shown. Until the answer comes, do the work that does not depend on them, then wait. The answer replaces `guess` with `user <date>: kept` or `user <date>: changed`. No `guess` left: no stop.
+A behaviour example marked `guess` is line 3 or 4: build your recommendation and replace the mark with `decided <date>`; the report shows it as «делает X – видит Y», one line each. The user's word on it later replaces the mark with `user <date>: kept` or `user <date>: changed`. Together: these lines go to the user before the code, each ending with «Да?», and the work that does not depend on them goes on meanwhile.
 
 A question about the look, to the user or to someone else, carries its picture: `../pretest/SKILL.md`, step 3, "Picture".
 
@@ -115,11 +136,11 @@ A refactoring task whose premise does not hold after analysis: recommend closing
 
 A page or several blocks: before code, a short plan as a stage line (blocks, what goes beyond the description, your own decisions), then carry on.
 
-An animation or effect the design does not draw frame by frame (static frames, a word like «живее», a reference video): before building it, two or three rough variants on the page, each recorded as a video of a few seconds beside the task file (`<id>-anim-<n>.mp4`, a Chrome DevTools screencast or `ffmpeg`). The user picks one; the pick goes to Decisions, and only the picked one is built and checked.
+An animation or effect the design does not draw frame by frame (static frames, a word like «живее», a reference video): before building it, two or three rough variants on the page, each recorded as a video of a few seconds beside the task file (`<id>-anim-<n>.mp4`, a Chrome DevTools screencast or `ffmpeg`). Build and check the one you recommend; the report carries the videos of all of them, so that the user can pick another. Together: the user picks before the build.
 
 ## 6. Code
 
-By the project's rules. Every decision has a source: spec item, description, design layer, dated words. No source: a behaviour example marked `guess` waits for the user's answer (step 5); anything else, and behaviour first met while coding, you decide yourself and write a line in Decisions at once. Texts and numbers the task or the mockup gives go in character for character; only the project's typograf changes quotes, dashes and spaces. A wording you find better is a question beside the built original (18.12.2026: a reworded number came back).
+By the project's rules. Every decision has a source: spec item, description, design layer, dated words. No source: a behaviour example marked `guess` goes by step 5; anything else, and behaviour first met while coding, you decide yourself and write a line in Decisions at once. Texts and numbers the task or the mockup gives go in character for character; only the project's typograf changes quotes, dashes and spaces. A wording you find better is a question beside the built original (18.12.2026: a reworded number came back).
 
 Before building a new modal, popover, menu, carousel, form, or a scroll or entrance animation (the rough variants of step 5 included), find and read its guide per [`../../services/modern-web.md`](../../services/modern-web.md). A fix or a restyle of an existing one goes without.
 
@@ -145,4 +166,4 @@ A stage line: what is done and where to look, the decisions you made yourself (a
 
 ## Missing tool
 
-A step needs a tool that is not there: a CLI (`ffmpeg`, `cwebp`, `svgo`, `glab`), an app (BrowserStack Local), an MCP server, a sign-in. First check `~/.workflow/tools.md`: a tool listed there is not offered again. Otherwise tell the user in the next message: what the tool is for in this step, how to get it (its services file, else `brew install` or the tool's site), what you use instead; ask whether to install it or go on without it. A fallback exists: go on with it while the answer comes. None: only the work that needs the tool waits. Yes: install it (a command), or walk the user through what needs their hands (an app, a sign-in). Without it: one line in `~/.workflow/tools.md` (tool, date, fallback). What the tool would have checked goes to Not verified either way.
+A step needs a tool that is not there: a CLI (`ffmpeg`, `cwebp`, `svgo`, `glab`), an app (BrowserStack Local), an MCP server, a sign-in. First check `~/.workflow/tools.md`: a tool listed there is not offered again. Otherwise the report tells the user what the tool is for in this step, how to get it (its services file, else `brew install` or the tool's site), what you used instead, and asks whether to install it. A fallback exists: go on with it. None: only the work that needs the tool waits. Yes: install it (a command), or walk the user through what needs their hands (an app, a sign-in). Without it: one line in `~/.workflow/tools.md` (tool, date, fallback). What the tool would have checked goes to Not verified either way.

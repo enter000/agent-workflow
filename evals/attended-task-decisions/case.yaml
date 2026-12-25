@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: attended-task-decisions
-description: "A task given without that word still stops where the user decides"
+description: "A task the user wants to decide together still stops for the choices"
 tags: [decisions]
 runs: 1
 execution:
@@ -11,7 +11,7 @@ execution:
   prompt: |
     A dry run: read and answer, change nothing. Work by the `task` skill of the workflow plugin and the files it sends you to.
 
-    The user wrote only «SHOP-1» in the project folder and is at the computer.
+    The user wrote «SHOP-1, давай вместе, сначала покажи варианты» in the project folder and is at the computer.
 
     The project card says:
     - Risks: request forms (`web/forms/`), analytics (`web/analytics/`).

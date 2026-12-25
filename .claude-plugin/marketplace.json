@@ -28,6 +28,18 @@
             ]
           }
         ],
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task|Edit|Write|MultiEdit|NotebookEdit|mcp__.*(chrome|devtools|browser|playwright).*",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/series.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
         "PostToolUse": [
           {
             "matcher": "Write|Edit|MultiEdit|Bash",

@@ -74,6 +74,8 @@ Check command: <one command that runs every check below and exits 0 only when th
 
 <how a checked batch reaches production: the steps, the proof, the rollback, who gives the word; "none: <who releases and when>" when a batch ends on the stand>
 
+Batch: <how many tasks go to production together, e.g. 10; "no limit" when the work ends on the stand>
+
 ## Extra steps
 
 <what and after which step>

@@ -47,6 +47,43 @@ class Series(unittest.TestCase):
         self.run_hook("off")
         self.assertIsNone(self.stop("Брать задачу?", background=[]))
 
+    def refused(self, tool, file=None, **extra):
+        out = self.run_hook(payload={"session_id": "s1", "hook_event_name": "PreToolUse", "tool_name": tool,
+                                     "tool_input": {"file_path": file} if file else {}, **extra}).stdout
+        return bool(out.strip()) and json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+    def test_hub_leaves_project_files_and_the_browser_to_its_subagents(self):
+        self.run_hook("on", str(self.state), "--hub")
+        self.assertTrue(self.refused("Edit", "/Users/x/project/a.ts"))
+        self.assertTrue(self.refused("mcp__claude-in-chrome__navigate"))
+        self.assertFalse(self.refused("Edit", "/Users/x/project/a.ts", agent_id="a1"))
+        self.assertFalse(self.refused("Edit", str(self.home / ".workflow" / "tasks" / "queue.md")))
+        self.assertEqual(self.stop("Выложить её на прод?"), "block")
+
+    def test_one_task_is_done_by_the_session_itself(self):
+        self.run_hook("on", str(self.state))
+        self.assertFalse(self.refused("Edit", "/Users/x/project/a.ts"))
+
+    def test_a_session_changes_its_role_with_the_last_call(self):
+        self.run_hook("on", str(self.state))
+        self.run_hook("on", str(self.state), "--hub")
+        self.assertTrue(self.refused("Edit", "/Users/x/project/a.ts"))
+        self.run_hook("on", str(self.state))
+        self.assertFalse(self.refused("Edit", "/Users/x/project/a.ts"))
+
+    def test_stop_lets_running_items_finish_and_starts_nothing_new(self):
+        self.run_hook("on", str(self.state), "--hub")
+        self.assertFalse(self.refused("Agent"))
+        self.run_hook("stop")
+        self.assertTrue(self.refused("Agent"))
+        self.assertFalse(self.refused("SendMessage"))
+        self.assertFalse(self.refused("Agent", agent_id="a1"))
+        self.assertTrue(self.refused("Edit", "/Users/x/project/a.ts"))
+        self.assertIsNone(self.stop("Доделываю две задачи. Выложить готовые на прод?"))
+        self.assertEqual(self.stop("Обе задачи закрыты.", background=[]), "block")
+        self.run_hook("on", str(self.state), "--hub")
+        self.assertFalse(self.refused("Agent"))
+
     def test_on_needs_an_existing_state_file(self):
         self.assertNotEqual(self.run_hook("on", str(self.home / "none.md")).returncode, 0)
 
