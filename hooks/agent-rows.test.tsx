@@ -28,12 +28,12 @@ const row = (agent: AgentInfo): MountTarget<'terminal', 'AgentRow'> => ({
   props: { ...agent, rowIds: [agent.id], isHidden: false },
 })
 
-const session = (on: On, agent: AgentInfo) => {
+const session = (on: On, agent: AgentInfo, listed: AgentInfo[] = [agent]) => {
   const prompts: string[] = []
   const clock = mock.clock(on, { now: STARTED })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('tool.call', () => ({ result: {} }))
-  on('agent.list', () => ({ value: [agent] }))
+  on('agent.list', () => ({ value: [...listed] }))
   on('prompt.submit', (_, e) => {
     prompts.push(e.text)
 
@@ -102,4 +102,40 @@ test('an agent that waits for its helper is not stuck', async ($, on) => {
   await clock.advance(40 * MINUTE)
 
   expect(prompts.length).toBe(0)
+})
+
+test('a finished agent stops counting and says that it is finished', async ($, on) => {
+  const agent = { ...AGENT }
+  const { clock, prompts } = session(on, agent)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await clock.advance(9 * MINUTE)
+  await $.tool.call({ tool: 'Bash', command: 'npm test', description: 'Run the tests', agentId: 'lead' })
+  agent.status = 'completed'
+  await clock.advance(240 * MINUTE)
+
+  const ui = await $.ui.mount(row(agent))
+
+  expect((await ui.find({ type: 'Text', text: /new header/ }))?.text).toBe('Item 1: new header · 9m · completed')
+  expect(await ui.find({ type: 'Text', text: /→/ })).toBeUndefined()
+  await ui.unmount()
+
+  agent.status = 'running'
+  await clock.advance(10 * MINUTE)
+  expect(prompts.length).toBe(0)
+})
+
+test('an agent called back after it left the list is not stuck', async ($, on) => {
+  const listed = [AGENT]
+  const { clock, prompts } = session(on, AGENT, listed)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.tool.call({ tool: 'Read', file_path: '/a', agentId: 'lead' })
+  await clock.advance(MINUTE)
+  listed.length = 0
+  await clock.advance(26 * MINUTE)
+  listed.push(AGENT)
+  await clock.advance(2 * MINUTE)
+  expect(prompts.length).toBe(0)
+
+  await clock.advance(15 * MINUTE)
+  expect(prompts.length).toBe(1)
 })
