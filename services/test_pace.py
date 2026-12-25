@@ -40,6 +40,7 @@ class Pace(unittest.TestCase):
         (folder / "a.meta.json").write_text(json.dumps({"agentType": "general-purpose", "description": "Item 1", "spawnDepth": 1}))
         (folder / "b.jsonl").write_text(json.dumps(rows[1]))
         (folder / "b.meta.json").write_text(json.dumps({"agentType": "general-purpose", "description": "Item 2", "spawnDepth": 1}))
+        (folder / "c.meta.json").write_text(json.dumps({"agentType": "general-purpose", "description": "Item without a transcript"}))
         out = subprocess.run(["python3", pace.__file__, "--session", "s"], capture_output=True, text=True,
                              env={**os.environ, "PACE_PROJECTS": str(home)}).stdout
         self.assertIn("Finished leads: 1, usual 30 min", out)

@@ -34,8 +34,11 @@ def lead(meta):
     about = json.loads(meta.read_text(encoding="utf-8"))
     if about.get("agentType") != "general-purpose" or about.get("spawnDepth", 1) > 1:
         return None
+    transcript = meta.with_name(meta.name.replace(".meta.json", ".jsonl"))
+    if not transcript.is_file():
+        return None
     start = end = None
-    with meta.with_name(meta.name.replace(".meta.json", ".jsonl")).open(encoding="utf-8") as lines:
+    with transcript.open(encoding="utf-8") as lines:
         for line in lines:
             row = json.loads(line)
             if not row.get("timestamp"):
