@@ -110,7 +110,7 @@ The two review skills need no card and no services. In any git repository, on a 
 | A Figma [access token](https://developers.figma.com/docs/rest-api/authentication/) in `FIGMA_TOKEN` or the macOS keychain item `figma-token`, and Node 22+ | comparing a page with its frame by numbers, [`design-diff.mjs`](skills/pretest/tools/design-diff.mjs) | optional, `pretest` |
 | [Playwright](https://playwright.dev) with its Chromium and WebKit, in the project's `node_modules` or linked as `~/.workflow/playwright` | one run over every page and width in both engines, with shots and the errors found (`skills/pretest/tools/walk.mjs`) |
 | Xcode with an iOS simulator | Mobile Safari checks | optional, `pretest` |
-| [BrowserStack Live](https://www.browserstack.com/live) | real phones | optional, `pretest` |
+| [BrowserStack Live](https://www.browserstack.com/live) or [TestMu Embody](https://www.testmuai.com/), its MCP server named `embody` | real phones; `services/phones.py` keeps one line for them, so that two sessions do not end each other's check | optional, `pretest` |
 
 ## Project cards
 
@@ -120,7 +120,7 @@ Task files (stage, decisions, questions, what was not verified) are kept in `~/.
 
 ## Services
 
-How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, Modern Web Guidance, BrowserStack, mutation testing (Infection, Stryker), Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
+How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, Modern Web Guidance, real phones (BrowserStack, TestMu Embody, and `phones.py`, the line for them), mutation testing (Infection, Stryker), Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
 
 The tracker has no file here: write `~/.workflow/services/<tracker>.md` (how to read a task, with a shell command for it if there is one, comment with a mention, create a task, move it to a column, log time; a write counts as done when a read-back shows it) and give its path in the card's **Services**.
 
