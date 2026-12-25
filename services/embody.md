@@ -4,12 +4,21 @@ Real phones the agent drives itself through the `embody` MCP server: no browser 
 
 - The Starter plan (`plan_status`): 1,000 credits a month, unused ones carry over, 8 credits a minute of a real phone, 1 of the iOS simulator, a session up to 2 hours. `credits_balance` before and after a check, the remainder goes into the report. Out of credits: BrowserStack, and tell the user; no `buy_credits` or `subscribe_plan` without the user's word.
 - Two devices at once for all sessions together: a session holds one at a time, so that another one can work beside it. `lease_create` refuses the third (`CONCURRENCY_LIMIT_REACHED`), nobody's check is cut off: wait or take BrowserStack.
-- Models: iPhone XR to 17 Pro Max and Air, iPads, iOS 14-27; Android 9-18, foldables and tablets included. `lease_get` shows only a part of them: the full list with versions is in `Candidates` of the refusal to a model outside the plan (`device: "iPhone 18 Pro"`), which costs nothing.
+- Models: iPhone XR to 17 Pro Max and Air, iPads, iOS 14-27; Android 9-18, foldables and tablets included. `lease_get` without a lease lists them with versions.
 - Prepare the build, the link and the steps first, then `lease_create` (`real-ios` or `real-android`, `device`, `os_version`, `ttl_seconds`); `lease_release` right after the last step, also after a failure.
 - Open a page: `act` `launch` `com.apple.mobilesafari` or `com.android.chrome` in a call of its own, then in the next one `tap` on the address field (Safari: `id=TabBarItemTitle`), `type` the address, `key` enter. Then `wait_for` with a text of the page instead of a pause.
 - A tap by `text=` / `label=`; a button without a name by x,y of the last `look`. A shot right after a tap may catch a page still loading: look again before calling it a bug.
 - A blank page for more than 15 s: open any other site. It is blank too: the phone is faulty, release it and take another.
 - A stand behind basic auth: Safari shows its window, the fields are in the element list; the password goes in with `sensitive: true`, from where the card says it is kept.
+
+## Browsers
+
+- Android: Chrome `com.android.chrome`, Yandex Browser `com.yandex.browser`, Firefox `org.mozilla.firefox`, Edge `com.microsoft.emmx`, Opera `com.opera.browser`, Samsung Internet `com.sec.android.app.sbrowser` are installed (checked on a Galaxy S24; Yandex on a Pixel 9 too). Yandex: close its two windows (`id=permission_deny_button`, `id=bro_popup_cross_icon`), then the address goes into `id=suggest_omnibox_query_edit` after a tap on `text=#search or site`.
+- An Android phone may come lying on its side even with `orientation: portrait`: `device_control` `rotate` `portrait` after the browser is open.
+- iPhone: Safari and Chrome `com.google.chrome.ios`; no Yandex, Firefox or Edge.
+- Mac (`macos-tahoe`, 1 credit a minute): Safari only. Yandex Browser goes in from its site in half a minute, no admin rights: `curl` the dmg from `https://browser.yandex.ru/download?os=mac&full=1`, `hdiutil attach`, copy to `~/Applications`, open; the window appears after a click on its Dock icon.
+- Linux (`ubuntu`, 0.2 credits a minute): Chrome.
+- Windows: none here. Chrome, Edge, Firefox and Opera on Windows 10 and 11 are in BrowserStack Live; its Yandex is version 14.12 of 2014, useless, and nothing can be installed there.
 
 ## A local build
 
@@ -25,5 +34,6 @@ A real phone there does not open `localhost`; the build gets a temporary address
 ## What stays in BrowserStack
 
 - Smoothness by eye: Embody gives shots and a recording of 10 frames a second, a short stutter does not show.
+- Windows with its browsers.
 - The newest models: iPhone 18, Galaxy S26 Ultra (`NOT_IN_PLAN`).
 - Embody is busy or out of credits.
