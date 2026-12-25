@@ -42,6 +42,17 @@ The items come from the user's list, the task, or a report the task produced (a 
 
 An item may start when fewer than N are running and no running item shares a file with it or is named in its `after:`. Several may: the one that most others wait for. Before each start next to a running item, run the script again with those seconds as the second argument: `Room: 0` now means the computer is out of room, overheated or 1.5 times slower than before the series, and the item waits for the next report. Nothing is running: the next item starts without asking the script.
 
+### Deadline
+
+"До 11 утра" is a deadline: the next such hour by the local clock. By then everything started has shipped, nothing runs and the report is on the screen; tasks may be left over (user 25.12.2026). Count the hours back from it and write them under `## Deadline` in the state file:
+
+1. the report: 20 minutes before the deadline;
+2. the last release starts early enough to be proved and its tasks closed before the report, by the time the earlier releases took; none yet: an hour. No "Release" in the card: the same for the last deploy to the stand;
+3. the last merge into the target: 15 minutes before that release;
+4. the last start: an item starts only when it surely ends before the last merge, by the longest items of this series and not by the usual one (on 24–25.12.2026 half took up to an hour, one in five more than two and a half); none finished yet: count three hours. A batch picked near the deadline is cut to what fits.
+
+An item not ready at the last merge is put aside as a paused one (step 4). The hub may be waiting for a lead with no eye on the clock, so it sets itself two one-shot alarms with `CronCreate`, at the last merge and at the report, each naming the state file and `## Deadline`; the work ends earlier: `CronDelete` both. The user gets one line: until when it works, when the last item starts, and that two alarms in this chat remind the agent to wind up.
+
 A test that fails while another item runs and passes alone: the rest of the series goes one item at a time.
 
 Done when N and the seconds are in the task file and the user got one line: how many run at once, which start now, which wait and for what.
@@ -84,7 +95,15 @@ Only words like "бросай прямо сейчас", "прерви их" cut 
 
 ## 5. End
 
-Every item is `merged`, `paused`, `blocked` or `skipped`. `python3 ../../projects/audit.py --since <start of the series> --html ~/.workflow/log/<project>.html --open` opens the page where the user sees, per MR, what was done by the standard and what was not. A final stage line gives its count, names each MR that is not clean with the reason, and lists the items with their MRs, the reasons of the paused ones, what was decided without the user (`sed -n '/^## Decided without the user/,/^## /p'` over the items' files) and the open questions. When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
+Every item is `merged`, `paused`, `blocked` or `skipped`. `python3 ../../projects/audit.py --since <start of the series> --html ~/.workflow/log/<project>.html --open` opens the page where the user sees, per MR, what was done by the standard and what was not. The final report is the last message of the series, for someone who has just opened the computer and remembers none of it (user 25.12.2026). What it says is checked before it is sent. In this order:
+
+1. **Done**: how many tasks are on production or on the stand, the main ones in plain words, each MR the page does not call clean with the reason;
+2. **Did not work out**: each paused or blocked task, why, where it stands now; what was left in the queue as a number;
+3. **Asked**: who was asked what, with the link to the comment;
+4. **Needed from the user**: only what line 1 of "Without the user" leaves, up to five, each one written in its task already; here one line each, with what people will see, the recommendation and the link. Nothing needed: say so;
+5. **Decided without the user**: the choices people will see (`sed -n '/^## Decided without the user/,/^## /p'` over the items' files), the rest by a link to the files.
+
+When the series is one tracker task, its comment and column go once, per `../ship-task/SKILL.md`, steps 5–6, after the last merge is on the stand.
 
 ## Queue
 

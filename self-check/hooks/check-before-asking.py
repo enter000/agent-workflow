@@ -32,8 +32,10 @@ REASON = (
     "in your last message, open each source that could settle it yourself (the task with its history and comments, "
     "the design, the spec, the code, the stand, a local run, logs) and do the check now. Keep only what only the user "
     "has: a preference or a business decision no source settles, an access, an action by hand, or the word for a step "
-    "that goes outside and cannot be taken back (a merge, a deletion, a publication). Then reply briefly with "
-    "what changed: answers you found, items now checked, questions withdrawn. Nothing changed: one line saying so."
+    "that goes outside and cannot be taken back (a merge, a deletion, a publication). Then reply; the user may open "
+    "the chat hours later and read nothing but this reply. After a report on finished work: the whole report again, "
+    "corrected. Otherwise briefly what changed (answers you found, items now checked, questions withdrawn; nothing: "
+    "one line saying so), with every question that remains in full."
 )
 CAUGHT = " This check fired on: {}."
 MAX_CAUGHT = 5

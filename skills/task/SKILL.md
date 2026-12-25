@@ -118,11 +118,11 @@ Questions to others go per the card's "Questions", after the same sources, as a 
 
 - about the task itself (what it means, what is in it): whoever filed it, and only when no source settles it. The user filed it: line 4 of "Without the user";
 - law, consent, personal data, rights: the lawyer, in every project;
-- anything else: by the card's "People", then by `~/.workflow/services/people.md`, the people all projects share.
+- anything else: by the card's "People", then by `~/.workflow/services/people.md`, the people all projects share, then by the project's wiki and its leader in the tracker (the tracker file's "People").
 
 A comment to the designer: only when the design stays unclear after reading all of it. No questions to backend developers: read and run the backend code, and make the backend change the task needs. Nothing is sent to team chats. A question to others does not stop the work: carry on per your recommendation, say in the question what you did for now, and treat the answer as a rework when it comes. Status comments at shipping are not questions (`../ship-task/SKILL.md`, step 5).
 
-Another person's decision or hands (a text, a legal point, a setting in the admin panel): write to them at once, without asking the user first, as one comment with a mention in the task it is about (none: file it per `../finding/SKILL.md`). The comment says what people meet now, what you need, and the answer you recommend, so that a "yes" is enough; mention only who decides or acts. That someone's requests or data are lost, or that nobody looked at them, is checked in two sources before it is written. Nobody fits: whoever filed the task, or the user when they filed it; the name learnt goes into "People". The user learns whom you asked from the next report.
+Another person's decision or hands (a text, a legal point, a setting in the admin panel): write to them at once, without asking the user first, as one comment with a mention in the task it is about (none: file it per `../finding/SKILL.md`). The comment says what people meet now, what you need, and the answer you recommend, so that a "yes" is enough; mention only who decides or acts. That someone's requests or data are lost, or that nobody looked at them, is checked in two sources before it is written. The name learnt from an answer goes into "People". The user learns whom you asked from the next report.
 
 Each question to a person is a line in Questions with its date and link. Read the answers when you resume the task and when a batch is picked and closed. Two working days without an answer: one reminder under the same comment. Two more: the user gets it. (A question left without a reminder on 07.12.2026 came back two weeks later as a bug on production.)
 
