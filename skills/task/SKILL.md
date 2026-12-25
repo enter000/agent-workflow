@@ -20,7 +20,7 @@ Every task runs this way, with no key word for it (user 25.12.2026: «лучше
 3. **Someone else knows or decides it**: ask them yourself in the task (step 5, "Whom to ask"), and go on by your recommendation until they answer.
 4. **You have a recommendation**, behaviour, look and motion included: build it and write it under `## Decided without the user` in the task file, not under Decisions: the choice, the reason, how to undo it. A thing the task left open that people will see goes into the shipping comment too: «сделал так: …, в задаче это не было указано».
 
-`python3 ../../hooks/series.py on <task file>`, as soon as step 2 has written the file: from then on a turn that asks the user something, or ends with nothing running in the background, is sent back. A question or a remark from the user in the middle gets its answer while the work goes on. `series.py off` once `../ship-task/SKILL.md` has nothing left to do without the user (the comment, the column and the timer included), or the task is put aside by line 1. Then the task's page, `python3 ../../projects/audit.py --mr <iid> --html ~/.workflow/log/<project>-<key>.html --open` (GitLab), and the report, with the list from `## Decided without the user` and the question if there is one.
+`python3 ../../hooks/series.py on <task file>`, as soon as step 2 has written the file: from then on a turn that asks the user something, or ends with nothing running in the background, is sent back. A question or a remark from the user in the middle gets its answer while the work goes on. `series.py off` once `../ship-task/SKILL.md` has nothing left to do without the user (the comment, the column and the session's task mark included), or the task is put aside by line 1. Then the task's page, `python3 ../../projects/audit.py --mr <iid> --html ~/.workflow/log/<project>-<key>.html --open` (GitLab), and the report, with the list from `## Decided without the user` and the question if there is one.
 
 **Together**: the user asked for it in words («давай вместе», «сначала покажи», «давай подумаем») about the task or a part of it. `series.py` stays off, and the choices of line 4 go to the user before the code that depends on them, in the rounds of step 5.
 
@@ -32,7 +32,7 @@ The task belongs to another project than the folder: say where to do it and stop
 
 ## 2. Task
 
-The timer first, before reading the task, when the user keeps one (`~/.timetrack/` exists): `open -g "timetrack://start?task=<id>"`, per the `tt` skill; in a project without tracker tasks, for the task the card names for its time. It names the task of this session; the time itself is counted elsewhere. Done when `grep -l '"<id>"' ~/.timetrack/sessions/*.json` names a file.
+First, before reading the task, mark the session with it, when the user tracks time (`~/.timetrack/` exists): `open -g "timetrack://start?task=<id>"`, per the `tt` skill; in a project without tracker tasks, for the task the card names for its time. It starts no timer: it names the task of this session, and the time itself is counted elsewhere. So no description, stage line or report speaks of a timer (user 26.12.2026). Done when `grep -l '"<id>"' ~/.timetrack/sessions/*.json` names a file.
 
 - Link or number: per the tracker file.
 - Issue: per the host file. The card has an "Issues" section: `../issue/SKILL.md` confirms and sorts the points first, and our part comes back here.

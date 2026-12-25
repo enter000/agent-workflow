@@ -9,7 +9,7 @@ The hub holds the list, the order and the user's answers. Agents with a clean co
 | Role | Does | Starts |
 |---|---|---|
 | hub: the main chat | the state file, which item starts, `lanes.py`, `audit.py`, the user's questions | leads and one-off agents |
-| lead: one per item | the whole item by `SKILL.md`, from its timer to its comment | helpers, at most three at a time |
+| lead: one per item | the whole item by `SKILL.md`, from its task mark to its comment | helpers, at most three at a time |
 | helper: `reviewer`, `verifier`, `browser`, `editor`, a search | one job, one report | nothing; the review skill of `reviewer` runs its own |
 
 Handed over to a one-off agent, each with a brief as short as a lead's: reading the backlog and laying the batch out in the state file ("Batch", step 1); the release, the look at production and the closing of its tasks ("Batch", steps 4–5). A question of the user's that needs the code, the tracker or a log goes to the lead of that item by `SendMessage`, a finished lead included, for its context is still there; no such lead: to a new agent. The hub passes the answer on in a few lines.
@@ -73,7 +73,7 @@ An item of several pages or blocks, or a lead that was compacted before its code
 
 ### Lead
 
-- You carry one item whole: `SKILL.md`, steps 2–8, and `../ship-task/SKILL.md`, on its own branch from `origin/<target>`, with its own MR. "Without the user" there decides for you; `series.py` is the hub's. Steps 5–6 of ship-task (tracker comment, column), the timer and the estimate field only when the item is its own tracker task; for any other item the hub keeps the series task's timer running.
+- You carry one item whole: `SKILL.md`, steps 2–8, and `../ship-task/SKILL.md`, on its own branch from `origin/<target>`, with its own MR. "Without the user" there decides for you; `series.py` is the hub's. Steps 5–6 of ship-task (tracker comment, column), the task mark and the estimate field only when the item is its own tracker task; for any other item the hub keeps the series task's mark on.
 - Your record is the item's task file; without a tracker task of its own, `~/.workflow/tasks/<project>/<series id>-<item>.md`. Everything the user or a later agent may ask about goes there: decisions, questions, checks, Not verified.
 - Leave the files of the items running beside you alone and take a dev server port of your own. The target moved while you worked: take it in and run the check command again before the merge.
 - Start the helpers the steps call for, at most three at a time; another lead is never one of them.
@@ -113,7 +113,7 @@ When the series is one tracker task, its comment and column go once, per `../shi
 
 A queue is a series of separate tracker tasks the user named once: by keys («очередь на сегодня», then the keys) or as the backlog («бери по приоритету»). Naming a task there is the go-ahead for it: assignee, column, branch, code. It runs by steps 1–5 in batches (below), with these differences:
 
-- the state file is `~/.workflow/tasks/<project>/queue-<YYYY-MM-DD>.md`; each item has its own task file and timer;
+- the state file is `~/.workflow/tasks/<project>/queue-<YYYY-MM-DD>.md`; each item has its own task file and task mark;
 - named by keys: the items keep the user's order, only the user adds to it, and a finding filed along the way waits in the tracker. Named as the backlog: highest priority first, and a finding joins the next batch by its priority;
 - it holds this project's tasks: a task of another project is named to the user at the start, with the folder to run it in;
 - the In progress column holds only what is being worked on: an item goes merge, stand, comment, column before its place is taken by the next one;

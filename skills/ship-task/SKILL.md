@@ -75,6 +75,6 @@ Check once right away. Not there yet: one background shell command does the wait
 
 While it waits, the answer says where the task waits for the deploy (Hold, or the column step 8 left it in) and that the check runs only while this session is open; a new session resumes from stage "deploying". Done when the stand is checked, the comment is posted and the task is in the column of step 6; stage in the task file: "merged".
 
-## 10. Timer
+## 10. Task mark
 
-Stage "merged" (step 8 or 9) ends the work on the task: `~/.timetrack/tt.py note <id> '<what was done>'`, then `open -g "timetrack://stop?task=<id>"`, per the `tt` skill (user's correction 16.12.2026). Done when `~/.timetrack/tt.py unsent` shows the task's segment closed.
+Stage "merged" (step 8 or 9) ends the work on the task: `~/.timetrack/tt.py note <id> '<what was done>'`, then `open -g "timetrack://stop?task=<id>"`, per the `tt` skill (user's correction 16.12.2026): it takes the task's mark off the session, no timer is involved and none is mentioned to the user. Done when `grep -l '"<id>"' ~/.timetrack/sessions/*.json` no longer names this session's file.
