@@ -44,12 +44,11 @@ An item may start when fewer than N are running and no running item shares a fil
 
 ### Deadline
 
-"До 11 утра" is a deadline: the next such hour by the local clock. By then everything started has shipped, nothing runs and the report is on the screen; tasks may be left over (user 25.12.2026). Count the hours back from it and write them under `## Deadline` in the state file:
+"До 11 утра" is a deadline: the next such hour by the local clock. By then everything started has shipped or is put aside, nothing runs and the report is on the screen (user 25.12.2026).
 
-1. the report: 20 minutes before the deadline;
-2. the last release starts early enough to be proved and its tasks closed before the report, by the time the earlier releases took; none yet: an hour. No "Release" in the card: the same for the last deploy to the stand;
-3. the last merge into the target: 15 minutes before that release;
-4. the last start: an item starts only when it surely ends before the last merge, by the longest items of this series and not by the usual one (on 24–25.12.2026 half took up to an hour, one in five more than two and a half); none finished yet: count three hours. A small one (one place, no migration, no new behaviour) goes by the longest small one, so that the last hours are not idle. A batch picked near the deadline is cut to what fits.
+`python3 ../../services/pace.py --until 11:00 --release <minutes the earlier releases took>` counts the hours back from it (the report, the release, the last merge) by how long the leads of this series really took, and says whether another item fits. Write the hours under `## Deadline` in the state file, and run the script again before every start: it answers, not your feeling of time. A card without a "Release": `--release` is the deploy to the stand.
+
+Keep starting items as long as the usual one fits, and then the smallest ones that do, by their estimate. An item that runs out of time costs little: it is put aside and the next series goes on from its branch, while an idle morning is lost (user 25.12.2026: both night series stopped starting items two hours before the deadline and finished an hour and a half early).
 
 An item not ready at the last merge is put aside as a paused one (step 4). The hub may be waiting for a lead with no eye on the clock, so it sets itself two one-shot alarms with `CronCreate`, at the last merge and at the report, each naming the state file and `## Deadline`; the work ends earlier: `CronDelete` both. The user gets one line: until when it works, when the last item starts, and that two alarms in this chat remind the agent to wind up.
 
@@ -77,7 +76,7 @@ An item of several pages or blocks, or a lead that was compacted before its code
 - A stage that ends (tests on the old code, the code, a review, the browser check, the MR) 20 minutes or more after the start or your last message: one line by `SendMessage` to `main`: what is finished, what runs now, what is left.
 - Return three lines: the MR link and whether it is merged; the question for the user, or none; the convention later items must follow, or none.
 
-While it runs, the hub answers the user and passes each stage line on as one line: the item, the minutes it has run, the stage, and about how long is left, judged by the earlier items of the series. Without it the user sits through 40–70 silent minutes and has to ask (user 22.12.2026). Done when the three lines are back.
+While it runs, the hub answers the user and passes each stage line on as one line: the item, the minutes it has run, the stage, and about how long is left, by `pace.py` (above, "Deadline"): running minutes and how long the earlier leads took. Without it the user sits through 40–70 silent minutes and has to ask (user 22.12.2026). Done when the three lines are back.
 
 ## 3. Report
 

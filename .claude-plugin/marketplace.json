@@ -28,6 +28,17 @@
             ]
           }
         ],
+        "UserPromptSubmit": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/clock.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
         "PreToolUse": [
           {
             "matcher": "Agent|Task|Edit|Write|MultiEdit|NotebookEdit|mcp__.*(chrome|devtools|browser|playwright).*",
@@ -47,6 +58,15 @@
               {
                 "type": "command",
                 "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/block-code-comments.py\"",
+                "timeout": 10
+              }
+            ]
+          },
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/clock.py\"",
                 "timeout": 10
               }
             ]

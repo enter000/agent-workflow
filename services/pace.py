@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""How long the leads of this series really take, and whether one more fits before a deadline.
+
+pace.py                               finished leads (usual and longest), running leads with their minutes
+pace.py --until 11:00 [--release 40]  also the hours counted back from the deadline and whether to start another item
+A lead is a general-purpose subagent the hub started; its time runs from its first line to its first report.
+Test: python3 test_pace.py.
+"""
+import argparse
+import json
+import os
+import statistics
+from datetime import datetime, timedelta
+from pathlib import Path
+
+PROJECTS = Path(os.environ.get("PACE_PROJECTS", Path.home() / ".claude" / "projects"))
+REPORT_BEFORE = 20
+MERGE_BEFORE_RELEASE = 15
+UNKNOWN = 60
+SHORTEST_LEAD = 5
+
+
+def minutes(start, end):
+    return round((end - start).total_seconds() / 60)
+
+
+def lead(meta):
+    about = json.loads(meta.read_text(encoding="utf-8"))
+    if about.get("agentType") != "general-purpose" or about.get("spawnDepth", 1) > 1:
+        return None
+    start = end = None
+    with meta.with_name(meta.name.replace(".meta.json", ".jsonl")).open(encoding="utf-8") as lines:
+        for line in lines:
+            row = json.loads(line)
+            if not row.get("timestamp"):
+                continue
+            moment = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00")).astimezone()
+            start = start or moment
+            if '"name":"SubagentHandback"' in line.replace(": ", ":"):
+                end = moment
+                break
+    return start and {"name": about.get("description") or meta.stem, "start": start, "end": end}
+
+
+def deadline(text, now):
+    hour, minute = map(int, text.split(":"))
+    end = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    return end if end > now else end + timedelta(days=1)
+
+
+def plan(until, now, release, usual):
+    end = deadline(until, now)
+    report = end - timedelta(minutes=REPORT_BEFORE)
+    going_out = report - timedelta(minutes=release)
+    merge = going_out - timedelta(minutes=MERGE_BEFORE_RELEASE)
+    left = minutes(now, merge)
+    fits = "START another" if left >= usual else f"only an item of up to {left} min" if left > 10 else "START nothing"
+    return [f"Deadline {end:%d.%m %H:%M}: last merge {merge:%H:%M}, release {going_out:%H:%M}, report {report:%H:%M}",
+            f"Last usual start {merge - timedelta(minutes=usual):%d.%m %H:%M}; until the last merge {left} min: {fits}"]
+
+
+def main():
+    ask = argparse.ArgumentParser()
+    ask.add_argument("--session", default=os.environ.get("CLAUDE_CODE_SESSION_ID"))
+    ask.add_argument("--until")
+    ask.add_argument("--release", type=int, default=60)
+    args = ask.parse_args()
+    now = datetime.now().astimezone()
+    leads = [found for meta in PROJECTS.glob(f"*/{args.session}/subagents/*.meta.json") if (found := lead(meta))]
+    done = [minutes(one["start"], one["end"]) for one in leads if one["end"]]
+    done = [took for took in done if took >= SHORTEST_LEAD]
+    usual = round(statistics.median(done)) if done else UNKNOWN
+    print(f"Now {now:%d.%m %H:%M}. Finished leads: {len(done)}, usual {usual} min{'' if done else ' (a guess)'}, longest {max(done, default=0)} min")
+    for one in sorted((one for one in leads if not one["end"]), key=lambda one: one["start"]):
+        print(f"Running {minutes(one['start'], now)} min: {one['name']}")
+    if args.until:
+        print("\n".join(plan(args.until, now, args.release, usual)))
+
+
+if __name__ == "__main__":
+    main()
