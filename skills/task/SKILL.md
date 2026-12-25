@@ -144,6 +144,8 @@ By the project's rules. Every decision has a source: spec item, description, des
 
 Before building a new modal, popover, menu, carousel, form, or a scroll or entrance animation (the rough variants of step 5 included), find and read its guide per [`../../services/modern-web.md`](../../services/modern-web.md). A fix or a restyle of an existing one goes without.
 
+A look while coding stays cheap: Chrome at the phone width on the local server; a Safari doubt goes to a real iPhone at once ([`../../services/embody.md`](../../services/embody.md), "Quick look or full check"). The full check on phones comes once, in step 7.
+
 A visible result goes to the user, or is called done or matching, once `../pretest/SKILL.md`, step 3, has compared its frames whole on the current commit.
 
 Before every commit `git -C <folder> branch --show-current` is the task file's branch; another one: stop and sort it out. Commit locally on your own, `git add` by path, one commit per finished change. A rework for a new fact (a bug found, a browser limit, the user's or QA's word) is its own commit naming that fact; `--amend` or `fixup` only for a slip in a commit not yet pushed (a typo, a lint error). The subject says what changed. The body says why wherever the diff does not: a workaround, a constant, an unusual order or a rejected option gets its place and its outside reason (browser and version, the backend's behaviour, the spec item, a person's dated word). The body is where a code comment's reason goes. Pushing belongs to shipping.

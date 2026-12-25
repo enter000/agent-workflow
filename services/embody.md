@@ -11,6 +11,12 @@ Real phones the agent drives itself through the `embody` MCP server: no browser 
 - A blank page for more than 15 s: open any other site. It is blank too: the phone is faulty, release it and take another.
 - A stand behind basic auth: Safari shows its window, the fields are in the element list; the password goes in with `sensitive: true`, from where the card says it is kept.
 
+## Quick look or full check
+
+- While the code is being written: Chrome at the phone width on `localhost`, seconds and no credits. A Safari doubt at that stage goes straight to a real iPhone here: ready in 2 s, a local build from the link to three screens in 49 s (26.12.2026).
+- Before the MR and on the stand after the merge: the real phones, as `pretest` step 3 says.
+- Virtual phones are no shortcut: `ios-simulator` took almost 4 minutes to start (26.12.2026, iOS 27.1) and opened as a foldable, so name the `device`. It is worth it for a long session, 1 credit a minute against 8. The Mac's own simulator ([`../skills/pretest/ios.md`](../skills/pretest/ios.md)) starts in 15 s and opens `localhost`, but its iOS may be years old.
+
 ## Browsers
 
 - Android: Chrome `com.android.chrome`, Yandex Browser `com.yandex.browser`, Firefox `org.mozilla.firefox`, Edge `com.microsoft.emmx`, Opera `com.opera.browser`, Samsung Internet `com.sec.android.app.sbrowser` are installed (checked on a Galaxy S24; Yandex on a Pixel 9 too). Yandex: close its two windows (`id=permission_deny_button`, `id=bro_popup_cross_icon`), then the address goes into `id=suggest_omnibox_query_edit` after a tap on `text=#search or site`.
