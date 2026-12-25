@@ -82,6 +82,17 @@
       },
       "license": "MIT",
       "repository": "https://github.com/enter000/agent-workflow"
+    },
+    {
+      "name": "english-commits",
+      "source": "./english-commits",
+      "version": "0.1.0",
+      "description": "Keeps the commit messages and merge request titles a coding agent writes in English: a git, glab or gh command with Cyrillic in either does not run, and the agent is told to rewrite the text. For Claude Code and OpenCode.",
+      "author": {
+        "name": "enter000"
+      },
+      "license": "MIT",
+      "repository": "https://github.com/enter000/agent-workflow"
     }
   ]
 }
