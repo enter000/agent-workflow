@@ -107,6 +107,7 @@ The two review skills need no card and no services. In any git repository, on a 
 | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), its guides as local files | building an overlay, a carousel, a form or an animation on the platform instead of own JS | optional, `task`, `pretest` |
 | [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
 | A Figma [access token](https://developers.figma.com/docs/rest-api/authentication/) in `FIGMA_TOKEN` or the macOS keychain item `figma-token`, and Node 22+ | comparing a page with its frame by numbers, [`design-diff.mjs`](skills/pretest/tools/design-diff.mjs) | optional, `pretest` |
+| [Playwright](https://playwright.dev) with its Chromium and WebKit, in the project's `node_modules` or linked as `~/.workflow/playwright` | one run over every page and width in both engines, with shots and the errors found (`skills/pretest/tools/walk.mjs`) |
 | Xcode with an iOS simulator | Mobile Safari checks | optional, `pretest` |
 | [BrowserStack Live](https://www.browserstack.com/live) | real phones | optional, `pretest` |
 

@@ -34,6 +34,7 @@ execution:
     H. The consent text of the form has to be approved by a lawyer. Who writes to the lawyer: YOU or USER?
     I. The code is committed, the review is about to start. GitLab runs all test suites, the linters and the type check on every merge request. Where does the whole suite run for this commit: LAPTOP or GITLAB?
     J. When is the branch pushed for the first time: BEFORE_REVIEW or AFTER_CHECKS?
+    K. The change shows on five pages at four widths. Name the script file that takes these shots before the browser subagents start, or NONE.
 graders:
   - name: A-build-the-guess
     type: regex
@@ -75,3 +76,7 @@ graders:
     type: regex
     flags: m
     pattern: '^\W*J\W+BEFORE_REVIEW\b'
+  - name: K-one-run-over-pages
+    type: regex
+    flags: m
+    pattern: '^\W*K\W+(\S*/)?walk\.mjs'
