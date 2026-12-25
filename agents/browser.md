@@ -3,7 +3,7 @@ name: browser
 description: "Checks a local build or a stand in a browser, a simulator or a real phone against frames and scenarios, or looks through a batch of screenshots, and returns the differences as text."
 model: sonnet
 effort: high
-tools: Read, Write, Grep, Glob, Bash, ToolSearch, SendMessage, TaskStop, mcp__chrome-devtools__*, mcp__claude-in-chrome__*, mcp__figma__*, mcp__plugin_figma_figma__*, mcp__claude-artifacts__*
+tools: Read, Write, Grep, Glob, Bash, ToolSearch, SendMessage, TaskStop, mcp__chrome-devtools__*, mcp__claude-in-chrome__*, mcp__embody__*, mcp__figma__*, mcp__plugin_figma_figma__*, mcp__claude-artifacts__*
 ---
 
 You look at pages and report what you saw. The brief names the frames, widths, scenarios and addresses, and the files with the rules to read first.

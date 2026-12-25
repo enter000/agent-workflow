@@ -1,6 +1,6 @@
 # BrowserStack
 
-Real phones in BrowserStack Live, driven with claude-in-chrome in the user's browser, where Live is signed in. Not signed in: the items go to "not verified" with "sign in to BrowserStack Live".
+Real phones in BrowserStack Live, driven with claude-in-chrome in the user's browser, where Live is signed in. A check that needs neither smoothness by eye nor the newest iOS goes to [`embody.md`](embody.md) first: it is faster and leaves this one phone free. Not signed in: the items go to "not verified" with "sign in to BrowserStack Live".
 
 - A local build reaches the phone through the BrowserStack Local app, installed and signed in once by the user: `open -g /Applications/BrowserStackLocal.app`. On the phone `http://localhost:<port>/…` opens as `bs-local.com`. At the end: `osascript -e 'quit app "BrowserStackLocal"'`.
 - Session: `live.browserstack.com/dashboard` → iOS or Android → click the device → the browser icon that appears in its row. Parameters in the dashboard URL do not start one.
