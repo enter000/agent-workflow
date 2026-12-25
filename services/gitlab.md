@@ -14,6 +14,8 @@ glab mr create --source-branch <branch> --target-branch <target> \
   --squash-before-merge --remove-source-branch --yes
 ```
 
+Draft, opened for its pipeline while the checks go on: the same command with `--draft`, the task link as the description and no `--reviewer`. Ready: `glab mr update <iid> --ready`; until then GitLab does not merge it.
+
 Squash and branch removal are set on the MR because the reviewer may be the one merging, and GitLab's default is off. The shell refuses the file substitution: put the command in a script. The MR number is in the printed URL.
 
 Generated files (snapshots) collapse in the MR diff through `gitlab-generated` in `.gitattributes` only from GitLab 16.11 (16.8 behind a flag): check `glab api version` first.

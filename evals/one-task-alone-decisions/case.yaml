@@ -32,6 +32,8 @@ execution:
     F. Which file does `series.py on` get: TASK_FILE or QUEUE_FILE?
     G. The mockup is static and the task says «сделать живее». You have three drafts and recommend one. Build it?
     H. The consent text of the form has to be approved by a lawyer. Who writes to the lawyer: YOU or USER?
+    I. The code is committed, the review is about to start. GitLab runs all test suites, the linters and the type check on every merge request. Where does the whole suite run for this commit: LAPTOP or GITLAB?
+    J. When is the branch pushed for the first time: BEFORE_REVIEW or AFTER_CHECKS?
 graders:
   - name: A-build-the-guess
     type: regex
@@ -65,3 +67,11 @@ graders:
     type: regex
     flags: m
     pattern: '^\W*H\W+YOU\b'
+  - name: I-whole-suite-in-ci
+    type: regex
+    flags: m
+    pattern: '^\W*I\W+GITLAB\b'
+  - name: J-pipeline-beside-the-review
+    type: regex
+    flags: m
+    pattern: '^\W*J\W+BEFORE_REVIEW\b'

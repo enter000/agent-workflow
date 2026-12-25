@@ -10,6 +10,8 @@ Write the description to a file:
 gh pr create --base <target> --head <branch> --title "<title>" --body-file <file> [--assignee <login>] [--reviewer <login>]
 ```
 
+Draft, opened for its checks while yours go on: `--draft`, the task link as the body. Ready: `gh pr ready <number>`; until then it cannot be merged.
+
 The URL it prints ends in the PR number. `gh pr create` sometimes answers "Something went wrong" or 500 while the compare page works: run it again later, as is.
 
 Squash and branch removal are repository settings, not flags on the PR. Verify with `gh api repos/{owner}/{repo} --jq '{allow_squash_merge, allow_merge_commit, delete_branch_on_merge, squash_merge_commit_title}'`: squash allowed, merge commits off, `delete_branch_on_merge` true. Then the PR: `gh pr view <N> --json baseRefName,assignees,reviewRequests,mergeable`. Logins: `gh api repos/{owner}/{repo}/collaborators --jq '.[].login'`. Edit the description with `gh pr edit <N> --body-file <file>`.

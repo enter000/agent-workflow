@@ -154,7 +154,7 @@ A task of several items: each finished item gets the card's "Checks" (none: the 
 
 Tests: before writing the first one, read [`tests.md`](tests.md) and list the breakages with their levels. One test per distinct breakage, at the lowest level where it shows (unit, integration, browser, screenshot); inputs of the same rule are rows of one test.
 
-Slow runs (a test recording, a full suite, a build, a mutation check) go in this order: the code is written; its review starts at once, side by side with the first slow run; the review's fixes; then the runs only the final code needs (the mutation check, the last replay), once. A review started after them sends every finding back through them (once it went recording, mutation check, review, recording again: about 10 minutes lost).
+Slow runs on this computer (a test recording, a build, a mutation check; whole suites are CI's, `../pretest/SKILL.md`, step 2) go in this order: the code is written; its review starts at once, side by side with the first slow run; the review's fixes; then the runs only the final code needs (the mutation check, the last replay), once. A review started after them sends every finding back through them (once it went recording, mutation check, review, recording again: about 10 minutes lost).
 
 ## 7. Check
 

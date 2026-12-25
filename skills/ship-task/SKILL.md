@@ -9,7 +9,7 @@ First find the card with `../../projects/find-card.sh` from the project folder. 
 
 Runs after `task` by itself, or when the user asks to ship. Steps 1–4 and 7 go in one go; step 8 follows at once after a "would merge" call when the card's "Merge" lets the agent merge alone, else on the user's word, or once the reviewer has merged. Steps 5–6 wait for step 9 when QA tests on a stand built from the target (the card's "Stands"): the comment and the To test column go out once the merge is on that stand, whatever the card's "Columns" says about timing. Without such a stand they go right after step 4. The user asked only for the MR («сделай MR»): steps 1–4 and 7. «залей МР», «влей МР», a colleague's words included, mean the merge, not opening an MR; the merge still waits for the user's word. Free-text instructions after the trigger override only the action steps (MR, comment, people, texts); step 1 and the questions about unrelated files always run. Each finished step: one line to the user.
 
-Skip what is done: commit exists, branch pushed, MR open, comment posted after the latest return from QA; stage "deploying": step 9. New commits on a pushed branch are pushed, and the MR description follows them. Apart from resolving a conflict, shipping edits no project files: before the push a needed edit goes back to step 6 of `../task/SKILL.md` and through step 1 here; after the push it goes into the answer. Only these stop you: unrelated files, a red check not caused by this branch, unclear target, a conflict where the right side is not evident.
+Skip what is done: commit exists, branch pushed, MR open and no longer a draft, comment posted after the latest return from QA; stage "deploying": step 9. New commits on a pushed branch are pushed, and the MR description follows them. Apart from resolving a conflict, shipping edits no project files: before the push a needed edit goes back to step 6 of `../task/SKILL.md` and through step 1 here; after the push it goes into the answer. Only these stop you: unrelated files, a red check not caused by this branch, unclear target, a conflict where the right side is not evident.
 
 The work is already in the target (task file: no branch needed): skip steps 1–4, stage in the task file: "shipped"; the comment links the MRs that did it.
 
@@ -35,7 +35,7 @@ The task's files are the diff against `origin/<target>` plus the working tree. U
 
 ## 4. MR
 
-Per the host file, with squash and branch removal set as it says. Title, description, assignee and reviewer: the card's "MR". Without a template the description is the task link, what is done, what to check. With any template it also carries the task file's "Changed checks" lines, when there are some. Done when the MR's people and flags are verified by a request and the description's links open; stage in the task file: "shipped".
+Per the host file, with squash and branch removal set as it says. The draft `pretest` opened becomes this MR: give it its description and people, then take the draft mark off. Title, description, assignee and reviewer: the card's "MR". Without a template the description is the task link, what is done, what to check. With any template it also carries the task file's "Changed checks" lines, when there are some. Done when the MR's people and flags are verified by a request and the description's links open; stage in the task file: "shipped".
 
 ## 5. Comment
 
