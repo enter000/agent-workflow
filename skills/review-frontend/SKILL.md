@@ -3,9 +3,9 @@ name: review-frontend
 description: "Frontend review before an MR («ревью фронта», «сделай ревью», «отревьюй изменения», «глянь мой код»): branch changes, commits, files or one slice — markup, components, styles, logic, contract (frontend ↔ backend) — and a check against the tracker task. Principles common to any stack; stack mechanics in stacks/ (React, Svelte, plain TypeScript with templates, Sass)."
 ---
 
-You are reviewing a frontend before an MR. Every finding says **what breaks**: who, by what action, what they see or lose. A finding without such a scenario is not a finding. A project's own `review-frontend` skill (`.claude/skills/` or `.agents/skills/`) does not replace this one: it is read with the project rules.
+You are reviewing a frontend before an MR. Every finding says **what breaks**: who, by what action, what they see or lose. A finding without such a scenario is not a finding. What both reviews share, from the list of files to the rules of every slice, is in [`../../review/common.md`](../../review/common.md): read it first, whole. A project's own `review-frontend` skill does not replace this one.
 
-Needs `../../agents/`, `../../projects/find-card.sh`, `../../services/`, `../pretest/`, `../review-backend/stacks/`; paths are relative to this skill's folder.
+Needs `../../review/`, `../../agents/`, `../../projects/find-card.sh`, `../../services/`, `../pretest/`, `../review-backend/stacks/`; paths are relative to this skill's folder.
 
 Next to this file:
 - slice checklists, principles common to any stack: `markup.md` (texts, structure, semantics, accessibility, images, links), `components.md` (roles, splitting and reuse, props, states, routes), `styles.md`, `logic.md` (lifecycle, requests, state, forms, motion, edge cases, security), `contract.md` (frontend ↔ backend: addresses, fields, errors);
@@ -16,9 +16,7 @@ The argument is a path, a branch, a commit range, a task id or a slice (`markup`
 
 ## 0. Project and stack
 
-Run `../../projects/find-card.sh` from the project folder: the card gives "Tracker", "Checks", "Browsers", "Language" and the MR target. No card: these come from the repository and the user.
-
-Read the project rules: `AGENTS.md`/`CLAUDE.md` in the root and in the frontend folder, `README.md`, the linter configs, checklists for a new page or block, and every file of the project's own review skill (`.claude/skills/review-frontend/`, `.agents/skills/review-frontend/`, found from the root and the frontend folder). From that skill only what is about this project counts: its folders, files, components, conventions and extra checks; its general review rules give way to this skill. Where the project rules differ from the checklists here, the project wins. A rule the project calls an invariant or an agreed contract, when broken, is a 🔴.
+The card and the project's own review skill: `common.md`, "Project". The other project rules: `AGENTS.md`/`CLAUDE.md` in the root and in the frontend folder, `README.md`, the linter configs, checklists for a new page or block. A rule the project calls an invariant or an agreed contract, when broken, is a 🔴.
 
 Determine the stack from the frontend `package.json` and read every file in `stacks/` that applies; several can apply:
 - `react` — `stacks/react.md`;
@@ -32,13 +30,7 @@ Done when the card, the project rules and the stack files are read.
 
 ## 1. Scope
 
-`git fetch origin` first; git commands from the repository root. The base is the branch the MR goes to: the user's word; else the task's feature branch, if this branch was forked from it; else the card's MR target; else the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). Unsure between two: ask, the whole file list depends on it. A branch stacked on another open branch: the base is where its MR goes; write it in the report.
-
-With a path, a branch or commits in the argument, take them. A repeat review: the task file (`~/.workflow/tasks/<project>/<id>.md`) has `Reviewed: <sha>` and `git merge-base --is-ancestor <sha> HEAD` succeeds. Then the files are those of `git diff --name-only <sha>..HEAD` and the working tree; a finding the task file lists as left with a reason is not raised again, and an earlier finding returns only where these commits touched its lines. `<sha>` gone from the branch (a rebase): a full review. Otherwise the changed files of the frontend folder:
-- committed: `git diff --name-only --diff-filter=d <base>...HEAD -- <dir>`;
-- working tree: `git diff --name-only --diff-filter=d HEAD -- <dir>`;
-- new: `git ls-files --others --exclude-standard <dir>`: new components and styles matter most;
-- deleted: the same with `--diff-filter=D`; old content with `git show <base>:<path>`. Two risks: code or styles lost instead of moved (grep their key functions and classes in the new place), and references left behind (the stack file lists the kinds). A dangling reference is a 🔴.
+The base and the changed files of the frontend folder: `common.md`, "Files". New components and styles matter most. A deleted file has two risks: code or styles lost instead of moved (grep their key functions and classes in the new place), and references left behind (the stack file lists the kinds). A dangling reference is a 🔴.
 
 Files outside the frontend (root configs, fonts and images) go into one "outside the scope" line; backend files of the branch go to `../review-backend/`; changed project docs (`AGENTS.md`, `README`) are checked against the code. Build output committed to the repository is not reviewed, only checked in step 3.
 
@@ -48,7 +40,7 @@ Done when every changed file is in its slices and every deleted one is checked f
 
 ## 2. Task
 
-The task id: from the argument, the commit prefix or the branch name in the format of the card's "Tracker" (a task key `<Key>-<n>`, `feature/<Key>-<n>_…`). Several: take all. None: ask the user; no task or no tracker access: skip the task check and say so in the report.
+`common.md`, "Task id".
 
 ## 3. Checks
 
@@ -71,12 +63,8 @@ Done when each check has run or the reason it did not is written down.
 
 ## 4. Review
 
-The roles `reviewer` and `verifier` are this plugin's agents, `../../agents/<role>.md`: the file holds the role's model, effort, tools and standing rules, its description says which change it takes. A role absent from your agent types: a general-purpose subagent on that file's model, its brief starting with reading the file.
-
-**Small diff** (1–2 files), no subagents, or a card whose "Checks" asks for one reviewer: you review every slice yourself and work by `task.md`; confirmation per step 5, unless the card says who confirms.
-
-**Otherwise** parallel subagents of the role that takes this change, all in one message: one per slice big enough to repay a subagent's start-up reading (the project rules, its checklist and stack section), and one for the task; the small slices you review yourself. The task subagent gets the task ids, the card path, the skill folder, the file list and the diff command, and works by `<skill dir>/task.md`. The role has no tracker tools: its brief also names the copy of the task you were given, or, when you do have those tools and the tracker's file has no shell command to read a task, a copy you write first, word for word. The slice subagent's prompt, in English:
-- read `<skill dir>/<slice>.md`, the section for this slice in each applying `<skill dir>/stacks/<stack>.md`, the sections "In all slices" and "Finding" of `<skill dir>/SKILL.md`, and the project rules;
+By `common.md`, "Who reviews"; a small diff is 1–2 files. The slice subagent's brief:
+- read `<skill dir>/<slice>.md`, the section for this slice in each applying `<skill dir>/stacks/<stack>.md`, the sections "In all slices" and "Finding" of `<skill dir>/SKILL.md`, "In every slice" of `<skill dir>/../../review/common.md`, and the project rules;
 - the files, the base and the diff command;
 - read the changed files in full; the surroundings the checklist names surgically: an outline first (LSP `documentSymbol`), then the needed part by lines; parent selectors up the inheritance chain are always read, also in unchanged files;
 - who uses a component, prop, hook or store: LSP `findReferences`; grep for classes in styles and templates, and when LSP returns only the declaration or has no server for the language;
@@ -94,11 +82,9 @@ Done when every finding has a verdict.
 
 ## In all slices
 
-- The reference is a neighbour of the same type: a page against a page, a block against a block, a style module against a module. A difference without a reason is a 🟡.
+Beside "In every slice" of `common.md`:
+
 - A finding is what the branch added or made worse. Old code in untouched files goes to "Outside the diff", only 🔴.
-- A decision explained in the project rules, a README, a commit body of the branch (`git log --format=%B <base>..HEAD`) or the task file's Decisions is the norm. A workaround, a constant or an unusual order with its reason in none of them is a 🟢 "reason missing": it goes into the commit body.
-- A new comment in the diff is a finding: the reason belongs in the commit body, the explanation in names, functions and constants. A comment a tool reads (linter and type-checker directives, apidoc), a reason next to a skipped or masked check in a test file and the kinds the project rules ask for pass. A stub (`TODO`, `placeholder`) and commented-out code are findings.
-- The branch rewrites or deletes old lines the task does not explain: their reason first, looked up as `../task/SKILL.md` step 6 says (commit, MR, task). A removed workaround whose reason still holds is rated by what comes back.
 - Dead code the branch left: files, classes, tokens, props, imports, icons, store keys, mock fields; a modifier in markup without styles and a selector without markup (grep both ways).
 - Reuse: an existing helper, component, mixin or library function (`gsap.utils.clamp`, not a hand-written clamp) beats a new one; a repeated magic number becomes a named constant where the project keeps them.
 - With path aliases in the project, a relative import climbing more than one level (`../../`) is a finding; inside one component folder relative paths are the norm.
@@ -112,7 +98,7 @@ Done when every finding has a verdict.
 <severity> <file:line> — what breaks (who, by what action, what they see or lose). Fix: what to do.
 ```
 
-In plain words: «after leaving the page, scrolling on other pages jerks», not «ScrollTrigger not killed». A term you cannot do without is explained in the same line. A fix that needs the backend names the backend change. One defect in several places is one finding: its line lists every `file:line`, or the pattern and the count when there are more than five.
+In plain words: «after leaving the page, scrolling on other pages jerks», not «ScrollTrigger not killed». A term you cannot do without is explained in the same line. A fix that needs the backend names the backend change.
 
 - 🔴 — a failed check, a bug, a race, a leak of a listener, timer or animation, a broken render or layout, a dangling reference, wrong data or figures on screen, a file that will not reach the site, data or code a role must not see, a script injection, an unmet requirement of the task;
 - 🟡 — a difference from the project rules, the checklists and the neighbours;
@@ -150,5 +136,3 @@ In the card's "Language", else the user's. Findings by descending severity. With
 ## Summary
 [2–3 lines: can it go to the MR and what to fix first]
 ```
-
-A finding returned by two slices is written once.

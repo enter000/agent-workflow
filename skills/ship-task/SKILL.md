@@ -77,4 +77,4 @@ While it waits, the answer says where the task waits for the deploy (Hold, or th
 
 ## 10. Task mark
 
-Stage "merged" (step 8 or 9) ends the work on the task: `~/.timetrack/tt.py note <id> '<what was done>'`, then `open -g "timetrack://stop?task=<id>"`, per the `tt` skill (user's correction 16.12.2026): it takes the task's mark off the session, no timer is involved and none is mentioned to the user. Done when `grep -l '"<id>"' ~/.timetrack/sessions/*.json` no longer names this session's file.
+Stage "merged" (step 8 or 9) ends the work on the task: `~/.timetrack/tt.py note <id> '<what was done>'`, then `open -g "timetrack://stop?task=<id>"`, per the `tt` skill: it takes the task's mark off the session. Done when `grep -l '"<id>"' ~/.timetrack/sessions/*.json` no longer names this session's file.

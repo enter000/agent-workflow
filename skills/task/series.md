@@ -4,7 +4,7 @@ A series is a task whose items ship separately, each on its own branch and MR: t
 
 ## Hub
 
-The hub holds the list, the order and the user's answers. Agents with a clean context do the rest, a small item, the backlog and the release included (user 25.12.2026). Its context has to last the whole series: on the night of 24–25.12.2026 a hub that read, searched and released by itself was compacted twice.
+The hub holds the list, the order and the user's answers. Agents with a clean context do the rest, a small item, the backlog and the release included (user 25.12.2026). Its context has to last the whole series.
 
 | Role | Does | Starts |
 |---|---|---|
@@ -50,7 +50,7 @@ An item may start when fewer than N are running and no running item shares a fil
 
 Run it again before every start: it names the biggest estimate that still fits, and that number decides, not your feeling of time. The items left in the list get their estimates in one go (`estimate` skill, "One task", steps 1-3) as soon as the deadline is named, and are written next to them. Every item that fits is started, the biggest first, as many side by side as the computer takes; the last ones to start are the smallest.
 
-An item that runs out of time costs little: it is put aside and the next series goes on from its branch, while an idle morning is lost (night of 25.12.2026: 34 items took 25.2 h against 24.6 h estimated, 29 of them no more than 1.5 of their estimate; both series still stopped starting items two hours before the deadline and were done an hour and a half early).
+An item that runs out of time costs little: it is put aside and the next series goes on from its branch, while an idle morning is lost.
 
 An item not ready at the last merge is put aside as a paused one (step 4). The hub may be waiting for a lead with no eye on the clock, so it sets itself two one-shot alarms with `CronCreate`, at the last merge and at the report, each naming the state file and `## Deadline`; the work ends earlier: `CronDelete` both. The user gets one line: until when it works, when the last item starts, and that two alarms in this chat remind the agent to wind up.
 
@@ -81,7 +81,7 @@ An item of several pages or blocks, or a lead that was compacted before its code
 - Keep stages in your item's file. `SendMessage` to `main` before your report only when another item waits for what you have just merged: each message wakes the hub and stays in its context.
 - Return three lines: the MR link and whether it is merged; the question for the user, or none; the convention later items must follow, or none.
 
-While it runs, the hub waits for the report and answers the user. The user follows the leads in the list of running agents (`hooks/agent-rows.tsx`): the task, its minutes, the last command. An agent that makes no tool call for 15 minutes gets its row marked, and the hub one message with what to do about it; until then nothing about a running lead enters the hub's context (user 25.12.2026: stage messages from three leads woke it four times in half an hour). Asked how it goes: `pace.py` (above, "Deadline") gives each lead's minutes, last commands and silence, and the earlier leads' times for what is left. Done when the three lines are back.
+While it runs, the hub waits for the report and answers the user. The user follows the leads in the list of running agents (`hooks/agent-rows.tsx`): the task, its minutes, the last command. An agent that makes no tool call for 15 minutes gets its row marked, and the hub one message with what to do about it; until then nothing about a running lead enters the hub's context. Asked how it goes: `pace.py` (above, "Deadline") gives each lead's minutes, last commands and silence, and the earlier leads' times for what is left. Done when the three lines are back.
 
 ## 3. Report
 
@@ -116,15 +116,14 @@ A queue is a series of separate tracker tasks the user named once: by keys («о
 - the state file is `~/.workflow/tasks/<project>/queue-<YYYY-MM-DD>.md`; each item has its own task file and task mark;
 - named by keys: the items keep the user's order, only the user adds to it, and a finding filed along the way waits in the tracker. Named as the backlog: highest priority first, and a finding joins the next batch by its priority;
 - it holds this project's tasks: a task of another project is named to the user at the start, with the folder to run it in;
-- the In progress column holds only what is being worked on: an item goes merge, stand, comment, column before its place is taken by the next one;
-- an item that needs the user becomes `blocked: <question>`, one that cannot be merged cleanly becomes `paused: <reason>` (step 4), and the next one starts. The questions reach the user together, up to five, once nothing else can start.
+- the In progress column holds only what is being worked on: an item goes merge, stand, comment, column before its place is taken by the next one.
 
 ### Batch
 
 A batch goes the whole way before the next one is picked: to production where the card has a "Release", else to the stand. Tasks that stop on the stand pile up there until the user remembers to ask for a release (user 22.12.2026). A card with `Batch: no limit` has no release to wait for: its queue runs on, the next task starts as soon as "How many at once" has room, and the tasks are read and closed in tens.
 
 1. **Pick.** Read the answers to the questions asked earlier, in the waiting column too (`SKILL.md`, step 5): an answer brings its task back. Then take open tasks from the top of the queue, as many as the card's "Release", "Batch", says; no line there: ten. Tasks about the same place or the same files make one item: one branch, one MR, a comment and a column for each task. A task that waits for another person's decision gets its question now (`SKILL.md`, step 5) and stays out until the answer. Done when every task looked at is in the batch or has its reason beside it.
-2. **Show.** One list to the user: per task, what people will see; who was asked and what; what stays out. The list informs and the work starts at once: the release came with the start of the queue. An item with a migration that rewrites or drops data becomes `blocked` before its merge into the target, or the next release would carry it to production.
+2. **Show.** One list to the user: per task, what people will see; who was asked and what; what stays out. The work starts at once. An item with a migration that rewrites or drops data becomes `blocked` before its merge into the target, or the next release would carry it to production.
 3. **Items**, by steps 2–4 above.
 4. **Release**, once every item is checked on the stand or out of the batch, by the card's "Release". `git log origin/<production branch>..origin/<target>` first: a commit from outside the batch is named to the user in the line that announces the release, and a fault seen on the stand is fixed or reverted. Nothing is merged into the target from that list until the release is proved.
 5. **Close.** Open each task's place on production, then its comment, time and column by the card. Report: what is on production, who was asked and who answered, what stayed out and why. Then pick the next batch.

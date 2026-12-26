@@ -9,7 +9,8 @@ description:
 
 You are reviewing a backend. The report is read by a frontend developer who cannot judge server code on
 their own, so every finding says **what breaks**: who, by what action, what they see or lose. A finding
-without such a scenario is not a finding.
+without such a scenario is not a finding. What both reviews share, from the list of files to the rules of every
+slice, is in [`../../review/common.md`](../../review/common.md): read it first, whole.
 
 The report and all answers for people are in the card's "Language", else the user's.
 
@@ -42,26 +43,13 @@ along the way and are not in the principles, you collect in the report section "
 
 ## 1. Scope
 
-Git commands — from the repository root. If the argument has a path, a branch or commits — take them. A repeat review: the task
-file (`~/.workflow/tasks/<project>/<id>.md`) has `Reviewed: <sha>` and `git merge-base --is-ancestor <sha> HEAD` succeeds. Then
-the files are those of `git diff --name-only <sha>..HEAD` and the working tree; a finding the task file lists as left with a
-reason is not raised again, and an earlier finding returns only where these commits touched its lines. `<sha>` gone from the
-branch (a rebase): a full review. Otherwise all
-changed files of the backend directory (from the stack file) in the branch against the base. The base is the branch the MR goes to: the user's word; else the card's MR target; else the default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`).
-
-- committed: `git diff --name-only --diff-filter=d <base>...HEAD -- <dir>`;
-- working tree: `git diff --name-only --diff-filter=d HEAD -- <dir>`;
-- new: `git ls-files --others --exclude-standard <dir>`;
-- deleted: the same with `--diff-filter=D`; with grep, find the remaining references to their classes and routes.
+The base and the changed files of the backend directory (from the stack file): `common.md`, "Files". For a deleted
+file, find with grep the remaining references to its classes and routes.
 
 Exclusions (dependencies, lock files, builds) — from the stack file.
 
-Run `../../projects/find-card.sh` from the project folder: the card gives "Tracker" (its file is in `../../services/`), "Language" and the MR target. No card: these come from the repository and the user.
-
-Read the project rules: `README.md`, `AGENTS.md`/`CLAUDE.md`, static analysis configs, and every file of the project's own
-review skill (`.claude/skills/review-backend/`, `.agents/skills/review-backend/`). From that skill only what is about this project
-counts: its folders, files, conventions and extra checks; its general review rules give way to this skill. Where the project rules
-differ from the checklists, the project wins.
+The card and the project's own review skill: `common.md`, "Project". The other project rules: `README.md`,
+`AGENTS.md`/`CLAUDE.md`, static analysis configs.
 
 Find the frontend code for the contract slice: a directory in the repository (`client/`, `frontend/`, `admin/` with
 a frontend `package.json`) or a path from the argument. No frontend — you skip the contract slice and say so in the
@@ -71,10 +59,7 @@ Done when there is a list of files and the project rules have been read.
 
 ## 2. Task
 
-The task number — from the argument, from the prefix of the commit messages of the scope (a task key `<Key>-<n>:`
-or the card's format), or from the branch name (`feature/<Key>-<n>_…`). Several numbers — take all of them. No number — ask
-the user; if there is no task or no access to the tracker, skip the task check and say so
-in the report.
+`common.md`, "Task id".
 
 ## 3. Checks
 
@@ -95,18 +80,11 @@ Done when each check has been run or the reason it was not is written down.
 
 ## 4. Review
 
-The roles `reviewer` and `verifier` are this plugin's agents, `../../agents/<role>.md`: the file holds the role's model, effort, tools and standing rules, its description says which change it takes. A role absent from your agent types: a general-purpose subagent on that file's model, its brief starting with reading the file.
-
-**Small diff** (up to 3 files), no subagents, or a card whose "Checks" asks for one reviewer: you review every slice yourself and work by `task.md`;
-confirmation — per step 5, unless the card says who confirms.
-
-**Everything else** — parallel subagents of the role that takes this change, all in one message: one per slice with enough of the diff to repay a subagent's start-up reading (the project rules, its
-checklist and stack section), and one for the task; the other slices you review yourself. The task subagent gets the task
-numbers, the card path, the file list and the diff command and works by `task.md`. The role has no tracker tools: its brief also names the copy of the task you were given, or, when you do have those tools and the tracker's file has no shell command to read a task, a copy you write first, word for word. The slice subagent prompt is in English:
+By `common.md`, "Who reviews"; a small diff is up to 3 files. The slice subagent's brief:
 
 - read `<this skill's folder>/<slice>.md`, the section of `<this skill's folder>/stacks/<stack>.md` for
-  this slice (if the stack file exists), and the sections "In all slices" and "Finding" of
-  `<this skill's folder>/SKILL.md`;
+  this slice (if the stack file exists), the sections "In all slices" and "Finding" of
+  `<this skill's folder>/SKILL.md`, and "In every slice" of `<this skill's folder>/../../review/common.md`;
 - the files and the diff command;
 - read the files under review in full; read the surroundings its checklist names surgically: an
   outline first (LSP `documentSymbol`), then only the needed method by line range (`grep -n`, then Read
@@ -141,6 +119,8 @@ Done when every finding has a verdict.
 
 ## In all slices
 
+Beside "In every slice" of `common.md`:
+
 - You walk the whole chain: the route and its middleware → controller → logic (handler, service) → model →
   table schema. You check a finding against real input, not "in theory".
 - Who calls a method and where a class is defined — via LSP (`findReferences`, `incomingCalls`,
@@ -149,11 +129,6 @@ Done when every finding has a verdict.
   the project: search with grep in the backend directory, without `vendor`/`node_modules`.
 - Old code the branch did not touch — only if the branch made the problem reachable or worse. Otherwise
   into a separate section "Outside the diff" and only 🔴 (leak, data loss, access to someone else's data).
-- You compare with a neighbour of the same type: a new handler — with a neighbouring handler, a test — with a neighbouring test.
-  A difference from the neighbours without a reason is a 🟡 finding.
-- A decision explained in the project rules, a README, a commit body of the branch (`git log --format=%B <base>..HEAD`) or the task file's Decisions is the norm. A workaround, a constant or an unusual order with its reason in none of them is a 🟢 "reason missing": it goes into the commit body.
-- A new comment in the diff is a finding: the reason belongs in the commit body, the explanation in names, functions and constants. A comment a tool reads (linter and type-checker directives, apidoc), a reason next to a skipped or masked check in a test file and the kinds the project rules ask for pass. A stub (`TODO`, `placeholder`) and commented-out code are findings.
-- The branch rewrites or deletes old lines the task does not explain: their reason first, looked up as `../task/SKILL.md` step 6 says (commit, MR, task). A removed workaround whose reason still holds is rated by what comes back.
 
 ## Finding
 
@@ -162,8 +137,7 @@ Done when every finding has a verdict.
 ```
 
 In plain words, without jargon: "two buyers buy the same lot at the same moment", not "TOCTOU".
-A term you cannot do without, you explain in the same line. One defect in several places is one finding: its line lists
-every `file:line`, or the pattern and the count when there are more than five.
+A term you cannot do without, you explain in the same line.
 
 - 🔴 — loss or corruption of data, access to someone else's data, leak of secrets and personal data, a 500 or a process
   crash on normal input, an analyzer error, a failed test;
@@ -230,5 +204,3 @@ Run by: job `phpunit`, green, 353 tests | nobody: no CI job runs them
 ## Summary
 [2–3 lines: can it go to the MR and what to fix first]
 ```
-
-A finding returned by two slices is written once.

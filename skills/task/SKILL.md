@@ -9,7 +9,7 @@ Carry the task from the link to the end; a link, a number or an issue is enough,
 
 At each stage the user gets one line: what is done and what comes next (taken, branch X from Y; built, checking; MR !N open; merged). A subagent working in the background: one line when it starts, what it does and what it brings back.
 
-Text for people (questions, comments) is in the card's language; without a card, in the user's. MR titles are in English in every project. The MR description is in the language the card's "Language" names for it; not named there: English on GitHub, the language of text for people on any other host.
+Text for people (questions, comments) is in the card's language; without a card, in the user's. MR titles are in English in every project. The language of the MR description: `../ship-task/SKILL.md`.
 
 ## Without the user
 
@@ -119,11 +119,11 @@ Questions to others go per the card's "Questions", after the same sources, as a 
 
 - about the task itself (what it means, what is in it): whoever filed it, and only when no source settles it. The user filed it: line 4 of "Without the user";
 - law, consent, personal data, rights: the lawyer, in every project;
-- anything else: by the card's "People", then by `~/.workflow/services/people.md`, the people all projects share, then by the project's wiki and its leader in the tracker (the tracker file's "People").
+- anything else: by the card's "People", then by `~/.workflow/services/people.md`, the people all projects share, then by the project's wiki and its leader in the tracker (the tracker file's "People"); nobody fits: whoever filed the task.
 
 A comment to the designer: only when the design stays unclear after reading all of it. No questions to backend developers: read and run the backend code, and make the backend change the task needs. Nothing is sent to team chats. A question to others does not stop the work: carry on per your recommendation, say in the question what you did for now, and treat the answer as a rework when it comes. Status comments at shipping are not questions (`../ship-task/SKILL.md`, step 5).
 
-Another person's decision or hands (a text, a legal point, a setting in the admin panel): write to them at once, without asking the user first, as one comment with a mention in the task it is about (none: file it per `../finding/SKILL.md`). The comment says what people meet now, what you need, and the answer you recommend, so that a "yes" is enough; mention only who decides or acts. That someone's requests or data are lost, or that nobody looked at them, is checked in two sources before it is written. The name learnt from an answer goes into "People". The user learns whom you asked from the next report.
+Another person's decision or hands (a text, a legal point, a setting in the admin panel) go the same way, at once and without asking the user first, in the task it is about (none: file it per `../finding/SKILL.md`). The comment says what people meet now, what you need, and the answer you recommend, so that a "yes" is enough; mention only who decides or acts. That someone's requests or data are lost, or that nobody looked at them, is checked in two sources before it is written. The name learnt from an answer goes into "People". The user learns whom you asked from the next report.
 
 Each question to a person is a line in Questions with its date and link. Read the answers when you resume the task and when a batch is picked and closed. Two working days without an answer: one reminder under the same comment. Two more: the user gets it. (A question left without a reminder on 07.12.2026 came back two weeks later as a bug on production.)
 
@@ -149,7 +149,7 @@ A look while coding stays cheap: Chrome at the phone width on the local server; 
 
 A visible result goes to the user, or is called done or matching, once `../pretest/SKILL.md`, step 3, has compared its frames whole on the current commit.
 
-Before every commit `git -C <folder> branch --show-current` is the task file's branch; another one: stop and sort it out. Commit locally on your own, `git add` by path, one commit per finished change. A rework for a new fact (a bug found, a browser limit, the user's or QA's word) is its own commit naming that fact; `--amend` or `fixup` only for a slip in a commit not yet pushed (a typo, a lint error). The subject says what changed. The body says why wherever the diff does not: a workaround, a constant, an unusual order or a rejected option gets its place and its outside reason (browser and version, the backend's behaviour, the spec item, a person's dated word). The body is where a code comment's reason goes. Pushing belongs to shipping.
+Before every commit `git -C <folder> branch --show-current` is the task file's branch; another one: stop and sort it out. Commit locally on your own, `git add` by path, one commit per finished change. A rework for a new fact (a bug found, a browser limit, the user's or QA's word) is its own commit naming that fact; `--amend` or `fixup` only for a slip in a commit not yet pushed (a typo, a lint error). The subject says what changed. The body says why wherever the diff does not: a workaround, a constant, an unusual order or a rejected option gets its place and its outside reason (browser and version, the backend's behaviour, the spec item, a person's dated word). Pushing belongs to shipping.
 
 Rewriting or deleting existing lines the task does not explain (a workaround, a constant, a check, an unusual order) starts from their reason: `git log -L <start>,<end>:<file>` gives the commits and their bodies; a squash or merge commit leads to its MR through the host file in `../../services/` (description, the branch's own commits, threads); the task id in the commit or MR gives the task, its comments and the Decisions of its own task file, where one exists. Done when Decisions has a line per such place: the reason found and what you did with it, or "no reason in commit, MR or task".
 
@@ -157,7 +157,7 @@ A task of several items: each finished item gets the card's "Checks" (none: the 
 
 Tests: before writing the first one, read [`tests.md`](tests.md) and list the breakages with their levels. One test per distinct breakage, at the lowest level where it shows (unit, integration, browser, screenshot); inputs of the same rule are rows of one test.
 
-Slow runs on this computer (a test recording, a build, a mutation check; whole suites are CI's, `../pretest/SKILL.md`, step 2) go in this order: the code is written; its review starts at once, side by side with the first slow run; the review's fixes; then the runs only the final code needs (the mutation check, the last replay), once. A review started after them sends every finding back through them (once it went recording, mutation check, review, recording again: about 10 minutes lost).
+Slow runs on this computer (a test recording, a build, a mutation check; whole suites are CI's, `../pretest/SKILL.md`, step 2) go in this order: the code is written; its review starts at once, side by side with the first slow run; the review's fixes; then the runs only the final code needs (the mutation check, the last replay), once. A review started after them sends every finding back through them.
 
 ## 7. Check
 
