@@ -1,4 +1,26 @@
-export const QUIET_CHROMIUM = ['--mute-audio', '--disable-audio-output']
+const PLAYWRIGHT_DISABLED_FEATURES = [
+  'AvoidUnnecessaryBeforeUnloadCheckSync',
+  'BoundaryEventDispatchTracksNodeRemoval',
+  'DestroyProfileOnBrowserClose',
+  'DialMediaRouteProvider',
+  'GlobalMediaControls',
+  'HttpsUpgrades',
+  'LensOverlay',
+  'MediaRouter',
+  'PaintHolding',
+  'ThirdPartyStoragePartitioning',
+  'Translate',
+  'AutoDeElevate',
+  'RenderDocument',
+  'OptimizationHints',
+]
+const NOW_PLAYING_FEATURES = ['HardwareMediaKeyHandling', 'MediaSessionService']
+
+export const QUIET_CHROMIUM = [
+  '--mute-audio',
+  '--disable-audio-output',
+  `--disable-features=${[...PLAYWRIGHT_DISABLED_FEATURES, ...NOW_PLAYING_FEATURES].join(',')}`,
+]
 
 const MEDIA_FILE = /\.(mp4|m4v|mov|webm|m3u8|mp3|m4a|aac|wav|ogg)$/i
 
