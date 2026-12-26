@@ -66,7 +66,7 @@ Done when there is a list of files and the project rules have been read.
 Commands — from the stack file. You do not start containers and servers yourself: if the environment is not running, write
 "not run" and continue the review.
 
-- Static analysis and linter — only on the changed files.
+- Static analysis and linter — read in the branch's pipeline when it runs them on the reviewed commit, else here, only on the changed files.
 - Tests: changed test files and tests of the affected endpoints. A base or shared class is affected —
   the whole suite.
 - Debug output in the added lines of the same diff as in step 1 (the pattern is in the stack file).

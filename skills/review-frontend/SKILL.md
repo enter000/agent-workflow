@@ -44,7 +44,7 @@ Done when every changed file is in its slices and every deleted one is checked f
 
 ## 3. Checks
 
-Commands: the card's "Checks", else the stack file and the `package.json` scripts. Run linters directly on the changed files (`npx eslint <files>`, `npx stylelint <files>`): `npm run` scripts often glob the whole `src/` and append the arguments to it. A pinned Node (`.nvmrc`, `engines`): each command is one call that switches the version first, since shell state is not kept. No `node_modules`: you do not install them, you write «not run».
+The branch has a pipeline: the linters, the type check, the whole suites and the build it runs on the reviewed commit are read there, not repeated here. Commands for the rest: the card's "Checks", else the stack file and the `package.json` scripts. Run linters directly on the changed files (`npx eslint <files>`, `npx stylelint <files>`): `npm run` scripts often glob the whole `src/` and append the arguments to it. A pinned Node (`.nvmrc`, `engines`): each command is one call that switches the version first, since shell state is not kept. No `node_modules`: you do not install them, you write «not run».
 
 - linters and the type check (`npx tsc --noEmit -p <dir>`: only its lines about changed files);
 - tests of the changed components and logic, and the changed tests;

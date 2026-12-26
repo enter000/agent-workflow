@@ -95,7 +95,7 @@ To the user, in the card's language, without a card in theirs, numbered through:
 
 Plain words, no layer names, no px. More than about 25 lines of **decide** and **draw**: the first 15 here, the rest in the file in the same words, with the count.
 
-Then one question: post it to the designer and the manager? On «да» the comments go out per `../../services/figma.md`, "Questions to the designer" and "Comments": one comment per screen, pinned to its frame, its gaps numbered inside; the manager's part per the card's "Questions". The texts go through the `editor` role first.
+In a task that runs without the user (`../task/SKILL.md`, "Without the user") it goes to the designer and the manager at once, and the answer lists the links. Otherwise one question: post it to the designer and the manager? The comments go out per `../../services/figma.md`, "Questions to the designer" and "Comments": one comment per screen, pinned to its frame, its gaps numbered inside; the manager's part per the card's "Questions". The texts go through the `editor` role first.
 
 ## 6. After the designer's round
 

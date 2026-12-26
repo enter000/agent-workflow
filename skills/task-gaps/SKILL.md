@@ -68,16 +68,16 @@ Done when somebody who reads only the hours also reads what they leave out.
 To the user, in the card's language, numbered through:
 
 1. The verdict in one line: ready; ready except for the named parts; not ready, and whose answer it waits for. Under it, the statement's path.
-2. **Decide**, grouped by person, the highest price first: what people will see, your proposal, the price. A person gets one message with all their questions, **draw** the designer, **texts** whoever wrote them; the legal ones go out before the designer draws what depends on them. The messages themselves are written after the «да».
+2. **Decide**, grouped by person, the highest price first: what people will see, your proposal, the price. A person gets one message with all their questions, **draw** the designer, **texts** whoever wrote them; the legal ones go out before the designer draws what depends on them. The messages themselves are written when they go out.
 3. **Default**: the count, and up to five the user may object to.
 4. The estimate in the form of step 4.
 5. The sources you did not have.
 
-Then one question: send the messages and put the statement into the task? On «да» the statement goes into the description, under the author's own words, which stay; the messages go out per the card's "Questions" and "People", through the `editor` role, the designer's part per `../design-gaps/SKILL.md`, step 5.
+In a task that runs without the user (`../task/SKILL.md`, "Without the user") the messages and the statement go out at once, and the answer lists what went where. Otherwise one question: send the messages and put the statement into the task? The statement goes into the description, under the author's own words, which stay; the messages go out per the card's "Questions" and "People", through the `editor` role, the designer's part per `../design-gaps/SKILL.md`, step 5.
 
 ## 6. Until every gap is closed
 
-- **Start**: a part no open gap touches starts at once. A part with an open **decide** starts on the user's word, once the user has read its price. Each open gap is a line in Questions of the task file; reminders per `../task/SKILL.md`, step 5.
+- **Start**: a part no open gap touches starts at once. A part with an open **decide** starts by your proposal in a task that runs without the user, else on the user's word, once the user has read its price. Each open gap is a line in Questions of the task file; reminders per `../task/SKILL.md`, step 5.
 - **Answers**: each goes to its row with a link. What it opens goes through steps 2 and 3 and joins that person's next message.
 - **The design after "final"**: its layer dump of that day, saved by `design-gaps`, is what gets built. Compare it with a fresh dump before each part is started and before its MR. A difference goes to the user first: what changed, whose word it follows, what it costs. Something already built is redone as a task of its own, with its own estimate, once the designer has called the new version final.
 
