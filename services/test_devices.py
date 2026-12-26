@@ -26,11 +26,23 @@ class Devices(unittest.TestCase):
     def environment(self, pid):
         return {
             **os.environ, "DEVICES_STORE": str(self.store), "DEVICES_SESSIONS": str(self.sessions),
-            "DEVICES_LIST": str(self.listed), "CLAUDE_PID": str(pid),
+            "DEVICES_LIST": str(self.listed), "CLAUDE_PID": str(pid), "WORKFLOW_HOME": str(self.sessions.parent),
         }
 
-    def devices(self, *words, pid=os.getpid()):
-        return subprocess.run([sys.executable, SCRIPT, *words], env=self.environment(pid), capture_output=True, text=True)
+    def devices(self, *words, pid=os.getpid(), cwd=None):
+        return subprocess.run([sys.executable, SCRIPT, *words], env=self.environment(pid), capture_output=True, text=True, cwd=cwd)
+
+    def project(self, name):
+        folder = self.sessions.parent / f"code-{name}"
+        card = self.sessions.parent / "projects" / name / "card.md"
+        card.parent.mkdir(parents=True)
+        card.write_text(f"**Remote:** `team/{name}`\n")
+        subprocess.run(["git", "init", "-q", folder], check=True)
+        subprocess.run(["git", "-C", folder, "remote", "add", "origin", f"git@example.com:team/{name}.git"], check=True)
+        return folder
+
+    def take_part(self, part, folder):
+        return self.devices("take", part, "--for", "a release", *AT_ONCE, cwd=folder)
 
     def take(self, *wants, pid=os.getpid()):
         return self.devices("take", *wants, "--for", "a check", *AT_ONCE, pid=pid)
@@ -51,7 +63,7 @@ class Devices(unittest.TestCase):
         self.take("single")
         self.take("single")
         self.assertIn("2: waits for single", self.devices("free", "1").stdout)
-        self.assertIn("Every device is free, nobody waits.", self.devices("free", "2").stdout)
+        self.assertIn("Everything is free, nobody waits.", self.devices("free", "2").stdout)
 
     def test_the_first_free_of_the_named_ones_is_given(self):
         given = [self.take("single", "quick").stdout.split(",")[0] for _ in range(3)]
@@ -110,6 +122,36 @@ class Devices(unittest.TestCase):
         self.devices("free", "1")
         self.assertIn("Yours: single, ticket 3", self.take("single").stdout)
         self.assertIn("No ticket 2", self.devices("wait", "2", *AT_ONCE).stderr)
+
+    def test_a_project_is_released_by_one_at_a_time_and_the_others_do_not_wait_for_it(self):
+        shop, blog = self.project("shop"), self.project("blog")
+        self.assertIn("Yours: shop:release, ticket 1", self.take_part("release", shop).stdout)
+        second = self.take_part("release", shop)
+        self.assertEqual(second.returncode, 3)
+        self.assertIn("1: holds shop:release", second.stdout)
+        self.assertIn("Yours: blog:release", self.take_part("release", blog).stdout)
+        self.assertIn("Yours: shop:shared", self.take_part("shared", shop).stdout)
+        self.devices("free", "1")
+        self.assertIn("Yours: shop:release", self.devices("wait", "2", *AT_ONCE).stdout)
+
+    def test_the_line_of_a_project_needs_its_card_and_no_list_of_devices(self):
+        self.listed.unlink()
+        self.assertIn("Yours: shop:release", self.take_part("release", self.project("shop")).stdout)
+        self.assertIn("belongs to a project", self.take_part("release", self.sessions).stderr)
+
+    def test_shared_parts_are_held_longer_than_a_release(self):
+        shop = self.project("shop")
+        for part in ("shared", "release"):
+            self.take_part(part, shop)
+        for number in (1, 2):
+            self.age(number, 3 * 3600)
+        self.assertEqual(self.take_part("shared", shop).returncode, 3)
+        self.assertEqual(self.take_part("release", shop).returncode, 0)
+
+    def test_a_waiting_one_is_shown_only_the_line_it_stands_in(self):
+        self.take("quick")
+        self.take("single")
+        self.assertNotIn("quick", self.take("single").stdout)
 
     def test_twenty_at_once_get_one_device(self):
         words = [sys.executable, SCRIPT, "take", "single", "--for", "a check", *AT_ONCE]

@@ -37,7 +37,7 @@ Three hooks come with the `workflow` plugin (they need `python3`):
 
 `projects/audit.py` (GitLab, run inside the repository) answers "was every merged MR done by the standard?" without asking the agent: the review from the review subagents' own transcripts (by the checklist or not, lines changed after it), the pipeline, the deployments to the stand and production, the tracker task through a script of yours, the task file. It prints what is missing and writes a page with `--html` (in Russian).
 
-`projects/merge_gate.py` makes that check impossible to forget: linked as `glab` in a folder that comes before the real one in PATH (`ln -s "$PWD/projects/merge_gate.py" ~/.local/bin/glab`), it lets every call through, but in an agent's session a merge without its review or task file does not start, nor a release with an unfinished MR in it.
+`projects/merge_gate.py` makes that check impossible to forget: linked as `glab` in a folder that comes before the real one in PATH (`ln -s "$PWD/projects/merge_gate.py" ~/.local/bin/glab`), it lets every call through, but in an agent's session a merge without its review or task file does not start, nor a release with an unfinished MR in it, nor any merge into `develop` or production while another session is releasing the project.
 
 `projects/returns.py` (GitLab) counts the merged MRs that brought a fault somebody found after the merge, QA or yourselves. The agent records each one when it ships the fix; git blame names the candidates.
 
@@ -120,7 +120,7 @@ Task files (stage, decisions, questions, what was not verified) are kept in `~/.
 
 ## Services
 
-How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, Modern Web Guidance, device clouds (BrowserStack, TestMu Embody, and `devices.py`, the line for real phones), mutation testing (Infection, Stryker), Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
+How each external tool is used, in [`services/`](services): GitLab and GitHub (MRs or PRs, issues, pipelines, and `sweep.py`, which removes merged worktrees and branches on either), Figma, Chrome DevTools, Modern Web Guidance, device clouds (BrowserStack, TestMu Embody, and `devices.py`, the line for real phones), turns for a project's release and shared parts between sessions ([`services/turns.md`](services/turns.md), the same `devices.py`), mutation testing (Infection, Stryker), Pachca (chat; the agent only drafts messages there). A card lists the services its project uses.
 
 The tracker has no file here: write `~/.workflow/services/<tracker>.md` (how to read a task, with a shell command for it if there is one, comment with a mention, create a task, move it to a column, log time; a write counts as done when a read-back shows it) and give its path in the card's **Services**.
 

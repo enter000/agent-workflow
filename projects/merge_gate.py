@@ -6,6 +6,9 @@ Every call goes on to the real glab. Before a merge (`glab mr merge`, the API's 
 session, inside a project with a card, audit.py looks at the user's own MR:
 into any other branch    the review (by the checklist, nothing big changed after it) and the task file
 from develop into master  every column of every MR that the release brings
+and at anyone's MR, in a project with a develop branch (services/turns.md):
+into master               the release is this session's by the line of devices.py
+into develop              no other session is releasing
 Something is missing: the merge does not start, and the last line says what to do.
 MERGE_ANYWAY="<why>" before the command lets it through, on the user's word or for a false alarm; the reason goes to
 ~/.workflow/log/merge-anyway.jsonl and onto the audit's page. Test: python3 test_merge_gate.py.
@@ -68,19 +71,36 @@ def missing(asked):
         seen = subprocess.run([real_glab(), "mr", "view", *([iid] if iid else []), "-F", "json"], capture_output=True, text=True)
         iid = json.loads(seen.stdout)["iid"]
     request = audit.api(f"projects/:id/merge_requests/{iid}")
-    me = audit.api("user")["username"]
-    if request["author"]["username"] != me:
-        return [], request["web_url"]
     audit.git("fetch", "-q", "origin")
     source, target = request["source_branch"], request["target_branch"]
+    turn = []
+    if not audit.git("rev-parse", "-q", "--verify", f"origin/{STAND}").returncode:
+        turn = list(turn_gaps(target, release_holder(os.path.basename(os.path.dirname(card.strip())))))
+    me = audit.api("user")["username"]
+    if request["author"]["username"] != me:
+        return turn, request["web_url"]
     now = datetime.datetime.now().astimezone()
     days_ago = lambda days: now - datetime.timedelta(days=days)
     if target in PRODUCTION and source == STAND:
         coming = set(audit.git("rev-list", f"origin/{target}..origin/{source}").stdout.split())
         brought = [m["iid"] for m in audit.merged_requests(days_ago(30), me, source)
                    if coming & {m["merge_commit_sha"], m["squash_commit_sha"], m["sha"]}]
-        return list(release_gaps(audit.judged(brought, days_ago(3), source))), request["web_url"]
-    return list(merge_gaps(audit.judged([int(iid)], days_ago(3), target))), request["web_url"]
+        return turn + list(release_gaps(audit.judged(brought, days_ago(3), source))), request["web_url"]
+    return turn + list(merge_gaps(audit.judged([int(iid)], days_ago(3), target))), request["web_url"]
+
+
+def release_holder(project):
+    sys.path.insert(0, os.path.join(HERE, "..", "services"))
+    import devices
+    return devices.holder(f"{project}:release")
+
+
+def turn_gaps(target, holder):
+    mine, ticket = holder or (False, None)
+    if ticket and not mine and target in (*PRODUCTION, STAND):
+        yield f"another session is releasing this project, ticket {ticket}: wait for your turn by services/turns.md"
+    elif not ticket and target in PRODUCTION:
+        yield "a release without its turn: services/devices.py take release --for '<what goes out>', by services/turns.md"
 
 
 def merge_gaps(rows):

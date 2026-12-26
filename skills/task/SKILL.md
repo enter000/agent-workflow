@@ -141,7 +141,7 @@ An animation or effect the design does not draw frame by frame (static frames, a
 
 ## 6. Code
 
-By the project's rules. Every decision has a source: spec item, description, design layer, dated words. No source: a behaviour example marked `guess` goes by step 5; anything else, and behaviour first met while coding, you decide yourself and write a line in Decisions at once. Texts and numbers the task or the mockup gives go in character for character; only the project's typograf changes quotes, dashes and spaces. A wording you find better is a question beside the built original (18.12.2026: a reworded number came back).
+By the project's rules. An upgrade of the language, the framework or many packages, a change to Docker, CI or a server's settings is made in your turn for the project's shared parts: [`../../services/turns.md`](../../services/turns.md), before the first edit. Every decision has a source: spec item, description, design layer, dated words. No source: a behaviour example marked `guess` goes by step 5; anything else, and behaviour first met while coding, you decide yourself and write a line in Decisions at once. Texts and numbers the task or the mockup gives go in character for character; only the project's typograf changes quotes, dashes and spaces. A wording you find better is a question beside the built original (18.12.2026: a reworded number came back).
 
 Before building a new modal, popover, menu, carousel, form, or a scroll or entrance animation (the rough variants of step 5 included), find and read its guide per [`../../services/modern-web.md`](../../services/modern-web.md). A fix or a restyle of an existing one goes without.
 

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""One line for the real devices that all sessions of this computer share.
+"""One line for what all sessions of this computer share: the real devices, a project's release and its shared parts.
 
 devices.py                                   the clouds listed in LISTED, who holds a device, who waits
 devices.py take [<cloud> ...] --for '<task>'  a ticket for the first free of the named clouds (none named: of all), else a
                                              place in the line
+devices.py take release|shared --for '<what>' the same for the project of the current folder: one session at a time releases it,
+                                             one changes what its other branches stand on
 devices.py wait <ticket>                     waits on with the same ticket after `take` or `wait` ran out of time
 devices.py free <ticket>                     gives the device back or leaves the line
-`take` and `wait` return as soon as a device is yours, or after --minutes (9) with code 3.
-A ticket ends with its session's process, LONGEST after the device was given, or SILENCE after its last wait.
+`take` and `wait` return as soon as it is yours, or after --minutes (9) with code 3.
+A ticket ends with its session's process, LONGEST (`shared`: LONGEST_SHARED) after it was given, or SILENCE after its last wait.
 LISTED has a table row per cloud, the preferred one first: | name | devices at once | ...
 Test: python3 test_devices.py.
 """
@@ -16,6 +18,7 @@ import fcntl
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from collections import Counter
@@ -25,8 +28,11 @@ from pathlib import Path
 STORE = Path(os.environ.get("DEVICES_STORE", Path.home() / ".workflow" / "devices-line.json"))
 LISTED = Path(os.environ.get("DEVICES_LIST", Path.home() / ".workflow" / "services" / "devices.md"))
 SESSIONS = Path(os.environ.get("DEVICES_SESSIONS", Path.home() / ".claude" / "sessions"))
+FIND_CARD = Path(__file__).resolve().parents[1] / "projects" / "find-card.sh"
+PROJECT_PARTS = ("release", "shared")
 CLOUD_ROW = re.compile(r"^\|\s*([\w-]+)\s*\|\s*(\d+)\s*\|", re.MULTILINE)
 LONGEST = 2 * 3600
+LONGEST_SHARED = 12 * 3600
 SILENCE = 5 * 60
 LOOK_EVERY = 3
 STILL_BUSY = 3
@@ -34,9 +40,28 @@ STILL_BUSY = 3
 
 def clouds():
     rows = CLOUD_ROW.findall(LISTED.read_text(encoding="utf-8")) if LISTED.is_file() else []
-    if not rows:
-        sys.exit(f"No device clouds: {LISTED} needs a table row for each, | name | devices at once | ...")
     return {name: int(devices) for name, devices in rows}
+
+
+def devices_wanted(named):
+    listed = clouds()
+    if not listed:
+        sys.exit(f"No device clouds: {LISTED} needs a table row for each, | name | devices at once | ...")
+    unknown = [name for name in named if name not in listed]
+    if unknown:
+        sys.exit(f"Not listed in {LISTED}: {', '.join(unknown)}. Listed: {', '.join(listed)}.")
+    return named or list(listed)
+
+
+def part_of_project(part):
+    card = subprocess.run([FIND_CARD], capture_output=True, text=True).stdout.strip()
+    if not card or card.startswith("no card"):
+        sys.exit(f"`{part}` belongs to a project: run it from the folder of one that has a card.")
+    return f"{Path(card).parent.name}:{part}"
+
+
+def is_project_part(place):
+    return ":" in place
 
 
 @contextmanager
@@ -65,11 +90,16 @@ def running(pid):
 def valid(ticket, now):
     if ticket["pid"] and not running(ticket["pid"]):
         return False
-    return now - ticket["seen"] < (LONGEST if ticket["cloud"] else SILENCE)
+    return now - ticket["seen"] < (longest(ticket["cloud"]) if ticket["cloud"] else SILENCE)
+
+
+def longest(place):
+    return LONGEST_SHARED if place.endswith(":shared") else LONGEST
 
 
 def turns(tickets):
     left = Counter(clouds())
+    left.update({place for ticket in tickets for place in ticket["wants"] if is_project_part(place)})
     for ticket in tickets:
         if ticket["cloud"]:
             left[ticket["cloud"]] -= 1
@@ -97,7 +127,7 @@ def describe(ticket, now):
 
 def show(tickets, now):
     if not tickets:
-        return "Every device is free, nobody waits."
+        return "Everything is free, nobody waits."
     return "\n".join(describe(ticket, now) for ticket in tickets)
 
 
@@ -105,15 +135,23 @@ def find(state, number):
     return next((ticket for ticket in state["tickets"] if ticket["id"] == number), None)
 
 
+def my_session():
+    return int(os.environ.get("CLAUDE_PID", 0))
+
+
+def holder(place):
+    """Who holds it: whether it is this session, and the ticket in words; None when it is free."""
+    with line() as state:
+        ticket = next((ticket for ticket in state["tickets"] if ticket["cloud"] == place), None)
+    return ticket and (ticket["pid"] == my_session(), describe(ticket, time.time()))
+
+
 def enter(named, purpose):
-    listed, now = clouds(), time.time()
-    unknown = [name for name in named if name not in listed]
-    if unknown:
-        sys.exit(f"Not listed in {LISTED}: {', '.join(unknown)}. Listed: {', '.join(listed)}.")
+    now = time.time()
+    wants = [part_of_project(named[0])] if named and named[0] in PROJECT_PARTS else devices_wanted(named)
     with line() as state:
         state["last"] += 1
-        pid = int(os.environ.get("CLAUDE_PID", 0))
-        ticket = {"id": state["last"], "wants": named or list(listed), "for": purpose, "cloud": None, "pid": pid, "since": now, "seen": now}
+        ticket = {"id": state["last"], "wants": wants, "for": purpose, "cloud": None, "pid": my_session(), "since": now, "seen": now}
         state["tickets"].append(ticket)
         return ticket["id"]
 
@@ -126,7 +164,7 @@ def step(number):
             ticket["seen"] = now
             ticket["cloud"] = turns(state["tickets"]).get(number)
             ticket["since"] = now if ticket["cloud"] else ticket["since"]
-        others = [other for other in state["tickets"] if other["id"] != number]
+        others = [other for other in state["tickets"] if ticket and other is not ticket and set(other["wants"]) & set(ticket["wants"])]
         return ticket, show(others, now)
 
 
@@ -163,7 +201,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command")
     take = commands.add_parser("take")
-    take.add_argument("clouds", nargs="*")
+    take.add_argument("wanted", nargs="*")
     take.add_argument("--for", dest="purpose", required=True)
     again = commands.add_parser("wait")
     back = commands.add_parser("free")
@@ -173,7 +211,7 @@ def main():
         command.add_argument("--minutes", type=float, default=9)
     given = parser.parse_args()
     if given.command == "take":
-        return wait(enter(given.clouds, given.purpose), given.minutes)
+        return wait(enter(given.wanted, given.purpose), given.minutes)
     if given.command == "wait":
         return wait(given.ticket, given.minutes)
     if given.command == "free":

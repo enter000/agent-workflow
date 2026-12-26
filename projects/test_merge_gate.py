@@ -39,6 +39,16 @@ class Merges(unittest.TestCase):
         self.assertEqual(len(list(merge_gate.release_gaps([(mr(), checks)]))), 2)
         self.assertEqual(list(merge_gate.release_gaps([(mr(anyway="the user said so"), checks)])), [])
 
+    def test_a_release_needs_its_turn_and_holds_back_the_others(self):
+        mine, theirs = (True, "3: holds shop:release"), (False, "3: holds shop:release")
+        said = lambda target, holder: " ".join(merge_gate.turn_gaps(target, holder))
+        self.assertIn("take release", said("master", None))
+        for target in ("master", "develop"):
+            self.assertEqual(said(target, mine), "")
+            self.assertIn("another session is releasing", said(target, theirs))
+        for target, holder in (("develop", None), ("feature/shop-7", theirs)):
+            self.assertEqual(said(target, holder), "")
+
     def test_hands_the_call_to_the_real_glab_and_outside_an_agent_a_merge_too(self):
         with tempfile.TemporaryDirectory() as folder:
             for name, target in (("first", GATE), ("second", None)):
