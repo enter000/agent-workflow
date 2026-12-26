@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { silence } from './silence.mjs'
 
 const HELP = `Opens every page at every width in Chrome's and Safari's engines in one run, saves a shot of each and lists what is wrong.
 
@@ -122,6 +123,7 @@ async function shoot({ browser, userAgent }, state, width, address, file, reduce
   const problems = new Set()
   let picture = null
   try {
+    await context.addInitScript(silence)
     const page = await context.newPage()
     await watch(page, problems)
     const open = () => page.goto(address, { waitUntil: 'domcontentloaded', timeout: PAGE_LIMIT })

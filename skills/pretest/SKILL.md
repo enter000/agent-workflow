@@ -48,6 +48,8 @@ Done when findings are fixed or left with a reason.
 
 ## 3. Browser check
 
+**Silence**: every browser and simulator you or a subagent starts plays without sound, a script of your own in Safari's engine too: [`../../services/chrome-devtools.md`](../../services/chrome-devtools.md), first paragraph, and [`ios.md`](ios.md). The user hears the computer's speakers (26.12.2026: a film with sound at four in the morning).
+
 **Numbers first**, by you, before the browser subagents start, so they get a page whose numbers are already right. For each "built" frame, at its width:
 
 `node tools/design-diff.mjs '<Figma link to the frame>' --url <page>` (Node 22+) measures the page in the test Chrome against the frame: font, weight, size, line height, colour, box sizes, radius, background, border, gaps, missing texts. One block of a page: the link to the block's layer, `--root <css>` and `--width <window width>`. A state behind a login or a click: bring your Chrome DevTools tab into it at the frame's width, then `--tab <part of its address>`. No token or no access to the file: the sizes go by hand, as in "Frames" below.

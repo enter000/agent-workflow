@@ -1,6 +1,6 @@
 # Browsers: Chrome DevTools and claude-in-chrome
 
-The agent's browser is a separate test Chrome that starts windowless on first use (MCP `chrome-devtools`); never launch the user's regular Chrome. A manual login needs a visible window: how to get one depends on how the `chrome-devtools` MCP server is started on this machine (its headless option). It starts with `--mute-audio`: nobody can mute a windowless browser. A browser you start yourself is silent too: Playwright's headless Chromium is muted already; its WebKit has no such flag, so keep media from loading (`page.route` with `abort` for video and audio files).
+The agent's browser is a separate test Chrome that starts windowless on first use (MCP `chrome-devtools`); never launch the user's regular Chrome. A manual login needs a visible window: how to get one depends on how the `chrome-devtools` MCP server is started on this machine (its headless option). It starts with `--mute-audio`: nobody can mute a windowless browser. A browser you start yourself is silent too, day and night: Playwright's headless Chromium is muted already, one with a window takes `--mute-audio`; its WebKit and Firefox have no such flag, so every context gets `context.addInitScript(silence)` from `../skills/pretest/tools/silence.mjs` before its first page. It holds `volume` at 0 and leaves `muted` and playback alone, so a film with sound is checked by `muted`, `paused` and `currentTime`.
 
 ## Chrome DevTools
 
