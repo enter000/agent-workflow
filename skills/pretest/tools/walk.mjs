@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { silence } from './silence.mjs'
+import { isMedia, QUIET_CHROMIUM, silence } from './silence.mjs'
 
 const HELP = `Opens every page at every width in Chrome's and Safari's engines in one run, saves a shot of each and lists what is wrong.
 
@@ -65,7 +65,7 @@ async function start(engine) {
   const reasons = []
   for (const folder of playwrightFolders(process.cwd())) {
     try {
-      const browser = await within(createRequire(import.meta.url)(folder)[engine].launch({ timeout: START_LIMIT }), START_LIMIT, 'launch')
+      const browser = await within(createRequire(import.meta.url)(folder)[engine].launch({ timeout: START_LIMIT, args: engine === 'chromium' ? QUIET_CHROMIUM : [] }), START_LIMIT, 'launch')
       const page = await within(browser.newPage(), START_LIMIT, 'first page')
       const userAgent = (await page.evaluate(() => navigator.userAgent)).replace('Headless', '')
       await page.close()
@@ -77,14 +77,14 @@ async function start(engine) {
   throw new Error(`${engine} did not start.\n${reasons.join('\n') || 'No Playwright found: see --help.'}`)
 }
 
-function watch(page, problems) {
+function watch(page, problems, keepsMedia) {
   page.on('console', (message) => message.type() === 'error' && problems.add(`console: ${message.text().slice(0, 200)}`))
   page.on('pageerror', (error) => problems.add(`error: ${error.message.slice(0, 200)}`))
   page.on('response', (response) => response.status() >= 400 && problems.add(`${response.status()}: ${response.url()}`))
   return page.route('**/*', (route) => {
     const request = route.request()
     const { hostname } = new URL(request.url())
-    if (COUNTERS.test(hostname)) return route.abort()
+    if (COUNTERS.test(hostname) || (!keepsMedia && isMedia(request))) return route.abort()
     if (READING.has(request.method()) || LOCAL.test(hostname)) return route.continue()
     problems.add(`not sent: ${request.method()} ${request.url()}`)
     return route.abort()
@@ -125,7 +125,7 @@ async function shoot({ browser, userAgent }, state, width, address, file, reduce
   try {
     await context.addInitScript(silence)
     const page = await context.newPage()
-    await watch(page, problems)
+    await watch(page, problems, browser.browserType().name() === 'chromium')
     const open = () => page.goto(address, { waitUntil: 'domcontentloaded', timeout: PAGE_LIMIT })
     await open().catch(open)
     await page.waitForLoadState('load', { timeout: LOAD_LIMIT }).catch(() => problems.add(`still loading after ${LOAD_LIMIT / 1000} s`))

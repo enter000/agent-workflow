@@ -48,7 +48,7 @@ Done when findings are fixed or left with a reason.
 
 ## 3. Browser check
 
-**Silence**: every browser and simulator you or a subagent starts plays without sound, a script of your own in Safari's engine too: [`../../services/chrome-devtools.md`](../../services/chrome-devtools.md), first paragraph, and [`ios.md`](ios.md). The user hears the computer's speakers (26.12.2026: a film with sound at four in the morning).
+**Silence**: every browser and simulator you or a subagent starts plays without sound and leaves the sound output closed, a script of your own too: [`../../services/chrome-devtools.md`](../../services/chrome-devtools.md), first paragraph, and [`ios.md`](ios.md). The user hears the computer's speakers (26.12.2026: a film with sound at four in the morning).
 
 **Numbers first**, by you, before the browser subagents start, so they get a page whose numbers are already right. For each "built" frame, at its width:
 
