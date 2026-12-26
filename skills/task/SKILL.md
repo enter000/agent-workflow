@@ -54,12 +54,13 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 <what I decided> — <why; no source>
 
 ## Questions
-<question> — <to whom, where asked> — <answer>
+<question> — looked in: <links or paths of the sources opened> — <to whom, where asked> — <answer>
 
 ## Changed checks
 <what an existing test checked> → <what checks it now | nothing> — <source>
 
 ## Not verified
+<item> — tried: <the command, page or device, and what stopped it> — needs: <whose action or access>
 ```
 
 Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design", and the team chat when the card's "Services" name one (`../../services/pachca.md`, "Reading for a task"). Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
@@ -110,7 +111,7 @@ Done when `git -C <folder> branch --show-current` is the branch, a new branch st
 
 ## 5. Questions
 
-What becomes a question at all, and whose it is: "Without the user" above. Before that you find the answer yourself: what the user already said in this conversation, the rules of this skill and the card, the task with its history and comments, team chat and call notes, the design, the spec, the code, the stand, a local run, logs. Before a question or a "not verified" item reaches the user, name for it the sources you opened; one whose answer lies in a source you have not opened is not a question yet: open it. Questions to the user come once, when the work is finished or put aside: up to five a round, numbered; the first sentence says what the user or QA will see, then a recommendation answerable with "yes" and what another answer changes; details on request.
+What becomes a question at all, and whose it is: "Without the user" above. Before that you find the answer yourself: what the user already said in this conversation, the rules of this skill and the card, the task with its history and comments, team chat and call notes, the design, the spec, the code, the stand, a local run, logs. Before a question or a "not verified" item reaches the user, write its line in the task file with "looked in" or "tried" filled in; without a task file, the reply itself names them. A line with that field empty, or with a source left that could settle it, is work still to do: open the source, run the check. Questions to the user come once, when the work is finished or put aside: up to five a round, numbered; the first sentence says what the user or QA will see, then a recommendation answerable with "yes" and what another answer changes; details on request.
 
 ### Whom to ask
 
