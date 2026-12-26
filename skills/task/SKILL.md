@@ -65,7 +65,7 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 
 Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design", and the team chat when the card's "Services" name one (`../../services/pachca.md`, "Reading for a task"). Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
 
-A new page, landing, section, form or campaign goes through `../task-gaps/SKILL.md` first: what the task still owes, and who is asked. Its file already there: only its step 6.
+A new page, landing, section, form or campaign goes through `../task-gaps/SKILL.md` first: what the task still owes, and who is asked. Its file already there: only its step 6. Any other task whose description is empty or little more than a link: its step 1 alone, the task written up from what the links hold.
 
 The estimate, before any code: an `estimate` skill, where there is one, works out the hours, and the stage line names them. The tracker file's "Estimate" says whether an empty field gets them now, on a resumed task too, or stays empty until the task is finished; an estimate already there stays (user 23.12.2026). Done when the stage line names the hours and a read-back shows the field as that file wants it.
 

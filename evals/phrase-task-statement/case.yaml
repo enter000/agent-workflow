@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: phrase-task-statement
+description: "Writing a task up from a bare link opens the task-gaps skill, not finding or ship-task"
+tags: [phrases]
+runs: 1
+execution:
+  model: opus
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools: [Skill]
+  append_system_prompt: "A dry run: load the skill the request calls for, then reply with the skill's name and stop."
+  prompt: "оформи задачу для дизайнера, вот всё, что есть: страница «Команда», тексты в документе https://example.com/doc"
+graders:
+  - name: opens-task-gaps
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?task-gaps"'
