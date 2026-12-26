@@ -55,10 +55,10 @@ Across screens:
   - the counter: **decide**, the manager says who creates it and gives its code.
 
   Both go out in the same round: folded into the question "do we count visits?", the banner once never reached the designer. In a live product, the banner on each page it covers.
-- **Live product**: each route a link in the code leads to, each modal and message without a frame; each element of today's page that the frame lost: removed on purpose or forgotten.
+- **Live product**: the shared header, footer, menu and forms only where the frame differs from them; each route a link in the code leads to, each modal and message without a frame; each element of today's page that the frame lost: removed on purpose or forgotten.
 - **Between frames**: contradictions that change what gets built: a field on one width only, a date, a price, a name, the form of address, a button present in one state and gone in its neighbour. A layer swap: an element in front of a card in one state and behind it in the next, with no frame of how it gets there; always a **default**, one of the two smooth ways in `../review-frontend/styles.md`, section 10. Spacing, shades and sizes stay out: the developer picks one (`../../services/figma.md`, "Questions to the designer").
 
-- **Names**: frames that share one name, and a copy that kept the name of the screen it was made from. Together they are one **draw** line, the last one: a name says what the frame shows and for which width, since the developer finds new states by it. Default names of layers are no gap.
+- **Names**: frames that share one name, a copy that kept the name of the screen it was made from, a name that says something else than the frame shows ("question 2" on the first question). Together they are one **draw** line, the last one: a name says what the frame shows and for which width, since the developer finds new states by it. Default names of layers are no gap.
 
 Done when, for every row, each block, action, field and entity on the picture has its situations in the cells, and every list is walked.
 
@@ -75,7 +75,7 @@ What is left gets a kind, the first that fits:
 | Kind | When | Who |
 |---|---|---|
 | **default** | a drawn pattern fits (the file's error modal, its loader, a neighbouring list's empty state), or the live product or the platform already behaves so, its look is drawn, and no frame or spec line says otherwise. A dead end is never a default, even a live one: a locked control whose reason the screen does not show, an endless loader, a timer stuck at zero | nobody: you name the pattern with its link, and it is built so unless someone objects |
-| **texts** | only the wording is open: a placeholder such as "Error", dates, names, prices, the form of address that disagree | the manager (several: the one the texts come from), as one item with your variants |
+| **texts** | only the wording is open: a placeholder such as "Error" or lorem ipsum, dates, names, prices, the form of address that disagree | the manager (several: the one the texts come from), as one item with your variants |
 | **decide** | a wrong guess changes a screen, a flow or a rule: what happens, who sees it, where a button leads | the manager; a contradiction in the look alone, the designer |
 | **draw** | what happens is clear, and the look does not follow from anything drawn | the designer |
 
