@@ -122,7 +122,7 @@ def changed_since(mr, reviews, target):
         if git("cat-file", "-e", f"{sha}^{{commit}}").returncode or contains(f"origin/{target}", sha):
             continue
         before = patch(git("merge-base", sha, f"origin/{target}").stdout.strip(), sha, mr["files"])
-        differences.append(((before - after) + (after - before)).total())
+        differences.append(sum(((before - after) + (after - before)).values()))
     return min(differences, default=None)
 
 
