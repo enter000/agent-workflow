@@ -17,7 +17,7 @@ Text for people is in the card's language. MR titles are in English in every pro
 
 ## 1. Readiness
 
-Target: from the task file `~/.workflow/tasks/<project>/<id>.md`, `issue-<N>` for an issue. No file: the id comes from the branch name per the card's "Tracker" (`feature/<Key>-<n>_*`); create the file per step 2 of `../task/SKILL.md`, target per its "Target". The current commit is not checked (Checked is missing, commits after it touch more than `*.md`, or the working tree has changes): `../pretest/SKILL.md`, steps 1–4. The card's "Extra steps" run every time, and of its "Checks" what the pipeline does not run.
+Target: from the task file `~/.workflow/tasks/<project>/<id>.md`, `issue-<N>` for an issue. No file: the id comes from the branch name per the card's "Tracker" (`feature/<Key>-<n>_*`); create the file per step 2 of `../task/SKILL.md`, target per its "Target". The current commit is not checked (Checked is missing, commits after it touch more than `*.md`, or the working tree has changes): the `pretest` skill, steps 1–4. The card's "Extra steps" run every time, and of its "Checks" what the pipeline does not run.
 
 A lint or check error counts only if the branch introduced it: compare with the target's version of the file. The card's "Checks" names a check command: it runs before every push, on the commit being pushed; a failure is fixed and the command run again. Done when it exits 0.
 
@@ -68,7 +68,7 @@ The task is on the stand when the stand runs the merge commit or a later commit 
 
 Check once right away. Not there yet: one background shell command does the waiting (Bash with `run_in_background`, started from the main folder: a process inside the worktree keeps it from the sweep). It checks every 5 minutes (user 16.12.2026: with 30 minutes the task sat in Hold long after the deploy) and exits on a result: on the stand; a failed deploy since the merge that it was not told about; 24 hours since the merge. A failed request waits for the next check.
 
-- On the stand: `../pretest/SKILL.md`, step 5, then steps 5–6: the comment carries the deploy's link (job or log), the column is the one step 6 gives. No login to the stand: stage in the task file "deploying, stand not checked: <reason>", that line to the user, and stop.
+- On the stand: the `pretest` skill, step 5, then steps 5–6: the comment carries the deploy's link (job or log), the column is the one step 6 gives. No login to the stand: stage in the task file "deploying, stand not checked: <reason>", that line to the user, and stop.
 - The task repaired something broken: a **return** is a fault that a merged MR brought and that was found after its merge, by QA or by ourselves, on the stand or on production (user 23.12.2026: much ships without QA now). `python3 ../../projects/returns.py <iid>` (GitLab) names the MRs whose lines this one corrected; find the one that brought the fault, which may be an older one or none, and record it: `returns.py <iid> <source iid> --found QA|stand|production "<what people saw>"`. A planned next step, a changed wish and a fault older than the MR are not returns.
 - A failed deploy: PushNotification with its link, then the command again, told about that deploy.
 - 24 hours: PushNotification; the task stays where step 8 put it, stage in the task file "deploying, none in 24 h", that line to the user.

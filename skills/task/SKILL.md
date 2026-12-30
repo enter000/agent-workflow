@@ -5,7 +5,9 @@ description: Take a task into work or resume one, from a tracker link or number,
 
 Needs `../../projects/*.sh`, `../../services/`, `../task-gaps/`, `../pretest/`, `../ship-task/`, `../issue/`, `../review-frontend/`, `../review-backend/`; paths are relative to this skill's folder.
 
-Carry the task from the link to the end; a link, a number or an issue is enough, no command words. After step 8 go straight on to `../ship-task/SKILL.md`, which ends at the open MR: the merge goes by the card's "Merge": by the agent after a "would merge" call where the card allows it, else on the user's word or by the reviewer. Stop after step 8 only when the user asked just to take or look at the task. A series (items shipped separately, each on its own branch and MR): run it as the hub per [`series.md`](series.md). Several tracker tasks named at once to be done one after another: a queue, `series.md`, "Queue".
+`pretest` and `ship-task` are loaded with the Skill tool when their step comes; without that tool the file is read whole. Their last lines say what counts as checked and what holds a merge, and only a loaded skill comes back after a compaction (28.12.2026: `pretest` was read cut to 60 lines, and the line on what "matches" means never came up).
+
+Carry the task from the link to the end; a link, a number or an issue is enough, no command words. After step 8 go straight on to the `ship-task` skill, which ends at the open MR: the merge goes by the card's "Merge": by the agent after a "would merge" call where the card allows it, else on the user's word or by the reviewer. Stop after step 8 only when the user asked just to take or look at the task. A series (items shipped separately, each on its own branch and MR): run it as the hub per [`series.md`](series.md). Several tracker tasks named at once to be done one after another: a queue, `series.md`, "Queue".
 
 At each stage the user gets one line: what is done and what comes next (taken, branch X from Y; built, checking; MR !N open; merged). A subagent working in the background: one line when it starts, what it does and what it brings back.
 
@@ -161,11 +163,11 @@ Slow runs on this computer (a test recording, a build, a mutation check; whole s
 
 ## 7. Check
 
-`../pretest/SKILL.md`, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file, and the task file has a real-device line (device, iOS, what was seen) for every animated block, or the failure seen in this session: the sign-in, no device.
+The `pretest` skill, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file, and the task file has a real-device line (device, iOS, what was seen) for every animated block, or the failure seen in this session: the sign-in, no device.
 
 ## 8. Showing
 
-A stage line: what is done and where to look, the decisions you made yourself (a look decision with its picture's path, `../pretest/SKILL.md`, step 3), Not verified, target. Martian Explainer (`/mex`) available: run it so the user reviews those decisions in its page; otherwise list them as text. Stage in the file: "shown". Then `../ship-task/SKILL.md`.
+A stage line: what is done and where to look, the decisions you made yourself (a look decision with its picture's path, `../pretest/SKILL.md`, step 3), Not verified, target. Martian Explainer (`/mex`) available: run it so the user reviews those decisions in its page; otherwise list them as text. Stage in the file: "shown". Then the `ship-task` skill.
 
 ## Missing tool
 

@@ -73,7 +73,7 @@ An item of several pages or blocks, or a lead that was compacted before its code
 
 ### Lead
 
-- You carry one item whole: `SKILL.md`, steps 2–8, and `../ship-task/SKILL.md`, on its own branch from `origin/<target>`, with its own MR. "Without the user" there decides for you; `series.py` is the hub's. Steps 5–6 of ship-task (tracker comment, column), the task mark and the estimate field only when the item is its own tracker task; for any other item the hub keeps the series task's mark on.
+- You carry one item whole: `SKILL.md`, steps 2–8, and the `ship-task` skill (it and `pretest` are loaded as the top of `SKILL.md` says), on its own branch from `origin/<target>`, with its own MR. "Without the user" there decides for you; `series.py` is the hub's. Steps 5–6 of ship-task (tracker comment, column), the task mark and the estimate field only when the item is its own tracker task; for any other item the hub keeps the series task's mark on.
 - Your record is the item's task file; without a tracker task of its own, `~/.workflow/tasks/<project>/<series id>-<item>.md`. Everything the user or a later agent may ask about goes there: decisions, questions, checks, Not verified.
 - Leave the files of the items running beside you alone and take a dev server port of your own. The target moved while you worked: take it in and run the check command again before the merge.
 - Start the helpers the steps call for, at most three at a time; another lead is never one of them.

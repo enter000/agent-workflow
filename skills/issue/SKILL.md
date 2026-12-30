@@ -36,7 +36,7 @@ Done when every new issue has a side label and a reply.
 
 ## 4. Our fix
 
-Our part goes through `../task/SKILL.md` from step 3, on the branch the card's "Tracker" gives issue fixes, one commit per issue with `Refs #N`; then `../ship-task/SKILL.md`.
+Our part goes through `../task/SKILL.md` from step 3, on the branch the card's "Tracker" gives issue fixes, one commit per issue with `Refs #N`; then the `ship-task` skill.
 
 ## 5. After the merge
 

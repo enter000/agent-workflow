@@ -26,13 +26,14 @@ Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with th
 
 Trigger phrases are in English and Russian, the author's working language; a request in another language is matched by meaning.
 
-Three hooks come with the `workflow` plugin (they need `python3`):
+Hooks that come with the `workflow` plugin (the Python ones need `python3`):
 
 - `hooks/block-code-comments.py`: after each file the agent writes or edits, and after each commit it makes from the shell, a new code comment stops the agent until it rewrites the code instead (a clearer name, a function, a constant) and puts the reason in the commit message. Comments a tool reads (linter and type-checker directives, `make help` texts and the like) pass, and so does a reason next to a skipped or masked check in a test file. A team that writes comments disables the plugin's hooks or forks without this one.
   `pretest` runs the same check over a whole branch (`python3 hooks/block-code-comments.py --branch <target>`) for edits made outside the agent.
 - `hooks/after-compact.py`: right after a context compaction, it has the agent reread the task file.
 - `hooks/series.py`: keeps a task or a series going while you are away. The agent switches it on for its own session when it starts and off when nothing can go on without you; in between, a reply that asks you something or stops with nothing running is sent back. In a series it also keeps the main chat out of project files and the browser: that work belongs to its agents. After your «стоп» it refuses new items while the running ones finish. Starting a series is your word for its merges and, where the project card has a "Release", for its releases (one task stops at the stand); what stays yours is listed in `skills/task/SKILL.md`, "Without the user".
 - `hooks/clock.py`: gives the agent the time with every message of yours and once in fifteen minutes of a long turn; by itself it has no clock. `services/pace.py` counts from the transcripts how long the items of a series really took, and how big an item still fits before the hour you named.
+- `hooks/whole-skill.py`: when the main chat has read a part of `pretest` or `ship-task` from the file, one note tells it to load the skill: what counts as checked and what holds a merge stands near the end.
 - `hooks/agent-rows.tsx`: each row in the list of running agents says what the task is, how long it has run and what the agent does now, at no cost to the context. An agent that makes no tool call for fifteen minutes gets its row marked, and the main agent one message to look into it.
 
 `projects/audit.py` (GitLab, run inside the repository) answers "was every merged MR done by the standard?" without asking the agent: the review from the review subagents' own transcripts (by the checklist or not, lines changed after it), the comparison with a picture the page has to look like, the pipeline, the deployments to the stand and production, the tracker task through a script of yours, the task file. It prints what is missing and writes a page with `--html` (in Russian).
@@ -105,7 +106,7 @@ The two review skills need no card and no services. In any git repository, on a 
 | [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) | reading the mockup | `task`, `pretest`, `design-gaps` |
 | [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp) | the browser check of a local build | `pretest`, `issue` |
 | [Claude in Chrome](https://code.claude.com/docs/en/chrome) | the developer's signed-in browser: Figma pages MCP cannot open, Figma comments, a device cloud that works in the browser | `pretest`, `design-gaps`, questions to the designer |
-| `python3` | the plugin's four hooks (the clock, no new code comments, the task file reread after a compaction, a series that does not stop to ask) and `env-read` | `hooks/`, `bin/` |
+| `python3` | the plugin's Python hooks (the clock, no new code comments, the task file reread after a compaction, a series that does not stop to ask, a checking skill read whole) and `env-read` | `hooks/`, `bin/` |
 | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), its guides as local files | building an overlay, a carousel, a form or an animation on the platform instead of own JS | optional, `task`, `pretest` |
 | [`ffmpeg`](https://ffmpeg.org) | the captioned "mockup / before / now" picture | optional |
 | A Figma [access token](https://developers.figma.com/docs/rest-api/authentication/) in `FIGMA_TOKEN` or the macOS keychain item `figma-token`, and Node 22+ | comparing a page with its frame by numbers, [`design-diff.mjs`](skills/pretest/tools/design-diff.mjs) | optional, `pretest` |

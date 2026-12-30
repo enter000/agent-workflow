@@ -63,6 +63,28 @@
             ]
           },
           {
+            "matcher": "Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "if": "Bash(*/SKILL.md*)",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/whole-skill.py\"",
+                "timeout": 10
+              }
+            ]
+          },
+          {
+            "matcher": "Read",
+            "hooks": [
+              {
+                "type": "command",
+                "if": "Read(//**/SKILL.md)",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/whole-skill.py\"",
+                "timeout": 10
+              }
+            ]
+          },
+          {
             "hooks": [
               {
                 "type": "command",
