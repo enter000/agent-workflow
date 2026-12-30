@@ -13,7 +13,7 @@ Built for one setup and tested on it: GitLab, Figma and Chrome on macOS, with th
 | `task` | Takes a task into work or resumes one, from a tracker link or number, a GitLab issue, or plain requirements text: project card, task file, target branch, worktree, questions, code, check, showing. A series of items runs side by side, as many as `services/lanes.py` finds this computer has room for (three at most). A queue, several tracker tasks named once, runs the same way without a go-ahead for each, in batches whose size the card sets (ten by default): each batch is checked on the stand and, where the card describes a release, goes to production, naming the queue being the yes. The main chat only passes work on: every item, the backlog and the release go to agents with a clean context. No stops for you in between: choices are made by recommendation and listed at the end, unless you ask to decide together. |
 | `task-gaps` | Writes a task up from what was sent, with a digest instead of a bare link, and checks what a new page, landing, form or campaign still owes before it is estimated: who decides, the dates and the page after them, where people's data goes, legal words and rights, visits, materials, launch, a final design. One message per person with all their questions, and an estimate split into what is known and what each open answer adds. |
 | `design-gaps` | Goes through a design before any code and names the screens, states and motion it lacks (empty, loading, failed, locked, several at once, between widths), sorted into what the designer draws, what the manager decides and what is built by a pattern already drawn; after the designer's round, checks what was added. |
-| `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. A small change outside the risky areas goes light, without subagents. |
+| `pretest` | Checks a task against its design and spec before QA: frame list, checks without a browser, browser and Safari checks, what could not be verified, the stand after the merge. A photo or a still the page has to look like is compared zone by zone by an agent that did not build it. A small change outside the risky areas goes light, without other subagents. |
 | `ship-task` | Ships a finished task: push, MR, the merge (by the agent after a "would merge" call where the card allows it, else on the developer's word), then the tracker comment and the column once the merge is on the stand: To test, or past QA with a label when nothing changes for people. Runs after `task` by itself. |
 | `review-frontend` | Frontend review of a branch before an MR: task, markup, components, styles, logic, the frontend ↔ backend contract; stack mechanics in `stacks/` (React, Svelte, plain TypeScript with templates, Sass). A project's own copy of the skill is read for that project's rules; the general rules come from this one. |
 | `review-backend` | Backend review of a branch before an MR: data, database, access, structure, the backend ↔ frontend contract, tests; stack mechanics in `stacks/` (Laravel, Node.js). What it shares with `review-frontend` is in [`review/common.md`](review/common.md). |
@@ -35,7 +35,7 @@ Three hooks come with the `workflow` plugin (they need `python3`):
 - `hooks/clock.py`: gives the agent the time with every message of yours and once in fifteen minutes of a long turn; by itself it has no clock. `services/pace.py` counts from the transcripts how long the items of a series really took, and how big an item still fits before the hour you named.
 - `hooks/agent-rows.tsx`: each row in the list of running agents says what the task is, how long it has run and what the agent does now, at no cost to the context. An agent that makes no tool call for fifteen minutes gets its row marked, and the main agent one message to look into it.
 
-`projects/audit.py` (GitLab, run inside the repository) answers "was every merged MR done by the standard?" without asking the agent: the review from the review subagents' own transcripts (by the checklist or not, lines changed after it), the pipeline, the deployments to the stand and production, the tracker task through a script of yours, the task file. It prints what is missing and writes a page with `--html` (in Russian).
+`projects/audit.py` (GitLab, run inside the repository) answers "was every merged MR done by the standard?" without asking the agent: the review from the review subagents' own transcripts (by the checklist or not, lines changed after it), the comparison with a picture the page has to look like, the pipeline, the deployments to the stand and production, the tracker task through a script of yours, the task file. It prints what is missing and writes a page with `--html` (in Russian).
 
 `projects/merge_gate.py` makes that check impossible to forget: linked as `glab` in a folder that comes before the real one in PATH (`ln -s "$PWD/projects/merge_gate.py" ~/.local/bin/glab`), it lets every call through, but in an agent's session a merge without its review or task file does not start, nor a release with an unfinished MR in it, nor any merge into `develop` or production while another session is releasing the project.
 
@@ -58,20 +58,21 @@ One command comes with it too, on the agent's PATH while the plugin is enabled (
 
 ## Roles
 
-The skills hand part of the work to four agents and call them by role. A role's model, effort and tools are set in one place, its file in [`agents/`](agents):
+The skills hand part of the work to five agents and call them by role. A role's model, effort and tools are set in one place, its file in [`agents/`](agents):
 
 | Role | What it does |
 |---|---|
 | `reviewer` | Reviews a big or risky change, or one slice of it. Its description says what counts as big or risky. |
 | `verifier` | Confirms the review's findings in a fresh context; reviews the changes that are neither big nor risky, small ones aside. |
 | `browser` | Checks a build in the browser, a simulator or a real phone against the frames and scenarios. |
+| `comparer` | Compares the build with a photo or a still it has to look like, zone by zone, and returns every difference with a captioned sheet. |
 | `editor` | Runs texts in the developer's name through the humanizer. |
 
 The code is written by your own session, at the model and effort you set there.
 
 Each role lists only the tools it needs, so it starts with far less context than a general-purpose subagent, which inherits every connector. Your browser or Figma server has another name than in `agents/browser.md`: add it there, in your fork of the repository. The tracker's tools are on no list, since every tracker names them its own way: `reviewer` and `verifier` read the task with the shell command your tracker file gives, else from a copy the brief names.
 
-On another coding agent (Codex, Cursor, OpenCode), create four agents with the same names, your own models and the text of these files; each tool has its own format for them. The rest of the plugin is written for Claude Code.
+On another coding agent (Codex, Cursor, OpenCode), create five agents with the same names, your own models and the text of these files; each tool has its own format for them. The rest of the plugin is written for Claude Code.
 
 ## Install
 

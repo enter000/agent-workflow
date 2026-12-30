@@ -35,7 +35,7 @@ class Merges(unittest.TestCase):
         self.assertEqual(len(list(merge_gate.merge_gaps([(mr(keys=[]), checks)]))), 1)
 
     def test_a_release_needs_every_column_except_for_what_was_let_through(self):
-        checks = {"review": ("ok", ""), "task": ("warn", "no comment"), "stand": ("bad", "not there")}
+        checks = {"review": ("ok", ""), "reference": ("warn", "not compared"), "task": ("warn", "no comment"), "stand": ("bad", "not there")}
         self.assertEqual(len(list(merge_gate.release_gaps([(mr(), checks)]))), 2)
         self.assertEqual(list(merge_gate.release_gaps([(mr(anyway="the user said so"), checks)])), [])
 

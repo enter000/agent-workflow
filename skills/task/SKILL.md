@@ -44,7 +44,7 @@ The task file is `~/.workflow/tasks/<project>/<id>.md`; `<project>` is the card'
 
 ```markdown
 # <id> <title>
-Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in progress | shown | shipped | deploying | merged · Checked: <sha or no>
+Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in progress | shown | shipped | deploying | merged · Checked: <sha or no> · Reference: <path of a photo, a still or a page of a brief the result has to look like, or none>
 
 ## Requirements
 <item> — <source> — done | out of this task | question
@@ -63,7 +63,7 @@ Link: … · Target: … · Folder: … · Branch: … · Stage: taken | in prog
 <item> — tried: <the command, page or device, and what stopped it> — needs: <whose action or access>
 ```
 
-Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design", and the team chat when the card's "Services" name one (`../../services/pachca.md`, "Reading for a task"). Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
+Read everything: description, history, every comment and attachment, the spec section, every design frame per the card's "Design", and the team chat when the card's "Services" name one (`../../services/pachca.md`, "Reading for a task"). Done when each item of the description, comments and spec and each frame has a line in Requirements with its examples under it, and the header's `Reference` is filled from them; words of the brief that contradict that picture become a question now, before any code, by step 5. A return from QA: each item is such a line with its number; the stage is "in progress" again, Checked is "no", the target is determined anew.
 
 A new page, landing, section, form or campaign goes through `../task-gaps/SKILL.md` first: what the task still owes, and who is asked. Its file already there: only its step 6. Any other task whose description is empty or little more than a link: its step 1 alone, the task written up from what the links hold.
 
@@ -147,7 +147,7 @@ Before building a new modal, popover, menu, carousel, form, or a scroll or entra
 
 A look while coding stays cheap: Chrome at the phone width on the local server; a Safari doubt goes to a real iPhone at once ([`../../services/devices.md`](../../services/devices.md)). The full check on phones comes once, in step 7.
 
-A visible result goes to the user, or is called done or matching, once `../pretest/SKILL.md`, step 3, has compared its frames whole on the current commit.
+A visible result goes to the user, or is called done or matching, once `../pretest/SKILL.md`, step 3, has compared its frames whole on the current commit (a photo: by the count in "Reference" there).
 
 Before every commit `git -C <folder> branch --show-current` is the task file's branch; another one: stop and sort it out. Commit locally on your own, `git add` by path, one commit per finished change. A rework for a new fact (a bug found, a browser limit, the user's or QA's word) is its own commit naming that fact; `--amend` or `fixup` only for a slip in a commit not yet pushed (a typo, a lint error). The subject says what changed. The body says why wherever the diff does not: a workaround, a constant, an unusual order or a rejected option gets its place and its outside reason (browser and version, the backend's behaviour, the spec item, a person's dated word). The first push is step 2 of `../pretest/SKILL.md`.
 

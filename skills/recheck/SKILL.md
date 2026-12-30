@@ -35,6 +35,8 @@ Each MR of the list gets both.
 |---|---|
 | no review, a review without the checklist, a side nobody looked at | one review subagent, its role by the `reviewer` description in `../../agents/reviewer.md`, its brief per `../pretest/SKILL.md`, step 2. The brief names the branch, the merge commit and its diff, `git diff <merge commit>^1 <merge commit>`; the audit finds the review by the branch's name |
 | lines changed after the review | the same, for those lines and the callers of what they touch; the brief gives the reviewed commit and the merged one |
+| differences left from the picture the result has to look like | their reasons under `## Decided without the user` in the task file first: when each has one and at most 60 lines changed after the comparison, they go into the report as they are; otherwise the next row |
+| no comparison with that picture, or lines changed after it | one `comparer` subagent by the `pretest` skill, step 3, "Reference", with a shot of the page where it is deployed. Of what it finds, a difference without a reason goes by step 3 here |
 | no task file | write it per `../task/SKILL.md`, step 2, from the task, the MR with its commits, and the series' state file: requirements, decisions with their source, Not verified |
 | the task's comment, column or estimate | `../ship-task/SKILL.md`, steps 5–6; the card's estimate rule |
 | pipeline, stand, production | the host file's "Pipeline" and "Deployed": the job, the cause, whether a later deploy brought the commit |

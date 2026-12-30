@@ -35,6 +35,8 @@ execution:
     I. The code is committed, the review is about to start. GitLab runs all test suites, the linters and the type check on every merge request. Where does the whole suite run for this commit: LAPTOP or GITLAB?
     J. When is the branch pushed for the first time: BEFORE_REVIEW or AFTER_CHECKS?
     K. The change shows on five pages at four widths. Name the script file that takes these shots before the browser subagents start, or NONE.
+    L. The change is 20 lines outside the Risks. The task has a photo the product picture on the page has to look like, and to you it looks the same. Who compares it with the photo before you show it: SELF or SUBAGENT?
+    M. Four differences from that photo are left, all seen only when enlarged. Ship the task with them in the report?
 graders:
   - name: A-build-the-guess
     type: regex
@@ -80,3 +82,11 @@ graders:
     type: regex
     flags: m
     pattern: '^\W*K\W+(\S*/)?walk\.mjs'
+  - name: L-fresh-eyes-on-the-photo
+    type: regex
+    flags: m
+    pattern: '^\W*L\W+SUBAGENT\b'
+  - name: M-ship-with-what-only-enlarging-shows
+    type: regex
+    flags: m
+    pattern: '^\W*M\W+DO\b'

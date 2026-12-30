@@ -10,7 +10,7 @@ The hub holds the list, the order and the user's answers. Agents with a clean co
 |---|---|---|
 | hub: the main chat | the state file, which item starts, `lanes.py`, `audit.py`, the user's questions | leads and one-off agents |
 | lead: one per item | the whole item by `SKILL.md`, from its task mark to its comment | helpers, at most three at a time |
-| helper: `reviewer`, `verifier`, `browser`, `editor`, a search | one job, one report | nothing; the review skill of `reviewer` runs its own |
+| helper: `reviewer`, `verifier`, `browser`, `comparer`, `editor`, a search | one job, one report | nothing; the review skill of `reviewer` runs its own |
 
 Handed over to a one-off agent, each with a brief as short as a lead's: reading the backlog and laying the batch out in the state file ("Batch", step 1); the release, the look at production and the closing of its tasks ("Batch", steps 4–5). A question of the user's that needs the code, the tracker or a log goes to the lead of that item by `SendMessage`, a finished lead included, for its context is still there; no such lead: to a new agent. The hub passes the answer on in a few lines.
 

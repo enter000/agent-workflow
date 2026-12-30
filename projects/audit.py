@@ -3,6 +3,9 @@
 
 Was each merged MR done by the standard? Every column comes from a source of its own, never from the agent's report:
 review   the transcripts review subagents leave in ~/.claude/projects (which MR, by the checklist or not, lines added after)
+reference   the same transcripts of `comparer` subagents, their line "Compared: … | … | seen at normal size: N, only enlarged: N",
+         when the header of the task file names a picture to look like ("Reference: <path>"); only <key>.md is read, not the
+         file of a series item without a task of its own
 CI       the last pipeline of the MR
 stand, production   the host's deployments: a successful one that contains the merge commit
 task     ~/.workflow/services/task-state.py KEY..., when it exists: a JSON list of {key, title, url, column, estimate, comments: [{at, text}]}
@@ -33,6 +36,11 @@ TASKS = HOME / ".workflow" / "tasks"
 TASK_STATE = HOME / ".workflow" / "services" / "task-state.py"
 ANYWAY = HOME / ".workflow" / "log" / "merge-anyway.jsonl"
 SMALL = 60
+ROLES = {"reviewer": "review", "verifier": "review", "comparer": "look"}
+REFERENCE = re.compile(r"\bReference: *([^·\n]*)")
+NO_REFERENCE = re.compile(r"\W*((none|no|нет)(?=[\s,.;:()]|$)|$)", re.I)
+COUNT = r"(?:[^:|\n]*:)?\D{0,6}(\d+)"
+COMPARED = re.compile(rf"^[\W\d]*Compared\W+([^|\n]+)\|[^\n]*?normal size{COUNT}[^\n]*?enlarged{COUNT}", re.M)
 KEY = re.compile(r"\b[A-Z][A-Za-z]*\d*-\d+\b")
 NOT_COUNTED = re.compile(r"\.(md|lock|snap|har|svg|png|jpe?g|webp|mp4)$|(^|/)(package-lock\.json|dist|build|__snapshots__)(/|$)")
 TEST_FILE = re.compile(r"(^|/)tests?/|[._-](test|spec)\.|Test\.php$", re.I)
@@ -41,8 +49,8 @@ SIDES = {"frontend": "фронт", "backend": "бэкенд"}
 SIDE_FILES = {"frontend": re.compile(r"\.(svelte|vue|jsx|tsx|s?css|sass|less)$"), "backend": re.compile(r"\.(php|sql)$")}
 OK, NOTE, WARN, BAD, NONE = "ok", "note", "warn", "bad", "none"
 SIGN = {OK: "✓", NOTE: "·", WARN: "!", BAD: "✗", NONE: "–"}
-COLUMNS = [("review", "Ревью"), ("ci", "CI"), ("tests", "Тесты"), ("stand", "Стенд"), ("production", "Прод"),
-           ("task", "Задача"), ("file", "Файл задачи")]
+COLUMNS = [("review", "Ревью"), ("reference", "Сверка с образцом"), ("ci", "CI"), ("tests", "Тесты"), ("stand", "Стенд"),
+           ("production", "Прод"), ("task", "Задача"), ("file", "Файл задачи")]
 
 
 def moment(text):
@@ -63,7 +71,7 @@ def text_of(content):
     return "\n".join(part.get("text", "") for part in content or [] if part.get("type") == "text")
 
 
-def read_review(meta):
+def read_report(meta):
     rows = [json.loads(line) for line in meta.with_name(meta.name.replace(".meta.json", ".jsonl")).open() if line.strip()]
     talk = [row for row in rows if row.get("type") in ("user", "assistant")]
     if not talk:
@@ -78,15 +86,23 @@ def read_review(meta):
             "start": moment(talk[0]["timestamp"]), "end": moment(talk[-1]["timestamp"])}
 
 
-def reviews_since(since):
-    found = []
+def read_comparison(meta):
+    """None as well for a transcript another session is still writing: a column that is only shown stops nothing."""
+    try:
+        return read_report(meta)
+    except (OSError, ValueError):
+        return None
+
+
+def reports_since(since):
+    found = {"review": [], "look": []}
     for meta in TRANSCRIPTS.glob("*/*/subagents/**/*.meta.json"):
         if meta.stat().st_mtime < since.timestamp():
             continue
-        if json.loads(meta.read_text()).get("agentType", "").split(":")[-1] in ("reviewer", "verifier"):
-            review = read_review(meta)
-            if review and review["report"]:
-                found.append(review)
+        kind = ROLES.get(json.loads(meta.read_text()).get("agentType", "").split(":")[-1])
+        report = {"review": read_report, "look": read_comparison}[kind](meta) if kind else None
+        if report and report["report"]:
+            found[kind].append(report)
     return found
 
 
@@ -113,15 +129,15 @@ def patch(base, head, files):
     return Counter(row for row in rows if row[:1] in "+-" and row[:3] not in ("+++", "---"))
 
 
-def changed_since(mr, reviews, target):
+def changed_since(mr, reviews, trunk):
     """Lines by which the MR's own patch differs from the closest one among the commits its reviews name."""
     if git("cat-file", "-e", mr["head"]).returncode:
         return None
     after, differences = patch(mr["base"], mr["head"], mr["files"]), []
     for sha in {sha for r in reviews for sha in re.findall(r"\b[0-9a-f]{8,40}\b", r["brief"] + r["report"])}:
-        if git("cat-file", "-e", f"{sha}^{{commit}}").returncode or contains(f"origin/{target}", sha):
+        if git("cat-file", "-e", f"{sha}^{{commit}}").returncode or contains(trunk, sha):
             continue
-        before = patch(git("merge-base", sha, f"origin/{target}").stdout.strip(), sha, mr["files"])
+        before = patch(git("merge-base", sha, trunk).stdout.strip(), sha, mr["files"])
         differences.append(sum(((before - after) + (after - before)).values()))
     return min(differences, default=None)
 
@@ -153,11 +169,40 @@ def judge_before_merge(mr, finished, target):
         return WARN, f"было{times}, но без чек-листа"
     if unseen(mr, checklists):
         return WARN, "; ".join(unseen(mr, checklists))
-    late = changed_since(mr, finished, target)
+    late = changed_since(mr, finished, f"origin/{target}")
     done = f"по чек-листу{times}: " + ", ".join(SIDES[side] for side in sorted(checklists))
     if late is None:
         return OK, done
     return (WARN if late > SMALL else OK), done + (f"; после него изменено {late} строк" if late else "")
+
+
+def last_comparisons(looks):
+    """For each picture the last subagent that compared it, with its two counts of differences."""
+    last = {}
+    for look in sorted(looks, key=lambda look: look["end"]):
+        for picture, seen, enlarged in COMPARED.findall(look["report"]):
+            last[Path(picture.strip("`*' ")).name] = look, int(seen), int(enlarged)
+    return list(last.values())
+
+
+def judge_reference(mr, looks):
+    headers = [path.read_text(errors="ignore").split("\n## ")[0] for path in task_files(mr)]
+    named = [match.group(1) for header in headers for match in [REFERENCE.search(header)] if match]
+    if all(NO_REFERENCE.match(picture) for picture in named):
+        return NONE, ""
+    compared = last_comparisons(reviews_of(mr, looks))
+    if not compared:
+        return (NOTE if mr["lines"] <= SMALL else WARN), f"образец есть, сверки не было, {mr['lines']} строк"
+    seen, enlarged = (sum(counts) for counts in list(zip(*compared))[1:])
+    end = max(look["end"] for look, _, _ in compared)
+    after_merge = bool(mr["merged"]) and end > mr["merged"]
+    late = [changed_since(mr, [look], mr["base"]) for look, _, _ in compared if not mr["merged"] or look["end"] <= mr["merged"]]
+    lines, unknown = max((count for count in late if count), default=0), None in late
+    text = (f"сверено {'после слияния ' if after_merge else ''}{end.astimezone():%d.%m %H:%M}: "
+            f"заметных отличий {seen}, мелких {enlarged}")
+    if lines or unknown:
+        text += f"; после сверки изменено {lines} строк" if lines else "; не видно, менялось ли что-то после сверки"
+    return (WARN if seen or lines > SMALL else NOTE if after_merge or unknown else OK), text
 
 
 def judge_ci(mr):
@@ -201,9 +246,12 @@ def judge_task(mr, tasks):
     return (NOTE if all(p.endswith("нет оценки") for p in problems) else WARN), "; ".join(problems)
 
 
+def task_files(mr):
+    return [path for key in mr["keys"] for path in list(TASKS.glob(f"*/{key}.md"))[:1]]
+
+
 def judge_file(mr):
-    files = {key: next(iter(TASKS.glob(f"*/{key}.md")), None) for key in mr["keys"]}
-    present = [path for path in files.values() if path]
+    present = task_files(mr)
     if not present:
         return WARN, "нет: решения и проверки не записаны"
     left = []
@@ -279,8 +327,9 @@ def task_states(keys):
     return {task["key"]: task for task in json.loads(out.stdout)}
 
 
-def judge(mr, reviews, tasks, stand, production, target):
-    checks = {"review": judge_review(mr, reviews, target), "ci": judge_ci(mr), "tests": judge_tests(mr), "file": judge_file(mr)}
+def judge(mr, reports, tasks, stand, production, target):
+    checks = {"review": judge_review(mr, reports["review"], target), "reference": judge_reference(mr, reports["look"]),
+              "ci": judge_ci(mr), "tests": judge_tests(mr), "file": judge_file(mr)}
     if mr["anyway"]:
         level, text = checks["review"]
         checks["review"] = level, f"{text}; влито с пометкой: {mr['anyway']}"
@@ -317,10 +366,10 @@ def judged(iids, since, target):
     with ThreadPoolExecutor(8) as pool:
         mrs = list(pool.map(load_mr, iids))
         oldest = min([since, *(at for mr in mrs for _, at in mr["commits"])])
-        reviews, places = pool.submit(reviews_since, oldest), pool.submit(deployed, target)
+        reports, places = pool.submit(reports_since, oldest), pool.submit(deployed, target)
         tasks = pool.submit(task_states, sorted({key for mr in mrs for key in mr["keys"]}))
         stand, production = places.result()
-        return list(zip(mrs, pool.map(lambda mr: judge(mr, reviews.result(), tasks.result(), stand, production, target), mrs)))
+        return list(zip(mrs, pool.map(lambda mr: judge(mr, reports.result(), tasks.result(), stand, production, target), mrs)))
 
 
 def main():

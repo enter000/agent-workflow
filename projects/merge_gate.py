@@ -5,7 +5,7 @@ Put it before the real one: ln -s <this repository>/projects/merge_gate.py ~/.lo
 Every call goes on to the real glab. Before a merge (`glab mr merge`, the API's .../merge, from a script too) in an agent's
 session, inside a project with a card, audit.py looks at the user's own MR:
 into any other branch    the review (by the checklist, nothing big changed after it) and the task file
-from develop into master  every column of every MR that the release brings
+from develop into master  every column of every MR that the release brings; the comparison with a picture is shown, not demanded
 and at anyone's MR, in a project with a develop branch (services/turns.md):
 into master               the release is this session's by the line of devices.py
 into develop              no other session is releasing
@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 MERGE_PATH = re.compile(r"^/?projects/([^/]+)/merge_requests/(\d+)/merge/?(?:\?.*)?$")
 WITH_VALUE = {"-m", "--message", "--squash-message", "--sha", "-R", "--repo"}
 PRODUCTION, STAND = ("master", "main"), "develop"
+SHOWN_ONLY = {"reference"}
 
 
 def merge_asked(args):
@@ -115,7 +116,7 @@ def release_gaps(rows):
     for mr, checks in rows:
         if not mr["anyway"]:
             for name, (level, text) in checks.items():
-                if level in ("bad", "warn"):
+                if level in ("bad", "warn") and name not in SHOWN_ONLY:
                     yield f"!{mr['iid']} {name}: {text}"
 
 
