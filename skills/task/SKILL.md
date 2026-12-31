@@ -139,6 +139,8 @@ A refactoring task whose premise does not hold after analysis: recommend closing
 
 A page or several blocks: before code, a short plan as a stage line (blocks, what goes beyond the description, your own decisions), then carry on.
 
+A screen nobody drew (an admin page, a table, a dashboard, a card or a form you lay out yourself), or a column, a figure or a mark added to one: sketch it and walk [`own-screen.md`](own-screen.md) before code.
+
 An animation or effect the design does not draw frame by frame (static frames, a word like «живее», a reference video): before building it, two or three rough variants on the page, each recorded as a video of a few seconds beside the task file (`<id>-anim-<n>.mp4`, a Chrome DevTools screencast or `ffmpeg`). Build and check the one you recommend; the report carries the videos of all of them, so that the user can pick another. Together: the user picks before the build.
 
 ## 6. Code
@@ -163,7 +165,7 @@ Slow runs on this computer (a test recording, a build, a mutation check; whole s
 
 ## 7. Check
 
-The `pretest` skill, steps 1–4, against `origin/<target>`. Done when the checked commit's sha is in the task file, and the task file has a real-device line (device, iOS, what was seen) for every animated block, or the failure seen in this session: the sign-in, no device.
+The `pretest` skill, steps 1–4, against `origin/<target>`. A screen nobody drew: the second walk of [`own-screen.md`](own-screen.md), on the built page, before the MR is ready. Done when the checked commit's sha is in the task file, and the task file has a real-device line (device, iOS, what was seen) for every animated block, or the failure seen in this session: the sign-in, no device.
 
 ## 8. Showing
 
